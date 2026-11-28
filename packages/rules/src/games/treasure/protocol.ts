@@ -108,7 +108,7 @@ export interface TreasureServerMessages {
     readonly roundId: string;
     readonly treasure: { readonly x: number; readonly y: number };
     readonly picks: readonly RevealedPick[];
-    readonly far: readonly string[];
+    readonly near: readonly string[];
     readonly tie: boolean;
     readonly replay: number;
   };

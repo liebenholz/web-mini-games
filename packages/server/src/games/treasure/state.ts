@@ -57,8 +57,8 @@ export const TreasureRevealState = schema(
     treasureX: t.uint8().default(0),
     treasureY: t.uint8().default(0),
     picks: t.array(TreasurePickState),
-    /** 가장 먼 사람들의 playerId를 쉼표로 이은 값 */
-    far: t.string().default(''),
+    /** 가장 가까운 사람들의 playerId를 쉼표로 이은 값 */
+    near: t.string().default(''),
     tie: t.boolean().default(false),
   },
   'TreasureRevealState',

@@ -114,7 +114,7 @@ describe('보물 찾기 방: 시작과 선택 (BH-01~BH-03)', () => {
 });
 
 describe('보물 찾기 방: 공개와 당첨 (BH-04~BH-06, BH-20, BH-21)', () => {
-  it('HT-03, HT-04, HT-06: 모두 확정하면 마감 전에 공개되고, 가장 먼 사람이 당첨. 그 전에는 보물·남의 선택이 없다', () => {
+  it('HT-03, HT-04, HT-06: 모두 확정하면 마감 전에 공개되고, 가장 가까운 사람이 당첨. 그 전에는 보물·남의 선택이 없다', () => {
     for (let seed = 1; seed <= 20; seed += 1) {
       const g = started(3, {}, seed);
       // 판의 모서리 세 곳: 보물이 어디든 대개 서로 다른 거리
@@ -137,7 +137,7 @@ describe('보물 찾기 방: 공개와 당첨 (BH-04~BH-06, BH-20, BH-21)', () =
       expect(picks).toHaveLength(3);
       const t = rev.treasure as { x: number; y: number };
       for (const p of picks) expect(p.distSq).toBe((p.x - t.x) ** 2 + (p.y - t.y) ** 2);
-      expect(picks.map((p) => p.distSq)).toEqual([...picks.map((p) => p.distSq)].sort((a, b) => b - a));
+      expect(picks.map((p) => p.distSq)).toEqual([...picks.map((p) => p.distSq)].sort((a, b) => a - b));
       expect(g.match.state.hasReveal).toBe(true);
       expect(g.match.state.reveal.treasureX).toBe(t.x);
       g.scheduler.advance(FAST_TIMING.revealMs + 1);
@@ -145,8 +145,8 @@ describe('보물 찾기 방: 공개와 당첨 (BH-04~BH-06, BH-20, BH-21)', () =
         expect(g.match.phase).toBe('PICKING');
       } else {
         expect(g.match.phase).toBe('GAME_OVER');
-        expect(g.match.state.loserId).toBe((rev.far as string[])[0]);
-        expect(g.io.last('game_over')).toMatchObject({ loserId: (rev.far as string[])[0], tieBreak: false });
+        expect(g.match.state.loserId).toBe((rev.near as string[])[0]);
+        expect(g.io.last('game_over')).toMatchObject({ loserId: (rev.near as string[])[0], tieBreak: false });
       }
     }
   });
@@ -160,7 +160,7 @@ describe('보물 찾기 방: 공개와 당첨 (BH-04~BH-06, BH-20, BH-21)', () =
       g.scheduler.advance(FAST_TIMING.revealMs + 1);
       if (phaseOf(g.match) !== 'GAME_OVER') continue;
       const s = toTreasureSummary(g.io.records[0]!);
-      expect(s).toMatchObject({ gameType: 'treasure', endReason: 'farthest' });
+      expect(s).toMatchObject({ gameType: 'treasure', endReason: 'nearest' });
       expect(s.summary).toMatchObject({ playerCount: 3, moveCount: 0, forced: false, tieBreak: false });
       expect(s.players.map((p) => p.finalRank).sort()).toEqual([1, 1, 2]);
       return;
@@ -174,7 +174,7 @@ describe('보물 찾기 방: 동점 재대결 (BH-07)', () => {
     const g = started(3);
     everyoneSame(g);
     expect(g.io.last('reveal')).toMatchObject({ tie: true, replay: 0 });
-    expect((g.io.last('reveal')!.far as string[]).sort()).toEqual([...g.ids].sort());
+    expect((g.io.last('reveal')!.near as string[]).sort()).toEqual([...g.ids].sort());
     g.scheduler.advance(FAST_TIMING.revealMs + 1);
     expect(g.match.phase).toBe('PICKING');
     expect(g.match.state.replay).toBe(1);
@@ -191,7 +191,7 @@ describe('보물 찾기 방: 동점 재대결 (BH-07)', () => {
       choose(g.match, g.ids[1]!, 0, 0);
       choose(g.match, g.ids[2]!, 4, 4);
       const rev = g.io.last('reveal')!;
-      const far = rev.far as string[];
+      const far = rev.near as string[];
       if (far.length !== 2) continue;
       g.scheduler.advance(FAST_TIMING.revealMs + 1);
       expect(g.match.phase).toBe('PICKING');
