@@ -8,6 +8,18 @@ const N = treasure.GRID_SIZE;
 const COLS = 'ABCDEFGHI';
 const URGENT_MS = 5000;
 
+/** SVG 요소 만들기. style은 CSSOM으로 넣는다 (CSP style-src 'self'에서 인라인 style 속성은 막힌다) */
+function svgEl(tag: string, attrs: Record<string, string>, ...children: Node[]): SVGElement {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'style') {
+      if (v) (node as SVGElement).style.cssText = v;
+    } else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node as SVGElement;
+}
+
 /** 보물 아이콘 (보석) */
 function gemSvg(className: string): SVGElement {
   const node = document.createElementNS(NS, 'svg');
@@ -29,7 +41,7 @@ function gemSvg(className: string): SVGElement {
 }
 
 const label = (x: number, y: number) => treasure.cellLabel({ x, y });
-const km = (distSq: number) => Math.sqrt(distSq).toFixed(1);
+const km = (distSq: number) => treasure.distanceLabel(distSq);
 
 /**
  * 보물 찾기 게임 화면 (treasure.md 8장, 시안 2026-11-28). 업다운·풍선과 같은 틀(참가자 칩, 파티 공통 결과).
@@ -162,7 +174,7 @@ export function mountTreasureGame(
   function boardView(reveal: boolean): HTMLElement {
     const v = snap.view;
     const mine = myCell();
-    const far = new Set(v.reveal.far.split(',').filter(Boolean));
+    const near = new Set(v.reveal.near.split(',').filter(Boolean));
     const byCell = new Map<string, TreasureSnapshot['view']['reveal']['picks'][number][]>();
     if (reveal)
       for (const p of v.reveal.picks) {
@@ -190,14 +202,15 @@ export function mountTreasureGame(
         });
         if (isMine) cell.append(h('span', {}, '●'));
         else if (!reveal && x === 0) cell.append(String(y + 1));
-        if (isTreasure) cell.append(gemSvg('gem'));
+        if (isTreasure)
+          cell.append(gemSvg('gem'), h('span', { class: 'th-tlab', 'aria-hidden': 'true' }, '보물'));
         for (const p of picks) {
           const seat = snap.view.players.find((q) => q.id === p.playerId)?.seat ?? 0;
           cell.append(
             h(
               'span',
               {
-                class: `avatar dot tone-${(seat % 6) + 1}${far.has(p.playerId) ? ' far' : ''}${isTreasure ? ' corner' : ''}`,
+                class: `avatar dot tone-${(seat % 6) + 1}${near.has(p.playerId) ? ' near' : ''}${isTreasure ? ' corner' : ''}`,
                 'aria-hidden': 'true',
               },
               p.playerId === snap.me ? '나' : ([...nameOf(p.playerId)][0] ?? ''),
@@ -212,7 +225,58 @@ export function mountTreasureGame(
       { class: 'th-axis', 'aria-hidden': 'true' },
       ...[...COLS].map((c) => h('span', {}, c)),
     );
-    return h('div', { class: 'th-board' }, axis, grid);
+    if (!reveal) return h('div', { class: 'th-board' }, axis, grid);
+    return h(
+      'div',
+      { class: 'th-board' },
+      axis,
+      h('div', { class: 'th-gridwrap' }, grid, distanceLines(near)),
+    );
+  }
+
+  /**
+   * 공개: 모든 선택에서 보물까지 점선을 잇고 직선 거리(칸)를 적는다 (2026-11-29).
+   * 칸 중심은 (열 + 0.5) / 9 위치다. 가장 가까운 사람의 선은 굵은 빨강
+   */
+  function distanceLines(near: ReadonlySet<string>): HTMLElement {
+    const v = snap.view;
+    const tx = v.reveal.treasureX + 0.5;
+    const ty = v.reveal.treasureY + 0.5;
+    const lines = svgEl(
+      'svg',
+      { class: 'th-lines', viewBox: `0 0 ${N} ${N}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+      ...v.reveal.picks.map((p) => {
+        const seat = v.players.find((q) => q.id === p.playerId)?.seat ?? 0;
+        return svgEl('line', {
+          class: `th-line${near.has(p.playerId) ? ' near' : ''}`,
+          style: near.has(p.playerId) ? '' : `color:var(--p${(seat % 6) + 1}-fg)`,
+          x1: String(p.x + 0.5),
+          y1: String(p.y + 0.5),
+          x2: String(tx),
+          y2: String(ty),
+        });
+      }),
+    );
+    const wrap = h('div', { class: 'th-lines-wrap', 'data-testid': 'th-lines' }, lines);
+    for (const p of v.reveal.picks) {
+      const seat = v.players.find((q) => q.id === p.playerId)?.seat ?? 0;
+      // 보물 쪽에서 선의 62% 지점에 거리를 적는다 (보물 칸 근처에서 겹치는 것을 줄인다)
+      const f = p.distSq === 0 ? 0 : 0.62;
+      const lx = tx + (p.x + 0.5 - tx) * f;
+      const ly = ty + (p.y + 0.5 - ty) * f + (p.distSq === 0 ? 0.55 : 0);
+      wrap.append(
+        h(
+          'span',
+          {
+            class: `th-dist${near.has(p.playerId) ? ' near' : ''}`,
+            style: `left:${((lx / N) * 100).toFixed(2)}%;top:${((ly / N) * 100).toFixed(2)}%;${near.has(p.playerId) ? '' : `color:var(--p${(seat % 6) + 1}-fg)`}`,
+            'data-testid': `th-dist-${p.playerId === snap.me ? 'me' : seat}`,
+          },
+          km(p.distSq),
+        ),
+      );
+    }
+    return wrap;
   }
 
   function headView(): HTMLElement {
@@ -268,16 +332,16 @@ export function mountTreasureGame(
 
   function rankView(): HTMLElement {
     const v = snap.view;
-    const far = v.reveal.far.split(',').filter(Boolean);
+    const near = v.reveal.near.split(',').filter(Boolean);
     return h(
       'div',
       { class: 'th-rank', 'data-testid': 'th-rank' },
       ...v.reveal.picks.map((p, i) => {
         const seat = v.players.find((q) => q.id === p.playerId)?.seat ?? 0;
-        const isFar = i === 0 || far.includes(p.playerId);
+        const isNear = i === 0 || near.includes(p.playerId);
         return h(
           'div',
-          { class: `row${isFar && p.distSq === (v.reveal.picks[0]?.distSq ?? -1) ? ' far' : ''}` },
+          { class: `row${isNear && p.distSq === (v.reveal.picks[0]?.distSq ?? -1) ? ' near' : ''}` },
           h(
             'span',
             { class: `avatar tone-${(seat % 6) + 1}`, 'aria-hidden': 'true' },
@@ -285,8 +349,8 @@ export function mountTreasureGame(
           ),
           h('span', { class: 'nm' }, nameOf(p.playerId)),
           p.isAuto ? h('span', { class: 'ud-auto' }, '대신') : null,
-          isFar && p.distSq === (v.reveal.picks[0]?.distSq ?? -1)
-            ? h('span', { class: 'tag' }, '가장 멀어요')
+          isNear && p.distSq === (v.reveal.picks[0]?.distSq ?? -1)
+            ? h('span', { class: 'tag' }, '가장 가까워요')
             : null,
           h('span', { class: 'd' }, `${label(p.x, p.y)} · ${km(p.distSq)}칸`),
         );
@@ -298,12 +362,22 @@ export function mountTreasureGame(
     const v = snap.view;
     const names = (ids: string[]) => ids.map(nameOf).join(' 님과 ');
     if (v.phase === 'REVEAL' && v.hasReveal && v.reveal.tie) {
-      const ids = v.reveal.far.split(',').filter(Boolean);
+      const ids = v.reveal.near.split(',').filter(Boolean);
       return h(
         'div',
         { class: 'th-note', role: 'status' },
         `${names(ids)} 님이 같은 거리예요. 새 보물로 다시 고릅니다`,
       );
+    }
+    if (v.phase === 'REVEAL' && v.hasReveal) {
+      const win = v.reveal.picks[0];
+      if (win)
+        return h(
+          'div',
+          { class: 'th-note th-won', role: 'status', 'data-testid': 'th-won' },
+          h('b', {}, win.playerId === snap.me ? '내가' : `${nameOf(win.playerId)} 님이`),
+          ` 보물과 가장 가까워요 · ${km(win.distSq)}칸`,
+        );
     }
     if (v.phase === 'PICKING' && v.replay > 0) {
       const ids = seated()
@@ -346,7 +420,7 @@ export function mountTreasureGame(
           h(
             'p',
             { class: 's' },
-            `보물 ${spot}에서 가장 멀리 골랐어요${maxPick ? ` (${km(maxPick.distSq)}칸)` : ''}${v.tieBreak ? ' · 같은 거리라 무작위로 정해졌어요' : ''}`,
+            `보물 ${spot}에 가장 가까이 골랐어요${maxPick ? ` (${km(maxPick.distSq)}칸)` : ''}${v.tieBreak ? ' · 같은 거리라 무작위로 정해졌어요' : ''}`,
           ),
         )
       : h(
@@ -358,7 +432,7 @@ export function mountTreasureGame(
             'p',
             { class: 's' },
             h('b', {}, loser?.nickname ?? ''),
-            ` 님이 가장 멀리 골랐어요 · 보물 ${spot}${v.tieBreak ? ' · 무작위로 정해졌어요' : ''}`,
+            ` 님이 보물에 가장 가까이 골랐어요 · 보물 ${spot}${v.tieBreak ? ' · 무작위로 정해졌어요' : ''}`,
           ),
         );
     return h(

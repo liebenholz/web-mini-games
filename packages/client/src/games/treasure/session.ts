@@ -36,8 +36,8 @@ export interface RevealView {
   readonly treasureX: number;
   readonly treasureY: number;
   readonly picks: readonly RevealedPickView[];
-  /** 가장 먼 사람들의 playerId를 쉼표로 이은 값 */
-  readonly far: string;
+  /** 가장 가까운 사람들의 playerId를 쉼표로 이은 값 */
+  readonly near: string;
   readonly tie: boolean;
 }
 
@@ -86,7 +86,7 @@ function readView(state: SchemaLike): TreasureView {
       treasureX: raw.reveal?.treasureX ?? 0,
       treasureY: raw.reveal?.treasureY ?? 0,
       picks: raw.reveal?.picks ?? [],
-      far: raw.reveal?.far ?? '',
+      near: raw.reveal?.near ?? '',
       tie: raw.reveal?.tie ?? false,
     },
   };

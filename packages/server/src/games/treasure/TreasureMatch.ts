@@ -51,7 +51,7 @@ export interface TreasureRecord {
   readonly replays: number;
   /** 시간 초과로 서버가 대신 무작위로 고른 칸 수 (모든 단계 합) */
   readonly autoPicks: number;
-  readonly lastMaxSq: number;
+  readonly winDistSq: number;
   readonly tieBreak: boolean;
   readonly loserSeat: number;
 }
@@ -95,7 +95,7 @@ export class TreasureMatch extends LobbyMatch<
   #roundId = '';
   #replays = 0;
   #autoPicks = 0;
-  #lastMaxSq = 0;
+  #winDistSq = 0;
   #tieBreak = false;
   #loserSeat = -1;
   #gameId = '';
@@ -263,7 +263,7 @@ export class TreasureMatch extends LobbyMatch<
     this.state.deadline = deadline;
     this.state.hasReveal = false;
     this.state.reveal.picks.clear();
-    this.state.reveal.far = '';
+    this.state.reveal.near = '';
     this.state.reveal.tie = false;
     this.setPhase('PICKING');
     this.io.broadcast('round_start', {
@@ -400,7 +400,7 @@ export class TreasureMatch extends LobbyMatch<
     });
     if (picks.length === 0) return;
     const result = treasure.resolveRound(this.#treasure, picks);
-    this.#lastMaxSq = result.maxSq;
+    this.#winDistSq = result.minSq;
     this.#autoPicks += result.ranked.filter((r) => this.#picks.get(r.seat)?.isAuto).length;
     const idOf = (seat: number) => this.#bySeat.get(seat)?.id ?? '';
     const revealed = result.ranked.map((r) => ({
@@ -410,12 +410,12 @@ export class TreasureMatch extends LobbyMatch<
       distSq: r.distSq,
       isAuto: this.#picks.get(r.seat)?.isAuto ?? false,
     }));
-    const tie = result.far.length > 1;
+    const tie = result.near.length > 1;
     this.state.reveal.treasureX = this.#treasure.x;
     this.state.reveal.treasureY = this.#treasure.y;
     this.state.reveal.picks.clear();
     for (const p of revealed) this.state.reveal.picks.push(new TreasurePickState(p));
-    this.state.reveal.far = result.far.map(idOf).join(',');
+    this.state.reveal.near = result.near.map(idOf).join(',');
     this.state.reveal.tie = tie;
     this.state.hasReveal = true;
     this.state.deadline = 0;
@@ -424,27 +424,27 @@ export class TreasureMatch extends LobbyMatch<
       roundId: this.#roundId,
       treasure: { x: this.#treasure.x, y: this.#treasure.y },
       picks: revealed,
-      far: result.far.map(idOf),
+      near: result.near.map(idOf),
       tie,
       replay: this.#replays,
     });
     this.state.phaseEndsAt = this.scheduler.now() + this.timing.revealMs;
-    this.setPhaseTimer(this.timing.revealMs, () => this.#afterReveal(result.far));
+    this.setPhaseTimer(this.timing.revealMs, () => this.#afterReveal(result.near));
   }
 
   /** BH-06, BH-07: 한 명이면 끝, 동점이면 동점자끼리 재대결 (최대 5번 뒤에는 무작위) */
-  #afterReveal(far: readonly number[]): void {
+  #afterReveal(near: readonly number[]): void {
     if (this.phase !== 'REVEAL') return;
-    if (far.length === 1) {
-      this.#finish(far[0] as number, false);
+    if (near.length === 1) {
+      this.#finish(near[0] as number, false);
       return;
     }
     if (this.#replays >= treasure.MAX_REPLAYS) {
-      this.#finish(far[this.rng.int(far.length)] as number, true);
+      this.#finish(near[this.rng.int(near.length)] as number, true);
       return;
     }
     this.#replays += 1;
-    this.#startRound([...far]);
+    this.#startRound([...near]);
   }
 
   #finish(loserSeat: number, tieBreak: boolean): void {
@@ -478,7 +478,7 @@ export class TreasureMatch extends LobbyMatch<
       })),
       replays: this.#replays,
       autoPicks: this.#autoPicks,
-      lastMaxSq: this.#lastMaxSq,
+      winDistSq: this.#winDistSq,
       tieBreak: this.#tieBreak,
       loserSeat: this.#loserSeat,
     });

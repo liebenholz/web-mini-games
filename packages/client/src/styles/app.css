@@ -3429,7 +3429,7 @@ button.game-main:focus-visible,
   font-size: 0.6875rem;
 }
 
-.th-cell .avatar.dot.far {
+.th-cell .avatar.dot.near {
   box-shadow: 0 0 0 3px var(--danger);
 }
 
@@ -3540,12 +3540,12 @@ button.game-main:focus-visible,
   color: var(--ink-2);
 }
 
-.th-rank .row.far,
-.th-rank .row.far .d {
+.th-rank .row.near,
+.th-rank .row.near .d {
   color: var(--danger);
 }
 
-.th-rank .row.far .d {
+.th-rank .row.near .d {
   font-weight: 800;
 }
 
@@ -5840,5 +5840,88 @@ button.bg-c {
   .bg-c,
   .bg-n {
     transition: none;
+  }
+}
+
+/* 보물 찾기 공개: 보물 강조와 직선 거리 (2026-11-29 수정 요청) */
+.th-gridwrap {
+  position: relative;
+}
+.th-lines-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.th-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.th-line {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.75;
+}
+.th-line.near {
+  stroke: var(--danger);
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.th-dist {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid currentColor;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.th-dist.near {
+  color: var(--danger);
+  border-width: 2px;
+}
+.th-cell.treasure {
+  box-shadow: 0 0 0 3px #f5a524;
+  z-index: 1;
+  animation: th-glow 1.2s ease-in-out infinite alternate;
+}
+.th-tlab {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  white-space: nowrap;
+  z-index: 2;
+  transform: translate(-50%, 0);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  color: var(--p5-fg);
+  background: var(--p5-bg);
+  border-radius: 999px;
+  padding: 0 4px;
+  line-height: 1.3;
+}
+.th-note.th-won {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+@keyframes th-glow {
+  from {
+    box-shadow: 0 0 0 3px #f5a524;
+  }
+  to {
+    box-shadow: 0 0 0 5px rgba(245, 165, 36, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-cell.treasure {
+    animation: none;
   }
 }
