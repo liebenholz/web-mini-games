@@ -136,4 +136,14 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     category: 'party',
     status: 'available',
   },
+  {
+    id: 'doubt',
+    name: '다우트',
+    tagline: '엎어 낸 카드가 거짓이면 의심해요',
+    lead: '정해진 숫자를 말하며 카드를 엎어서 내요. 거짓말은 해도 되지만 들키면 쌓인 카드를 전부 가져가요. 패를 먼저 다 내면 승리!',
+    players: '2~6명',
+    minutes: '5~10분',
+    category: 'card',
+    status: 'available',
+  },
 ];

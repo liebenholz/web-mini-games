@@ -16,6 +16,7 @@ describe('게임 목록', () => {
       'treasure',
       'yacht',
       'thief',
+      'doubt',
     ]);
     expect(findGame('treasure')).toMatchObject({ roomType: 'treasure', category: 'party' });
     expect(findGame('balloon')).toMatchObject({ roomType: 'balloon', category: 'party' });

@@ -628,6 +628,38 @@ describe('ThiefRoom 통합 (thief.md)', () => {
   });
 });
 
+describe('DoubtRoom 통합 (doubt.md)', () => {
+  it('두 사람이 시작하면 각자 자기 패만 받고, 내면 차례가 넘어간다', async () => {
+    const room = await colyseus.sdk.create('doubt', {
+      guestId: newGuest(),
+      nickname: '방장',
+      options: { fillWithBots: false, turnSeconds: 45, maxPlayers: 2 },
+    });
+    const host = spy(room);
+    await waitFor(() => host.playerId !== '');
+    const guestSpy = await joinRoom(host.room.roomId, newGuest(), '손님');
+    guestSpy.room.send('set_ready', { ready: true });
+    await sleep(50);
+    host.room.send('start_game', {});
+    const state = host.room.state as { phase: string; currentTurn: string; turnId: string; pile: number };
+    await waitFor(() => state.phase === 'PLAYING' && state.turnId !== '');
+    await waitFor(() => has(host, 'your_hand') && has(guestSpy, 'your_hand'));
+    const hostHand = host.messages.find((m) => m.type === 'your_hand')?.payload as { cards: string[] };
+    const guestHand = guestSpy.messages.find((m) => m.type === 'your_hand')?.payload as { cards: string[] };
+    expect(hostHand.cards.length + guestHand.cards.length).toBe(52);
+    for (const c of guestHand.cards)
+      expect(JSON.stringify(host.messages.map((m) => m.payload))).not.toContain(`"${c}"`);
+    const mine = state.currentTurn === host.playerId ? host : guestSpy;
+    const other = mine === host ? guestSpy : host;
+    const myCards = (mine === host ? hostHand : guestHand).cards;
+    other.room.send('play', { cards: [myCards[0]], turnId: state.turnId });
+    await waitFor(() => has(other, 'error'));
+    mine.room.send('play', { cards: [myCards[0]], turnId: state.turnId });
+    await waitFor(() => has(host, 'played') && has(guestSpy, 'played'));
+    await waitFor(() => state.pile === 1 && state.currentTurn === other.playerId);
+  });
+});
+
 describe('OneCardRoom 통합 (Phase 2 M3)', () => {
   it('두 사람 + 봇 2명으로 시작하면 각자 자기 패 7장만 받고, 공유 상태에는 패가 없다 (C-40)', async () => {
     const room = await colyseus.sdk.create('one_card', {
