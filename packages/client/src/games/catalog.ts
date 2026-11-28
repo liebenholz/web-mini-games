@@ -146,4 +146,14 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     category: 'card',
     status: 'available',
   },
+  {
+    id: 'bingo',
+    name: '빙고',
+    tagline: '내 판의 숫자를 지워 먼저 3줄을 만들어요',
+    lead: '1~25로 나만의 5×5 판을 만들고, 차례대로 숫자를 불러요. 부른 숫자는 모두의 판에서 지워지고 가로·세로·대각선 3줄을 먼저 만들면 승리!',
+    players: '2~6명',
+    minutes: '3~6분',
+    category: 'number',
+    status: 'available',
+  },
 ];

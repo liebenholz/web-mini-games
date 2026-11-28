@@ -36,3 +36,6 @@ export * as thief from './games/thief/index.js';
 
 /** 다우트 룰 엔진 (docs/specs/doubt.md): doubt.play(...) */
 export * as doubt from './games/doubt/index.js';
+
+/** 빙고 룰 엔진 (docs/specs/bingo.md): bingo.call(...) */
+export * as bingo from './games/bingo/index.js';

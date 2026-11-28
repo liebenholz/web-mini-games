@@ -75,6 +75,9 @@ describe('게임별 진행 지표 (docs/specs/stats.md ST-08~ST-12)', () => {
       avgMoves: 30,
       autoMoveRate: 0.05,
     });
+    expect(
+      finalizeMetrics({ ...emptyRaw('bingo'), games: 10, movesSum: 180, autoMoves: 9, forcedGames: 3 }).extra,
+    ).toEqual({ avgMoves: 18, sharedWinRate: 0.3, autoMoveRate: 0.05 });
   });
 
   it('ST-08~ST-10: 메모리 저장소로 끝난 판, 이탈, 봇, 모두 나간 판을 센다', async () => {

@@ -5587,3 +5587,258 @@ button.game-main:focus-visible,
 .tf-final .row.win {
   border: 2px solid var(--accent);
 }
+
+/* ───── 빙고 (bingo.md 7장, 시안 2026-11-29). 틀은 요트(yt-*)를 같이 쓴다 ───── */
+.bg-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 8px;
+}
+.bg-c {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  min-height: 44px;
+}
+button.bg-c {
+  cursor: pointer;
+}
+.bg-c.empty {
+  border-style: dashed;
+  color: var(--ink-3);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+.bg-c.sel {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bg-c.hit {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  border-color: var(--line);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.bg-c.line {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.bg-c.last {
+  box-shadow: 0 0 0 3px var(--danger);
+}
+.bg-pool,
+.bg-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+}
+.bg-pool h3,
+.bg-calls h3 {
+  width: 100%;
+  margin: 0 0 2px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+.bg-n {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.bg-n.cur,
+.bg-n.pick {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.bg-n.used {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  border-color: var(--line);
+  font-weight: 600;
+  text-decoration: line-through;
+}
+.bg-n.can {
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.bg-n.can.pick {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bg-n.kcur {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.bg-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.bg-grid .bg-n {
+  width: 100%;
+  min-height: 44px;
+}
+.bg-calls {
+  display: block;
+}
+.bg-calls h3 {
+  margin-bottom: 8px;
+}
+.bg-pl .bg-lines,
+.bg-pl .bg-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--ink-2);
+  flex: none;
+}
+.bg-pl .bg-state.ok {
+  color: var(--success);
+}
+.bg-lines i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+}
+.bg-lines i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.bg-lines b {
+  margin-left: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.bg-dock {
+  display: flex;
+  gap: 8px;
+}
+.bg-dock .btn {
+  flex: 1;
+  min-height: 52px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.bg-mini {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  width: 96px;
+  flex: none;
+  margin-left: auto;
+}
+.bg-mini i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--surface-2);
+  font-style: normal;
+  font-size: 0.5rem;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+.bg-mini i.line {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bg-mini i.hit {
+  background: var(--line-strong);
+}
+.bg-res {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+.bg-res.win {
+  border: 2px solid var(--accent);
+}
+.bg-res .no {
+  font-weight: 800;
+  font-size: 1.125rem;
+  min-width: 22px;
+  color: var(--ink-2);
+}
+.bg-res.win .no {
+  color: var(--accent);
+}
+.bg-res .bg-who {
+  min-width: 0;
+}
+.bg-res .nm {
+  font-weight: 700;
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bg-res .ln {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.bg-hit {
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  text-align: center;
+}
+.bg-hit .t {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+.bg-hit .s {
+  color: var(--ink-2);
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-c,
+  .bg-n {
+    transition: none;
+  }
+}
