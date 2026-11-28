@@ -17,7 +17,7 @@ const CATEGORY_ICON: Record<GameCategory, string> = {
   card: icons.cards,
   board: icons.board,
   number: textTileSvg('#'),
-  party: icons.bomb,
+  party: icons.popper,
 };
 
 /** 카테고리마다 파스텔 톤 하나 (Phase 3 카테고리 화면에서도 같은 색을 쓴다) */
