@@ -5410,3 +5410,180 @@ button.game-main:focus-visible,
   text-align: center;
   margin: 0;
 }
+
+/* ───── 다우트 (doubt.md 7장, 시안 2026-11-29). 틀은 요트(yt-*), 도둑잡기(tf-*), 원카드 카드(oc-card)를 같이 쓴다 ───── */
+.db-rank {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.db-rank .big {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  min-width: 56px;
+  text-align: center;
+}
+.db-rank .txt {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.db-rank .txt b {
+  color: var(--ink);
+}
+.db-table {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 12px 10px;
+  text-align: center;
+}
+.db-pile {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 4px 0 6px;
+  min-height: 48px;
+}
+.db-pile i {
+  display: block;
+  width: 34px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, var(--bg) 6px 12px);
+  margin-left: -22px;
+}
+.db-pile i:first-child {
+  margin-left: 0;
+}
+.db-pile i:nth-child(2n) {
+  transform: rotate(-4deg);
+}
+.db-pile i:nth-child(3n) {
+  transform: rotate(5deg);
+}
+.db-count {
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+.db-claim {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.db-claim b {
+  color: var(--ink);
+}
+.db-actions {
+  display: flex;
+  gap: 8px;
+}
+.db-actions .btn {
+  flex: 1;
+  min-height: 52px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.db-hand-wrap {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 10px 10px 8px;
+}
+.db-hand-wrap h3 {
+  font-size: 0.8125rem;
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+.db-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  justify-content: center;
+  padding-top: 10px;
+}
+.db-card {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 7px;
+}
+.db-card:disabled {
+  cursor: default;
+}
+.db-card .oc-card {
+  pointer-events: none;
+}
+.db-card.match .oc-card {
+  background: var(--accent-soft);
+}
+.db-card.pick {
+  transform: translateY(-10px);
+}
+.db-card.pick .oc-card {
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+.db-card.cur .oc-card {
+  outline: 2px dashed var(--accent);
+  outline-offset: 1px;
+}
+.db-hand.sm .oc-card {
+  --w: 38px;
+}
+.db-hand.xs .oc-card {
+  --w: 30px;
+  font-size: 0.625rem;
+}
+.db-reveal {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px 0;
+}
+.db-reveal .oc-card.bad {
+  border: 2px solid var(--danger);
+}
+.db-reveal .oc-card.good {
+  border: 2px solid var(--success);
+}
+.db-verdict {
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.125rem;
+  background: var(--p5-bg);
+  color: var(--p5-fg);
+}
+.db-verdict.lie {
+  background: var(--p2-bg);
+  color: var(--p2-fg);
+}
+.db-verdict small {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin-top: 4px;
+}
+.tf-hit.win {
+  border-color: var(--accent);
+}
+.tf-final .row.win {
+  border: 2px solid var(--accent);
+}

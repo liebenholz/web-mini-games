@@ -11,6 +11,7 @@ import {
   balloon,
   bulls,
   treasure,
+  doubt,
   thief,
   yacht,
   GAME_ID,
@@ -27,6 +28,7 @@ import { ReversiRoom } from './games/reversi/ReversiRoom.js';
 import { UpdownRoom } from './games/updown-bomb/UpdownRoom.js';
 import { BalloonRoom } from './games/balloon/BalloonRoom.js';
 import { TreasureRoom } from './games/treasure/TreasureRoom.js';
+import { DoubtRoom } from './games/doubt/DoubtRoom.js';
 import { ThiefRoom } from './games/thief/ThiefRoom.js';
 import { YachtRoom } from './games/yacht/YachtRoom.js';
 import { BullsRoom } from './games/bulls-and-cows/BullsRoom.js';
@@ -129,6 +131,7 @@ export function createGameServer({
       [treasure.TREASURE_ROOM_TYPE]: defineRoom(TreasureRoom),
       [yacht.YACHT_ROOM_TYPE]: defineRoom(YachtRoom),
       [thief.THIEF_ROOM_TYPE]: defineRoom(ThiefRoom),
+      [doubt.DOUBT_ROOM_TYPE]: defineRoom(DoubtRoom),
       [oneCard.ONE_CARD_ROOM_TYPE]: defineRoom(OneCardRoom),
       [bulls.BULLS_ROOM_TYPE]: defineRoom(BullsRoom),
     },

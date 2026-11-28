@@ -3,6 +3,7 @@ import {
   bulls,
   treasure,
   thief,
+  doubt,
   yacht,
   GAME_ID,
   gomoku,
@@ -20,6 +21,7 @@ import { reversiRules } from './reversi/rules.js';
 import { updownRules } from './updown-bomb/rules.js';
 import { balloonRules } from './balloon/rules.js';
 import { treasureRules } from './treasure/rules.js';
+import { doubtRules } from './doubt/rules.js';
 import { thiefRules } from './thief/rules.js';
 import { yachtRules } from './yacht/rules.js';
 
@@ -84,6 +86,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: thief.THIEF_ROOM_TYPE,
     rules: thiefRules,
     loadFlow: () => import('./thief/flow.js').then((m) => asFlow(m.thiefFlow)),
+  },
+  doubt: {
+    roomType: doubt.DOUBT_ROOM_TYPE,
+    rules: doubtRules,
+    loadFlow: () => import('./doubt/flow.js').then((m) => asFlow(m.doubtFlow)),
   },
   yacht: {
     roomType: yacht.YACHT_ROOM_TYPE,

@@ -33,3 +33,6 @@ export * from './clientErrors.js';
 
 /** 도둑잡기 룰 엔진 (docs/specs/thief.md): thief.draw(...) */
 export * as thief from './games/thief/index.js';
+
+/** 다우트 룰 엔진 (docs/specs/doubt.md): doubt.play(...) */
+export * as doubt from './games/doubt/index.js';
