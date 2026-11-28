@@ -9,6 +9,7 @@ import {
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import {
   balloon,
+  bingo,
   bulls,
   treasure,
   doubt,
@@ -28,6 +29,7 @@ import { ReversiRoom } from './games/reversi/ReversiRoom.js';
 import { UpdownRoom } from './games/updown-bomb/UpdownRoom.js';
 import { BalloonRoom } from './games/balloon/BalloonRoom.js';
 import { TreasureRoom } from './games/treasure/TreasureRoom.js';
+import { BingoRoom } from './games/bingo/BingoRoom.js';
 import { DoubtRoom } from './games/doubt/DoubtRoom.js';
 import { ThiefRoom } from './games/thief/ThiefRoom.js';
 import { YachtRoom } from './games/yacht/YachtRoom.js';
@@ -132,6 +134,7 @@ export function createGameServer({
       [yacht.YACHT_ROOM_TYPE]: defineRoom(YachtRoom),
       [thief.THIEF_ROOM_TYPE]: defineRoom(ThiefRoom),
       [doubt.DOUBT_ROOM_TYPE]: defineRoom(DoubtRoom),
+      [bingo.BINGO_ROOM_TYPE]: defineRoom(BingoRoom),
       [oneCard.ONE_CARD_ROOM_TYPE]: defineRoom(OneCardRoom),
       [bulls.BULLS_ROOM_TYPE]: defineRoom(BullsRoom),
     },

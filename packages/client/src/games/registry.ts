@@ -4,6 +4,7 @@ import {
   treasure,
   thief,
   doubt,
+  bingo,
   yacht,
   GAME_ID,
   gomoku,
@@ -23,6 +24,7 @@ import { balloonRules } from './balloon/rules.js';
 import { treasureRules } from './treasure/rules.js';
 import { doubtRules } from './doubt/rules.js';
 import { thiefRules } from './thief/rules.js';
+import { bingoRules } from './bingo/rules.js';
 import { yachtRules } from './yacht/rules.js';
 
 export type { GameCategory } from './catalog.js';
@@ -91,6 +93,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: doubt.DOUBT_ROOM_TYPE,
     rules: doubtRules,
     loadFlow: () => import('./doubt/flow.js').then((m) => asFlow(m.doubtFlow)),
+  },
+  bingo: {
+    roomType: bingo.BINGO_ROOM_TYPE,
+    rules: bingoRules,
+    loadFlow: () => import('./bingo/flow.js').then((m) => asFlow(m.bingoFlow)),
   },
   yacht: {
     roomType: yacht.YACHT_ROOM_TYPE,
