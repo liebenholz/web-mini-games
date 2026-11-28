@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { thief } from '../src/index.js';
 
-const { fullDeck, createThief, draw, removePairs, isFinished, loserSeat, finalRanks, thiefBotIndex, JOKER } =
-  thief;
+const {
+  fullDeck,
+  createThief,
+  dealThief,
+  draw,
+  drawAndPair,
+  discardPair,
+  autoPairs,
+  startPlay,
+  pairableRanks,
+  findPair,
+  removePairs,
+  isFinished,
+  loserSeat,
+  finalRanks,
+  thiefBotIndex,
+  JOKER,
+} = thief;
 
 function lcg(seed: number) {
   let s = seed >>> 0;
@@ -68,6 +84,71 @@ describe('도둑잡기 카드와 나누기 (TF-01~TF-03)', () => {
   });
 });
 
+describe('도둑잡기 처음 짝 내기 (TF-03, TF-15)', () => {
+  const deal = (n = 4, seed = 3) => dealThief(shuffler(seed)(fullDeck()), n, seed % n);
+
+  it('TA-12: 나누기만 하고 짝은 아직 안 낸다. 53장이 모두 패에 있고 끝난 판이 아니다', () => {
+    const s = deal();
+    expect(s.setup).toBe(true);
+    expect(s.pairs).toEqual([]);
+    expect(s.hands.reduce((a, h) => a + h.length, 0)).toBe(53);
+    expect(isFinished(s)).toBe(false);
+    expect(draw(s, s.turn, 0, identity)).toEqual({ ok: false, code: 'INVALID_STATE' });
+  });
+
+  it('TA-13: 같은 숫자 두 장을 직접 내고, 더 낼 짝이 남았는지 알려 준다', () => {
+    const s: thief.ThiefState = {
+      ...deal(2, 1),
+      hands: [
+        ['S3', 'H3', 'S4', 'H4', 'D4', JOKER],
+        ['C9', 'D9'],
+      ],
+    };
+    expect(pairableRanks(s.hands[0] ?? [])).toEqual(['3', '4']);
+    expect(findPair(s.hands[0] ?? [])).toEqual(['S3', 'H3']);
+    expect(findPair(s.hands[0] ?? [], '4')).toEqual(['S4', 'H4']);
+    const a = discardPair(s, 0, ['S3', 'H3']);
+    if (!a.ok) throw new Error(a.code);
+    expect(a.morePairs).toBe(true);
+    expect(a.state.pairs).toEqual(['3']);
+    const b = discardPair(a.state, 0, ['H4', 'D4']);
+    if (!b.ok) throw new Error(b.code);
+    expect(b.morePairs).toBe(false);
+    expect(b.state.hands[0]).toEqual(['S4', JOKER]);
+    // 다른 숫자, 조커, 패에 없는 카드는 거부. 이미 낸 카드를 또 낼 수 없다
+    expect(discardPair(s, 0, ['S3', 'S4'])).toEqual({ ok: false, code: 'INVALID_MOVE' });
+    expect(discardPair(s, 0, [JOKER, 'S3'])).toEqual({ ok: false, code: 'INVALID_MOVE' });
+    expect(discardPair(a.state, 0, ['S3', 'H3'])).toEqual({ ok: false, code: 'INVALID_MOVE' });
+    // 다른 사람의 패는 못 낸다
+    expect(discardPair(s, 1, ['S3', 'H3'])).toEqual({ ok: false, code: 'INVALID_MOVE' });
+  });
+
+  it('TA-14: 자동으로 내면 남은 짝이 모두 내려가고(3장이면 1장 남김), 시작하면 빈 패는 빠진다', () => {
+    const s: thief.ThiefState = {
+      ...deal(3, 2),
+      hands: [
+        ['S3', 'H3', 'D3', 'S4', 'H4'],
+        ['C9', 'D9'],
+        ['C2', JOKER, 'D5'],
+      ],
+      turn: 1,
+    };
+    const a = autoPairs(s, 0);
+    if (!a) throw new Error('no auto');
+    expect(a.ranks.sort()).toEqual(['3', '4']);
+    expect(a.state.hands[0]).toHaveLength(1);
+    const b = autoPairs(a.state, 1);
+    if (!b) throw new Error('no auto');
+    const play = startPlay(b.state);
+    expect(play.setup).toBe(false);
+    expect(play.out).toEqual([false, true, false]);
+    expect(play.outOrder).toEqual([1]);
+    // 첫 차례가 빠졌으면 다음 사람이 차례
+    expect(play.turn).toBe(2);
+    expect(autoPairs(play, 0)).toBeNull();
+  });
+});
+
 describe('도둑잡기 뽑기 (TF-05~TF-09)', () => {
   /** 손으로 만든 상태 */
   const make = (hands: string[][], turn = 0): thief.ThiefState => ({
@@ -78,6 +159,8 @@ describe('도둑잡기 뽑기 (TF-05~TF-09)', () => {
     pairs: [],
     turn,
     draws: 0,
+    setup: false,
+    pending: null,
   });
 
   it('TA-03: 범위 검사와 차례 검사, 상태는 그대로', () => {
@@ -90,24 +173,56 @@ describe('도둑잡기 뽑기 (TF-05~TF-09)', () => {
     expect(draw(s, 1, 0, identity)).toEqual({ ok: false, code: 'NOT_YOUR_TURN' });
   });
 
-  it('TA-04: 짝이 맞으면 두 장이 내려가고 숫자가 공개된다. 안 맞으면 패가 1장 늘고 공개되지 않는다', () => {
+  it('TA-04: 짝이 맞으면 내려놓을 때까지 차례가 그대로이고, 안 맞으면 패가 1장 늘어 바로 다음 차례', () => {
     const s = make([
       ['S3', 'S9', JOKER],
       ['H3', 'H5'],
     ]);
     const hit = draw(s, 0, 0, identity);
     if (!hit.ok) throw new Error(hit.code);
-    expect(hit.matched).toBe('3');
     expect(hit.card).toBe('H3');
-    expect(hit.state.hands[0]).toHaveLength(2);
-    expect(hit.state.hands[1]).toEqual(['H5']);
-    expect(hit.state.pairs).toEqual(['3']);
+    expect(hit.pending).toBe(true);
+    expect(hit.matched).toBeNull();
+    expect(hit.state.pending).toBe(0);
+    expect(hit.state.turn).toBe(0);
+    expect(hit.state.hands[0]).toHaveLength(4);
+    expect(hit.state.hands[0]).toContain('H3');
+    expect(hit.state.pairs).toEqual([]);
     const miss = draw(s, 0, 1, identity);
     if (!miss.ok) throw new Error(miss.code);
-    expect(miss.matched).toBeNull();
+    expect(miss.pending).toBe(false);
+    expect(miss.state.pending).toBeNull();
+    expect(miss.state.turn).toBe(1);
     expect(miss.state.hands[0]).toHaveLength(4);
     expect(miss.state.hands[0]).toContain('H5');
     expect(miss.state.pairs).toEqual([]);
+  });
+
+  it('TA-11: 뽑은 뒤 짝을 직접 낸다. 뽑은 사람만, 같은 숫자 두 장만, 낸 뒤 차례가 넘어간다', () => {
+    const s = make([
+      ['S3', 'S9', JOKER],
+      ['H3', 'H5', 'D8'],
+    ]);
+    const hit = draw(s, 0, 0, identity);
+    if (!hit.ok) throw new Error(hit.code);
+    const st = hit.state;
+    // 뽑는 사람은 짝을 내기 전에 또 뽑을 수 없다
+    expect(draw(st, 0, 0, identity)).toEqual({ ok: false, code: 'INVALID_STATE' });
+    // 짝을 낼 자리가 아닌 사람
+    expect(discardPair(st, 1, ['H5', 'D8'])).toEqual({ ok: false, code: 'NOT_YOUR_TURN' });
+    // 잘못된 카드: 숫자가 다름, 같은 카드 두 번, 패에 없음, 조커, 장수 틀림
+    for (const bad of [['S3', 'S9'], ['S3', 'S3'], ['S3', 'C3'], [JOKER, 'S9'], ['S3'], 'S3H3', null])
+      expect(discardPair(st, 0, bad)).toEqual({ ok: false, code: 'INVALID_MOVE' });
+    const ok = discardPair(st, 0, ['H3', 'S3']);
+    if (!ok.ok) throw new Error(ok.code);
+    expect(ok.rank).toBe('3');
+    expect(ok.out).toBe(false);
+    expect(ok.state.hands[0]).toEqual(['S9', JOKER]);
+    expect(ok.state.pairs).toEqual(['3']);
+    expect(ok.state.pending).toBeNull();
+    expect(ok.state.turn).toBe(1);
+    // 낸 뒤에는 더 낼 수 없다
+    expect(discardPair(ok.state, 0, ['S9', JOKER])).toEqual({ ok: false, code: 'INVALID_STATE' });
   });
 
   it('TA-03: 뽑은 뒤 양쪽 패에 섞기가 적용된다', () => {
@@ -137,17 +252,44 @@ describe('도둑잡기 뽑기 (TF-05~TF-09)', () => {
     expect(thief.targetOf(r.state, 3)).toBe(0);
   });
 
-  it('뽑은 사람이 짝을 내고 0장이 되면 빠진다 (TF-08)', () => {
-    const s = make([['S3'], ['H3', JOKER]]);
+  it('뽑는 순간 마지막 한 명이 되면 짝은 서버가 대신 내려놓아 조커 한 장만 남는다 (TF-10)', () => {
+    const s = make([['S3', JOKER], ['H3']]);
     const r = draw(s, 0, 0, identity);
     if (!r.ok) throw new Error(r.code);
+    expect(r.targetOut).toBe(true);
+    expect(r.pending).toBe(false);
     expect(r.matched).toBe('3');
-    expect(r.drawerOut).toBe(true);
-    expect(r.state.out).toEqual([true, false]);
+    expect(r.state.hands[0]).toEqual([JOKER]);
+    expect(r.state.pairs).toEqual(['3']);
     expect(isFinished(r.state)).toBe(true);
-    expect(loserSeat(r.state)).toBe(1);
-    expect(finalRanks(r.state)).toEqual([1, 2]);
-    expect(draw(r.state, 1, 0, identity)).toEqual({ ok: false, code: 'GAME_OVER' });
+    expect(loserSeat(r.state)).toBe(0);
+    expect(finalRanks(r.state)).toEqual([2, 1]);
+    expect(draw(r.state, 0, 0, identity)).toEqual({ ok: false, code: 'GAME_OVER' });
+  });
+
+  it('TF-08: 짝을 내고 0장이 되면 빠진다', () => {
+    const s = make([['S3'], ['H3', JOKER, 'D4'], ['C4']], 0);
+    const r = draw(s, 0, 0, identity);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.pending).toBe(true);
+    const d = discardPair(r.state, 0, ['S3', 'H3']);
+    if (!d.ok) throw new Error(d.code);
+    expect(d.out).toBe(true);
+    expect(d.state.out).toEqual([true, false, false]);
+    expect(d.state.outOrder).toEqual([0]);
+    expect(d.state.turn).toBe(1);
+  });
+
+  it('남은 둘 중 뽑은 사람이 짝을 내 빠지면 끝나고 상대가 당첨', () => {
+    const s = make([['S3'], ['H3', JOKER, 'D4']], 0);
+    // 0번(1장)이 1번의 H3을 뽑으면 0번 패 S3,H3 → 짝, 1번은 그대로 2장 남음
+    const r = draw(s, 0, 0, identity);
+    if (!r.ok) throw new Error(r.code);
+    const d = discardPair(r.state, 0, ['S3', 'H3']);
+    if (!d.ok) throw new Error(d.code);
+    expect(d.out).toBe(true);
+    expect(isFinished(d.state)).toBe(true);
+    expect(loserSeat(d.state)).toBe(1);
   });
 
   it('TA-10: 2명 시작과 조커를 뽑은 경우는 계속된다', () => {
@@ -173,7 +315,7 @@ describe('도둑잡기 끝까지 (TF-10, TF-13)', () => {
       while (!isFinished(s) && guard < 500) {
         const target = thief.targetOf(s, s.turn);
         const idx = thiefBotIndex(s.hands[target]?.length ?? 0, roll());
-        const r = draw(s, s.turn, idx, sh);
+        const r = drawAndPair(s, s.turn, idx, sh);
         if (!r.ok) throw new Error(r.code);
         s = r.state;
         guard += 1;

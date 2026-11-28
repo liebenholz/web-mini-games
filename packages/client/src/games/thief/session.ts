@@ -14,6 +14,8 @@ export interface ThiefPlayerView {
   readonly handCount: number;
   readonly out: boolean;
   readonly outOrder: number;
+  /** TF-03: 처음 짝 내기를 끝냈다 */
+  readonly pairsDone: boolean;
   /** 끝난 뒤 마지막 패 */
   readonly finalHand: readonly string[];
   readonly replaced: boolean;
@@ -38,6 +40,10 @@ export interface ThiefView {
   readonly turnId: string;
   readonly deadline: number;
   readonly phaseEndsAt: number;
+  /** 'draw' 뽑기 차례, 'pair' 뽑은 뒤 짝 내기 (TF-07) */
+  readonly step: string;
+  /** 짝으로 내야 하는 숫자 (step이 pair일 때) */
+  readonly pairRank: string;
   /** 내려놓은 짝의 숫자 (공개) */
   readonly pairs: readonly string[];
   readonly draws: number;
@@ -48,7 +54,17 @@ export interface ThiefView {
 export interface DrawFlash {
   readonly fromId: string;
   readonly toId: string;
-  readonly matched: string | null;
+  /** 뽑은 사람이 짝을 직접 내야 한다 */
+  readonly pending: boolean;
+  readonly isAuto: boolean;
+  readonly isBot: boolean;
+  readonly at: number;
+}
+
+/** 방금 내려놓은 짝 (알림 줄) */
+export interface PairFlash {
+  readonly playerId: string;
+  readonly rank: string;
   readonly isAuto: boolean;
   readonly isBot: boolean;
   readonly at: number;
@@ -57,7 +73,10 @@ export interface DrawFlash {
 export interface ThiefSnapshot extends BaseSnapshot<ThiefView> {
   /** 내 패 (본인에게만 온다, 원칙 4) */
   readonly hand: readonly string[];
+  /** 내가 방금 뽑은 카드 (본인에게만 온다) */
+  readonly drawn: { readonly card: string; readonly at: number } | null;
   readonly flash: DrawFlash | null;
+  readonly pairFlash: PairFlash | null;
 }
 
 interface SchemaLike {
@@ -79,7 +98,12 @@ function readView(state: SchemaLike): ThiefView {
 /** 도둑잡기 방 하나와의 연결 (docs/specs/thief.md 5장). 연결 공통 부분은 RoomSession (ADR 0003) */
 export class ThiefSession extends RoomSession<ThiefView, ThiefSnapshot> {
   private constructor(room: Room) {
-    super(room, (state) => readView(state as SchemaLike), { hand: [], flash: null });
+    super(room, (state) => readView(state as SchemaLike), {
+      hand: [],
+      drawn: null,
+      flash: null,
+      pairFlash: null,
+    });
   }
 
   static create(nickname: string, options: Partial<thief.ThiefRoomOptions> = {}): Promise<ThiefSession> {
@@ -109,7 +133,7 @@ export class ThiefSession extends RoomSession<ThiefView, ThiefSnapshot> {
   }
 
   protected override onState(view: ThiefView): Partial<ThiefSnapshot> {
-    return view.draws === 0 ? { view, flash: null } : { view };
+    return view.draws === 0 ? { view, flash: null, pairFlash: null, drawn: null } : { view };
   }
 
   protected onGameMessage(type: string, p: Record<string, unknown>): void {
@@ -117,12 +141,28 @@ export class ThiefSession extends RoomSession<ThiefView, ThiefSnapshot> {
       this.update({ hand: Array.isArray(p.cards) ? (p.cards as string[]) : [] });
       return;
     }
+    if (type === 'your_draw') {
+      this.update({ drawn: { card: String(p.card), at: Date.now() } });
+      return;
+    }
+    if (type === 'paired') {
+      this.update({
+        pairFlash: {
+          playerId: String(p.playerId),
+          rank: String(p.rank),
+          isAuto: p.isAuto === true,
+          isBot: p.isBot === true,
+          at: Date.now(),
+        },
+      });
+      return;
+    }
     if (type !== 'drawn') return;
     this.update({
       flash: {
         fromId: String(p.fromId),
         toId: String(p.toId),
-        matched: typeof p.matched === 'string' ? p.matched : null,
+        pending: p.pending === true,
         isAuto: p.isAuto === true,
         isBot: p.isBot === true,
         at: Date.now(),

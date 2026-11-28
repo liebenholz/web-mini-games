@@ -21,6 +21,8 @@ export const ThiefPlayerState = schema(
     out: t.boolean().default(false),
     /** 빠진 순서 (1부터, 아직이면 0) */
     outOrder: t.uint8().default(0),
+    /** TF-03: 처음 짝 내기를 끝냈다 (남은 짝이 없다) */
+    pairsDone: t.boolean().default(false),
     /** 끝난 뒤 마지막 패 */
     finalHand: t.array('string'),
     replaced: t.boolean().default(false),
@@ -55,6 +57,10 @@ export const ThiefState = schema(
     turnId: t.string().default(''),
     deadline: t.float64().default(0),
     phaseEndsAt: t.float64().default(0),
+    /** TF-07: 'draw' 뽑기 차례, 'pair' 뽑은 뒤 짝 내기 */
+    step: t.string().default(''),
+    /** 짝으로 내야 하는 숫자 (step이 pair일 때만, 곧 공개될 값) */
+    pairRank: t.string().default(''),
     /** 내려놓은 짝의 숫자 (공개) */
     pairs: t.array('string'),
     draws: t.uint16().default(0),
