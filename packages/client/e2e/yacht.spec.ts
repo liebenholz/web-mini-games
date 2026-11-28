@@ -92,6 +92,11 @@ test('PC: 키보드로 굴리고(R) 칸을 고르고(↓) 기록한다(Enter)', 
   await expect(roll).toBeEnabled({ timeout: 20_000 });
   await page.keyboard.press('r');
   await expect(page.locator('[data-testid^="yt-cell-"]').first()).toBeVisible({ timeout: 3_000 });
+  // 굴린 결과 설명 줄: 만들어진 족보를 알려 준다 (2026-11-29)
+  await expect(page.getByTestId('yt-combo')).toContainText(/달성!|만들어진 족보가 없어요/);
+  // 0점 미리보기 칸은 비어 있다 (기록한 0과 구분)
+  for (const cell of await page.locator('[data-testid^="yt-cell-"]').all())
+    if ((await cell.getAttribute('aria-label'))?.endsWith(' 0점')) await expect(cell).toHaveText('');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('yt-record')).toContainText('기록');
   await page.keyboard.press('Enter');

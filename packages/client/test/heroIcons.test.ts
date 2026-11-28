@@ -12,4 +12,15 @@ describe('로비 머리 장식', () => {
   it('주사위 게임은 그대로 주사위다', () => {
     expect(heroIcons({ category: 'dice' }).join('')).toMatch(/r="1.9"/);
   });
+
+  it('파티 게임은 폭탄이 아니라 파티 소품 5종이고, 게임마다 같다 (2026-11-29)', () => {
+    const party = heroIcons({ category: 'party' });
+    expect(party).toHaveLength(5);
+    expect(new Set(party).size).toBe(5);
+    // 폭탄 그림(몸통 원 + 도화선)이나 업다운 전용 화살표·물음표 글자가 없다
+    for (const svg of party) {
+      expect(svg).not.toMatch(/<circle cx="10" cy="14" r="7"/);
+      expect(svg).not.toMatch(/<text/);
+    }
+  });
 });

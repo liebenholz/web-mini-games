@@ -37,6 +37,15 @@ export const CAT_SMALL_STRAIGHT = 9;
 export const CAT_LARGE_STRAIGHT = 10;
 export const CAT_YACHT = 11;
 
+/** 굴린 결과를 알려 줄 때 쓰는 족보 칸 (포카드, 풀하우스, 스트레이트, 요트) */
+export const COMBO_CATEGORIES: readonly number[] = [
+  CAT_FOUR,
+  CAT_FULL_HOUSE,
+  CAT_SMALL_STRAIGHT,
+  CAT_LARGE_STRAIGHT,
+  CAT_YACHT,
+];
+
 function counts(dice: readonly number[]): number[] {
   const c = [0, 0, 0, 0, 0, 0, 0];
   for (const d of dice) c[d] = (c[d] ?? 0) + 1;
