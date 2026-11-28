@@ -18,7 +18,7 @@ async function startVsBots(page: Page, maxPlayers = '4') {
   await expect(page.locator('.tf-hand-wrap')).toBeVisible({ timeout: 15_000 });
 }
 
-test('메인에서 도둑잡기를 골라 로비로 간다 (파티 카테고리, 2~6명)', async ({ page }) => {
+test('메인에서 도둑잡기를 골라 로비로 간다 (카드 카테고리, 2~6명)', async ({ page }) => {
   await page.goto('/');
   const card = page.getByTestId('game-thief');
   await expect(card).toContainText('조커를 마지막까지 들고 있으면 당첨');
