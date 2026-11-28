@@ -1,6 +1,7 @@
 import { h, svg } from '../dom.js';
 import { CATEGORY_LABEL, CATEGORY_ORDER, SITE } from '../games/catalog.js';
 import type { GameCategory, GameInfo } from '../games/registry.js';
+import { nameCollator } from '../i18n/locale.js';
 import { dieSvg, icons, textTileSvg } from '../icons.js';
 import {
   categoryCounts,
@@ -100,9 +101,10 @@ export function renderHub(
   initial: HubQuery = parseHubQuery(location.search),
 ): HTMLElement {
   let query: HubQuery = initial;
-  // 플레이할 수 있는 게임을 먼저, 준비 중인 게임은 뒤에
+  // 플레이할 수 있는 게임을 먼저, 준비 중인 게임은 뒤에. 같은 묶음 안에서는 화면 언어의 사전 순서(가나다 등)
+  const byName = nameCollator();
   const sorted = [...games].sort(
-    (a, b) => Number(a.status !== 'available') - Number(b.status !== 'available'),
+    (a, b) => Number(a.status !== 'available') - Number(b.status !== 'available') || byName(a.name, b.name),
   );
   const counts = categoryCounts(sorted);
 
