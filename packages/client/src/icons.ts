@@ -26,9 +26,20 @@ export const icons = {
     '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5l1-.5 11 3.6a1.5 1.5 0 0 1 1 1.9L18 18"/>',
   ),
   board: wrap('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
-  /** 파티 게임 (업다운 숫자폭탄 등) */
-  bomb: wrap(
-    '<circle cx="10" cy="14" r="7"/><path d="M14.6 9.4l1.9-1.9 1.6 1.6-1.9 1.9"/><path d="M18 7l1.2-1.2M20.3 8.6l1.4.2M18.6 4.4l.2-1.4"/>',
+  /** 파티 카테고리 아이콘: 폭죽 (2026-11-29, 폭탄은 업다운 전용이라 파티 전체에 어울리지 않아 바꿈) */
+  popper: wrap(
+    '<path d="M3.5 20.5 8 8.5l7.5 7.5z"/><path d="M6.2 15.2l2.6 2.6"/><path d="M13 4.5v2.5M19.5 8.5l-2.2 1M20.5 14.5H18M12.2 9.6 14 8"/><circle cx="17.5" cy="4.5" r=".6" fill="currentColor"/><circle cx="20" cy="11.5" r=".6" fill="currentColor"/>',
+  ),
+  /** 파티 로비 장식 4종: 풍선, 선물, 별, 고깔 */
+  partyBalloon: wrap(
+    '<ellipse cx="12" cy="9.5" rx="5.8" ry="7"/><path d="M12 16.5l-1.4 2.2h2.8z"/><path d="M12 18.7c-1.2 1.4 1.2 2.4 0 3.8"/><path d="M8.8 6.6a3.5 3.5 0 0 1 1.9-1.6"/>',
+  ),
+  gift: wrap(
+    '<rect x="4" y="10.5" width="16" height="9.5" rx="1.5"/><rect x="3" y="7.5" width="18" height="3" rx="1"/><path d="M12 7.5V20"/><path d="M12 7.5c-1.6-3.2-5.2-3.4-5.2-1.4 0 1.4 2.6 1.4 5.2 1.4zM12 7.5c1.6-3.2 5.2-3.4 5.2-1.4 0 1.4-2.6 1.4-5.2 1.4z"/>',
+  ),
+  partyStar: wrap('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'),
+  partyHat: wrap(
+    '<path d="M12 4.5 18 20H6z"/><path d="M8.3 14.2h7.4"/><circle cx="12" cy="3.7" r="1.3"/><path d="M4 8l1.5 1M20 8l-1.5 1M20.5 14l-1.7-.4"/>',
   ),
   search: wrap('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
   check: wrap('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/>'),

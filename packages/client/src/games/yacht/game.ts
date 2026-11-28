@@ -219,7 +219,40 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
       'section',
       { class: 'yt-tray', 'aria-label': '주사위' },
       h('div', { class: 'yt-dice' }, ...dice),
+      comboView(),
       controlsView(),
+    );
+  }
+
+  /** 지금 나온 주사위로 만들어진 족보 (굴린 결과를 놓치지 않게 설명한다) */
+  function comboView(): HTMLElement | null {
+    const v = snap.view;
+    if (v.phase !== 'PLAYING' || v.dice.length !== yacht.DICE_COUNT || v.rollNo === 0) return null;
+    const mine = myTurn();
+    const owner = mine ? me() : v.players.find((p) => p.id === v.currentTurn);
+    const done = (cat: number) => owner?.scores[cat] !== yacht.EMPTY;
+    const made = yacht.COMBO_CATEGORIES.filter((cat) => yacht.scoreCategory(v.dice, cat) > 0).map((cat) => ({
+      cat,
+      pts: yacht.scoreCategory(v.dice, cat),
+      done: done(cat),
+    }));
+    const who = mine ? '' : `${nameOf(v.currentTurn)} 님: `;
+    if (made.length === 0)
+      return h(
+        'p',
+        { class: 'yt-combo none', role: 'status', 'data-testid': 'yt-combo' },
+        `${who}만들어진 족보가 없어요`,
+      );
+    return h(
+      'p',
+      { class: 'yt-combo', role: 'status', 'data-testid': 'yt-combo' },
+      who,
+      ...made.flatMap((m, i) => [
+        i > 0 ? ' · ' : '',
+        h('b', {}, yacht.CATEGORY_NAMES[m.cat] ?? ''),
+        ` ${m.pts}점${m.done ? ' (이미 기록함)' : ''}`,
+      ]),
+      ' 달성!',
     );
   }
 
@@ -282,7 +315,8 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
             'aria-label': `${yacht.CATEGORY_NAMES[cat]} ${pts}점`,
             'data-testid': `yt-cell-${cat}`,
           },
-          String(pts),
+          // 0점 미리보기는 비워 둔다: 기록한 0과 구분하기 위해 (아직 기록 안 한 칸은 공란)
+          pts === 0 ? '' : String(pts),
         );
         b.addEventListener('click', () => {
           sel = cat;

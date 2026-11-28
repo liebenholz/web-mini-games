@@ -7,8 +7,8 @@ test('칩으로 거르면 그 카테고리만 보이고 주소가 바뀐다. 다
   await expect(page.getByTestId('hub-count')).toContainText('게임 12개');
   await expect(cards(page)).toHaveCount(12);
   await page.getByTestId('chip-party').click();
-  await expect(cards(page)).toHaveCount(4);
-  await expect(page.getByTestId('hub-count')).toContainText('4개 게임');
+  await expect(cards(page)).toHaveCount(3);
+  await expect(page.getByTestId('hub-count')).toContainText('3개 게임');
   await expect(page.getByTestId('chip-party')).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/\/\?c=party$/);
   await page.getByTestId('chip-party').click();
@@ -59,4 +59,12 @@ test('Esc와 ✕로 검색어를 지운다. 360px에서 가로로 넘치지 않�
   // 스크롤해도 검색창과 칩은 맨 위에 붙어 있다
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(input).toBeInViewport();
+});
+
+test('메인 카드는 가나다 순이다 (2026-11-29)', async ({ page }) => {
+  await page.goto('/');
+  const names = await page.locator('.game-list .game-card .game-name').allTextContents();
+  const sorted = [...names].sort((a, b) => a.localeCompare(b, 'ko'));
+  expect(names).toEqual(sorted);
+  expect(names[0]).toBe('거짓말쟁이 주사위');
 });

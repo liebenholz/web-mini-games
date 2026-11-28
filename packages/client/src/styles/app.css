@@ -5924,4 +5924,28 @@ button.bg-c {
   .th-cell.treasure {
     animation: none;
   }
+
+/* 요트: 굴린 결과 설명 줄, 0점 미리보기 칸은 비워 둔다 (2026-11-29 수정 요청) */
+.yt-combo {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+}
+.yt-combo.none {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.yt-sheet td button:empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+}
+.yt-sheet td button.sel:empty {
+  border: 0;
 }
