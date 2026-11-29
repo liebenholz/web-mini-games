@@ -1,10 +1,19 @@
-import { bulls, gomoku } from '@wmg/rules';
+import { bingo, bulls, gomoku, reversi, thief, yacht } from '@wmg/rules';
 import { describe, expect, it } from 'vitest';
 import {
+  decideBalloon,
+  decideBingoCall,
+  decideBingoPlace,
   decideBulls,
+  decideDoubt,
   decideGomoku,
   decideLiars,
   decideOneCard,
+  decideReversi,
+  decideThief,
+  decideTreasure,
+  decideUpdown,
+  decideYacht,
   isMyTurn,
   type BullsView,
   type GomokuView,
@@ -65,5 +74,79 @@ describe('부하 테스트 가짜 사람 (M6)', () => {
     const guess = String(a.payload.digits);
     expect(bulls.isValidNumber(guess, 3)).toBe(true);
     expect(bulls.score(guess, '123')).toEqual({ strikes: 1, balls: 0 });
+  });
+
+  it('리버시: 둘 수 있는 자리를 둔다', () => {
+    const board = Array.from({ length: 64 }, () => 0);
+    board[27] = 2;
+    board[28] = 1;
+    board[35] = 1;
+    board[36] = 2;
+    const a = decideReversi({ ...turn, board }, 'black', 0);
+    expect(a?.type).toBe('place');
+    const legal = reversi.legalMoves(board as reversi.Board, 'black').map((m) => `${m.x},${m.y}`);
+    expect(legal).toContain(`${a?.payload.x},${a?.payload.y}`);
+  });
+
+  it('업다운: 범위 안의 숫자를 부른다', () => {
+    const a = decideUpdown({ ...turn, low: 10, high: 20 }, 0.5);
+    expect(a.type).toBe('call_number');
+    expect(a.payload.value).toBeGreaterThanOrEqual(10);
+    expect(a.payload.value).toBeLessThanOrEqual(20);
+  });
+
+  it('풍선: 목표 횟수까지 불고 차례를 넘긴다', () => {
+    expect(decideBalloon({ ...turn, turnPumps: 0 }, 2).type).toBe('pump');
+    expect(decideBalloon({ ...turn, turnPumps: 2 }, 2).type).toBe('end_turn');
+  });
+
+  it('보물 찾기: 판 안의 칸을 고르고 확정한다', () => {
+    const [pick, lock] = decideTreasure('r1', 0.999);
+    expect(pick?.type).toBe('pick');
+    expect(pick?.payload.x).toBeLessThan(9);
+    expect(pick?.payload.y).toBeLessThan(9);
+    expect(lock).toEqual({ type: 'lock_pick', payload: { roundId: 'r1' } });
+  });
+
+  it('요트: 처음에는 모두 굴리고, 마지막 굴림 뒤에는 기록한다', () => {
+    const empty = new Array<number>(yacht.CATEGORY_COUNT).fill(yacht.EMPTY);
+    const first = decideYacht({ ...turn, dice: [], rollNo: 0 }, empty);
+    expect(first).toMatchObject({ type: 'roll', payload: { keep: [false, false, false, false, false] } });
+    const last = decideYacht({ ...turn, dice: [1, 2, 3, 4, 6], rollNo: yacht.MAX_ROLLS }, empty);
+    expect(last.type).toBe('score');
+    expect(last.payload.category).toBeGreaterThanOrEqual(0);
+    expect(last.payload.category).toBeLessThan(yacht.CATEGORY_COUNT);
+  });
+
+  it('도둑잡기: 뽑기에는 범위 안 위치, 짝 내기에는 뽑은 숫자의 두 장', () => {
+    const view = { ...turn, step: 'draw', pairRank: '', targetId: 'x' };
+    const draw = decideThief(view, ['S3'], 5, 0.99);
+    expect(draw).toMatchObject({ type: 'draw' });
+    expect(draw?.payload.index).toBeLessThan(5);
+    const pair = decideThief({ ...view, step: 'pair', pairRank: '7' }, ['S7', 'H7', 'D2'], 0, 0);
+    expect(pair).toMatchObject({ type: 'pair', payload: { cards: ['S7', 'H7'] } });
+    expect(thief.rankOf('S7')).toBe('7');
+  });
+
+  it('다우트: 낼 카드가 있으면 내고, 상대가 마지막 카드를 냈을 때는 의심하거나 인정한다', () => {
+    const view = { ...turn, rank: '3', lastCount: 0, lastRank: '', mustDecide: false };
+    const play = decideDoubt(view, ['S3', 'H9'], 0, [0.5, 0.5, 0.5]);
+    expect(play.type).toBe('play');
+    const must = decideDoubt(
+      { ...view, lastCount: 1, lastRank: '2', mustDecide: true },
+      ['S3'],
+      0,
+      [0.5, 0.5, 0.5],
+    );
+    expect(['doubt', 'accept']).toContain(must.type);
+  });
+
+  it('빙고: 배치는 1~25의 판이고, 부르기는 안 나온 숫자를 고른다', () => {
+    const place = decideBingoPlace((items) => [...items].reverse());
+    expect(bingo.isValidBoard(place.payload.cells)).toBe(true);
+    expect(place.payload.done).toBe(true);
+    const board = Array.from({ length: 25 }, (_, i) => i + 1);
+    const call = decideBingoCall({ ...turn, called: [1, 2, 3, 4] }, board, 0);
+    expect(call).toMatchObject({ type: 'call', payload: { number: 5 } });
   });
 });
