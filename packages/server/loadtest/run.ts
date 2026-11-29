@@ -100,7 +100,8 @@ async function roomLoop(stop: AbortSignal): Promise<void> {
         signal: AbortSignal.any([stop, controller.signal]),
         maxGameMs: 20 * 60_000,
       });
-      gamesFinished += 1;
+      // 중단 신호로 끝난 판(마지막 단계에서 멈출 때 진행 중이던 판)은 끝난 판으로 세지 않는다
+      if (!stop.aborted && !controller.signal.aborted) gamesFinished += 1;
     } catch (error) {
       joinFailures += 1;
       const code = (error as { code?: unknown }).code ?? (error as Error).message;
