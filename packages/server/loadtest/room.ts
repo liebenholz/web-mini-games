@@ -5,21 +5,46 @@
  */
 import { randomBytes } from 'node:crypto';
 import { Client, type Room } from '@colyseus/sdk';
-import type { DieFace, gomoku, oneCard } from '@wmg/rules';
+import { balloon, type DieFace, type gomoku, type oneCard, type reversi } from '@wmg/rules';
 import {
+  decideBalloon,
+  decideBingoCall,
+  decideBingoPlace,
   decideBulls,
+  decideDoubt,
   decideGomoku,
   decideLiars,
   decideOneCard,
+  decideReversi,
+  decideThief,
+  decideTreasure,
+  decideUpdown,
+  decideYacht,
   isMyTurn,
   type Action,
   type BullsView,
+  type DoubtTurnView,
   type GomokuView,
   type LiarsView,
   type OneCardView,
+  type ThiefTurnView,
+  type YachtTurnView,
 } from './agents.js';
 
-export const GAME_TYPES = ['liars_dice', 'gomoku', 'one_card', 'bulls_and_cows'] as const;
+export const GAME_TYPES = [
+  'liars_dice',
+  'gomoku',
+  'one_card',
+  'bulls_and_cows',
+  'reversi',
+  'updown_bomb',
+  'balloon',
+  'treasure',
+  'yacht',
+  'thief',
+  'doubt',
+  'bingo',
+] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
 /** 게임마다 사람 수와 방 옵션. 남는 자리는 서버 봇이 채운다 */
@@ -28,6 +53,15 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   gomoku: { humans: 2, options: { fillWithBots: true } },
   one_card: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
   bulls_and_cows: { humans: 2, options: { fillWithBots: true } },
+  // 2026-11-29: v0.6 게임들. 사람 수는 방 정원보다 적게 두어 서버 봇도 함께 돌게 한다
+  reversi: { humans: 2, options: { fillWithBots: true } },
+  updown_bomb: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  balloon: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  treasure: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  yacht: { humans: 2, options: { maxPlayers: 3, fillWithBots: true } },
+  thief: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  doubt: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  bingo: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -67,6 +101,11 @@ class Player {
   #dice: DieFace[] = [];
   #hand: oneCard.Card[] = [];
   #drawn: oneCard.Card | null = null;
+  /** 빙고: 내 판 (본인에게만 온다) */
+  #board: number[] = [];
+  /** 풍선: 이번 차례에 불 횟수 */
+  #pumpWant = 1;
+  #pumpTurn = '';
   over = false;
 
   constructor(
@@ -99,6 +138,9 @@ class Player {
         this.#hand = p.cards as oneCard.Card[];
         this.#drawn = (p.drawn as oneCard.Card | null) ?? null;
         break;
+      case 'your_board':
+        this.#board = p.cells as number[];
+        break;
       case 'one_card_window':
         if (p.playerId === this.myId) this.send('call_one_card', { windowId: p.windowId });
         break;
@@ -125,54 +167,147 @@ class Player {
     }
   }
 
-  #maybeAct(): void {
-    if (this.over || this.#busy || this.myId === '') return;
+  /**
+   * 지금 상태에서 할 일 하나. key는 같은 일을 두 번 하지 않게 하는 표시다.
+   * 차례제 게임은 내 차례일 때만, 동시 진행 게임(보물 찾기)과 준비 단계(빙고 배치, 도둑잡기 짝 내기, 숫자야구 비밀 숫자)는 단계에 맞춰
+   */
+  #plan(): { key: string; run: () => Action[] } | null {
     const s = this.state;
-    if (this.game === 'bulls_and_cows' && s.phase === 'SECRET') {
-      const me = (s.players as Map<string, { secretSet: boolean }> | undefined)?.get(this.myId);
-      if (me && !me.secretSet && this.#acted !== 'secret') {
-        this.#acted = 'secret';
-        this.send('random_secret', {});
-      }
-      return;
+    const phase = String(s.phase);
+    const players = s.players as Map<string, Record<string, unknown>> | undefined;
+    const me = players?.get(this.myId);
+    const one = (key: string, fn: () => Action | null) => ({
+      key,
+      run: () => {
+        const a = fn();
+        return a ? [a] : [];
+      },
+    });
+    if (this.game === 'bulls_and_cows' && phase === 'SECRET') {
+      return me && !me.secretSet
+        ? { key: 'secret', run: () => [{ type: 'random_secret', payload: {} }] }
+        : null;
+    }
+    if (this.game === 'bingo' && phase === 'PLACING')
+      return me && !me.placed ? one('place', () => decideBingoPlace((items) => shuffled(items))) : null;
+    if (this.game === 'thief' && phase === 'PAIRING')
+      return me && !me.pairsDone
+        ? { key: 'auto_pairs', run: () => [{ type: 'auto_pairs', payload: {} }] }
+        : null;
+    if (this.game === 'treasure') {
+      if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
+      const roundId = String(s.roundId);
+      return { key: `pick:${roundId}`, run: () => decideTreasure(roundId, Math.random()) };
     }
     const view = s as unknown as { phase: string; currentTurn: string; turnId: string };
-    if (!isMyTurn(view, this.myId)) return;
-    const key = `${view.turnId}:${this.#drawn ?? ''}`;
-    if (key === this.#acted) return;
-    this.#acted = key;
+    if (!isMyTurn(view, this.myId)) return null;
+    const base = view.turnId;
+    switch (this.game) {
+      case 'liars_dice':
+        return one(base, () => decideLiars(s as unknown as LiarsView, this.#dice));
+      case 'gomoku':
+        return one(base, () =>
+          decideGomoku(s as unknown as GomokuView, String(me?.color ?? 'black') as gomoku.GomokuColor),
+        );
+      case 'one_card':
+        return one(`${base}:${this.#drawn ?? ''}`, () =>
+          decideOneCard(s as unknown as OneCardView, this.#hand, this.#drawn),
+        );
+      case 'bulls_and_cows':
+        return one(base, () =>
+          decideBulls(s as unknown as BullsView, this.myId, me?.seat === 1 ? 1 : 0, pick),
+        );
+      case 'reversi':
+        return one(base, () =>
+          decideReversi(
+            s as unknown as { phase: string; currentTurn: string; turnId: string; board: ArrayLike<number> },
+            String(me?.color ?? 'black') as reversi.ReversiColor,
+            Math.random(),
+          ),
+        );
+      case 'updown_bomb':
+        return one(base, () =>
+          decideUpdown(
+            s as unknown as { phase: string; currentTurn: string; turnId: string; low: number; high: number },
+            Math.random(),
+          ),
+        );
+      case 'balloon': {
+        const turnPumps = Number(s.turnPumps ?? 0);
+        if (this.#pumpTurn !== base) {
+          this.#pumpTurn = base;
+          this.#pumpWant = balloon.balloonPumps(Math.random());
+        }
+        return one(`${base}:${turnPumps}`, () =>
+          decideBalloon(
+            s as unknown as { phase: string; currentTurn: string; turnId: string; turnPumps: number },
+            this.#pumpWant,
+          ),
+        );
+      }
+      case 'yacht':
+        return one(`${base}:${Number(s.rollNo ?? 0)}`, () =>
+          decideYacht(s as unknown as YachtTurnView, Array.from((me?.scores as ArrayLike<number>) ?? [])),
+        );
+      case 'thief': {
+        const target = players?.get(String(s.targetId));
+        return one(`${base}:${String(s.step)}`, () =>
+          decideThief(
+            s as unknown as ThiefTurnView,
+            this.#hand,
+            Number(target?.handCount ?? 0),
+            Math.random(),
+          ),
+        );
+      }
+      case 'doubt': {
+        const last = players?.get(String(s.lastPlayerId));
+        return one(base, () =>
+          decideDoubt(s as unknown as DoubtTurnView, this.#hand, Number(last?.handCount ?? 0), [
+            Math.random(),
+            Math.random(),
+            Math.random(),
+          ]),
+        );
+      }
+      case 'bingo':
+        return one(base, () =>
+          decideBingoCall(
+            s as unknown as { phase: string; currentTurn: string; turnId: string; called: ArrayLike<number> },
+            this.#board,
+            Math.random(),
+          ),
+        );
+    }
+  }
+
+  #maybeAct(): void {
+    if (this.over || this.#busy || this.myId === '') return;
+    const plan = this.#plan();
+    if (!plan || plan.key === this.#acted) return;
+    this.#acted = plan.key;
     this.#busy = true;
     void sleep(between(this.opts.thinkMs)).then(() => {
       this.#busy = false;
-      // 생각하는 동안 차례가 넘어갔으면(원카드에서 뽑은 뒤 바로 넘어가는 경우 등) 보내지 않는다
-      const now = this.state as unknown as { turnId: string; currentTurn: string };
-      if (this.over || now.turnId !== view.turnId || now.currentTurn !== this.myId) return;
-      const action = this.#decide();
-      if (action) {
+      // 생각하는 동안 상황이 바뀌었으면(차례가 넘어갔거나 단계가 끝났으면) 보내지 않는다
+      const now = this.#plan();
+      if (this.over || !now || now.key !== plan.key) return;
+      for (const action of now.run()) {
         this.opts.stats.actions += 1;
         this.send(action.type, action.payload);
       }
     });
   }
-
-  #decide(): Action | null {
-    const s = this.state;
-    switch (this.game) {
-      case 'liars_dice':
-        return decideLiars(s as unknown as LiarsView, this.#dice);
-      case 'gomoku': {
-        const me = (s.players as Map<string, { color: string }>).get(this.myId);
-        return decideGomoku(s as unknown as GomokuView, (me?.color ?? 'black') as gomoku.GomokuColor);
-      }
-      case 'one_card':
-        return decideOneCard(s as unknown as OneCardView, this.#hand, this.#drawn);
-      case 'bulls_and_cows': {
-        const me = (s.players as Map<string, { seat: number }>).get(this.myId);
-        return decideBulls(s as unknown as BullsView, this.myId, me?.seat === 1 ? 1 : 0, pick);
-      }
-    }
-  }
 }
+
+const shuffled = (items: readonly number[]): number[] => {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = pick(i + 1);
+    [a[i], a[j]] = [a[j] as number, a[i] as number];
+  }
+  return a;
+};
 
 function guestOptions(n: number): { guestId: string; nickname: string } {
   return { guestId: `${LOADTEST_PREFIX}${randomBytes(8).toString('hex')}`, nickname: `부하${n}` };

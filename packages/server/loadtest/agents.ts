@@ -3,7 +3,20 @@
  * 서버 봇과 같은 룰 함수(@wmg/rules)를 쓰고, 공유 상태와 본인에게 온 비밀 정보만 본다.
  * 네트워크와 시간은 다루지 않는다. 테스트하기 쉽게 순수 함수로 둔다.
  */
-import { botDecide, bulls, gomoku, oneCard, type BidFace, type DieFace } from '@wmg/rules';
+import {
+  bingo,
+  botDecide,
+  bulls,
+  doubt,
+  gomoku,
+  oneCard,
+  reversi,
+  thief,
+  updown,
+  yacht,
+  type BidFace,
+  type DieFace,
+} from '@wmg/rules';
 
 /** 이 게임 방 종류로 보낼 메시지 하나. null이면 지금은 할 일이 없다 */
 export interface Action {
@@ -109,4 +122,126 @@ export function decideBulls(view: BullsView, myId: string, mySeat: 0 | 1, pick: 
     own.push({ seat: mySeat, guess: h.skipped ? null : h.guess, strikes: h.strikes, balls: h.balls });
   }
   return { type: 'guess', payload: { digits: bulls.botGuess(digits, own, pick), turnId: view.turnId } };
+}
+
+// ───────── 2026-11-29: 새 게임들 (리버시, 업다운, 풍선, 보물 찾기, 요트, 도둑잡기, 다우트, 빙고) ─────────
+
+export function decideReversi(
+  view: TurnView & { board: ArrayLike<number> },
+  color: reversi.ReversiColor,
+  roll: number,
+): Action | null {
+  const board = Array.from(view.board) as reversi.Cell[];
+  const move = reversi.reversiBotMove(board, color, roll);
+  return move ? { type: 'place', payload: { x: move.x, y: move.y, turnId: view.turnId } } : null;
+}
+
+export function decideUpdown(view: TurnView & { low: number; high: number }, roll: number): Action {
+  return {
+    type: 'call_number',
+    payload: { value: updown.updownPick({ low: view.low, high: view.high }, roll), turnId: view.turnId },
+  };
+}
+
+/** 풍선: 이번 차례에 목표 횟수(1~2)만큼 불고 나서 차례를 넘긴다 */
+export function decideBalloon(view: TurnView & { turnPumps: number }, want: number): Action {
+  return view.turnPumps < want
+    ? { type: 'pump', payload: { turnId: view.turnId } }
+    : { type: 'end_turn', payload: { turnId: view.turnId } };
+}
+
+/** 보물 찾기: 모두 동시에 한 칸을 고르고 확정한다. 서버 봇처럼 무작위 칸 */
+export function decideTreasure(roundId: string, roll: number): Action[] {
+  const cell = Math.min(treasureCells - 1, Math.floor(roll * treasureCells));
+  const x = cell % 9;
+  const y = Math.floor(cell / 9);
+  return [
+    { type: 'pick', payload: { x, y, roundId } },
+    { type: 'lock_pick', payload: { roundId } },
+  ];
+}
+const treasureCells = 81;
+
+export interface YachtTurnView extends TurnView {
+  readonly dice: ArrayLike<number>;
+  readonly rollNo: number;
+}
+
+/** 요트: 첫 굴림은 모두 굴리고, 그 뒤에는 남길 주사위를 정해 굴리거나(없으면) 칸에 기록한다 */
+export function decideYacht(view: YachtTurnView, myScores: readonly number[]): Action {
+  const dice = Array.from(view.dice);
+  if (view.rollNo === 0 || dice.length !== yacht.DICE_COUNT)
+    return {
+      type: 'roll',
+      payload: { keep: new Array<boolean>(yacht.DICE_COUNT).fill(false), turnId: view.turnId },
+    };
+  const keep = view.rollNo < yacht.MAX_ROLLS ? yacht.yachtBotKeep(dice, myScores) : null;
+  if (keep) return { type: 'roll', payload: { keep, turnId: view.turnId } };
+  return {
+    type: 'score',
+    payload: { category: yacht.yachtBotCategory(dice, myScores), turnId: view.turnId },
+  };
+}
+
+export interface ThiefTurnView extends TurnView {
+  readonly step: string;
+  readonly pairRank: string;
+  readonly targetId: string;
+}
+
+/** 도둑잡기: 뽑기 차례에는 무작위 위치, 짝 내기 차례에는 뽑은 숫자의 짝 */
+export function decideThief(
+  view: ThiefTurnView,
+  hand: readonly string[],
+  targetHandCount: number,
+  roll: number,
+): Action | null {
+  if (view.step === 'pair') {
+    const pair = thief.findPair(hand, view.pairRank as thief.Rank);
+    return pair ? { type: 'pair', payload: { cards: pair, turnId: view.turnId } } : null;
+  }
+  return {
+    type: 'draw',
+    payload: { index: thief.thiefBotIndex(targetHandCount, roll), turnId: view.turnId },
+  };
+}
+
+export interface DoubtTurnView extends TurnView {
+  readonly rank: string;
+  readonly lastCount: number;
+  readonly lastRank: string;
+  readonly mustDecide: boolean;
+}
+
+/** 다우트: 서버 봇과 같은 판단 */
+export function decideDoubt(
+  view: DoubtTurnView,
+  hand: readonly string[],
+  lastPlayerHandCount: number,
+  rolls: readonly [number, number, number],
+): Action {
+  const last =
+    view.lastCount > 0
+      ? { count: view.lastCount, rank: view.lastRank as doubt.Rank, seatHandAfter: lastPlayerHandCount }
+      : null;
+  const act = doubt.botAct({ hand, rank: view.rank as doubt.Rank, last, mustDecide: view.mustDecide }, rolls);
+  if (act.type === 'doubt') return { type: 'doubt', payload: { turnId: view.turnId } };
+  if (act.type === 'accept') return { type: 'accept', payload: { turnId: view.turnId } };
+  return { type: 'play', payload: { cards: act.cards, turnId: view.turnId } };
+}
+
+/** 빙고: 배치는 무작위로 한 번에 완료한다 */
+export function decideBingoPlace(shuffle: (items: readonly number[]) => number[]): Action {
+  return { type: 'place', payload: { cells: bingo.randomBoard(shuffle), done: true } };
+}
+
+export function decideBingoCall(
+  view: TurnView & { called: ArrayLike<number> },
+  board: readonly number[],
+  roll: number,
+): Action {
+  return {
+    type: 'call',
+    payload: { number: bingo.botPick(board, Array.from(view.called), roll), turnId: view.turnId },
+  };
 }
