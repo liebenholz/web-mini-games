@@ -59,7 +59,13 @@ test('TA-11: 360px에서 6명 칩과 내 패, 뽑기 버튼이 넘치지 않고 
       () => true,
       () => false,
     );
+  let paired = 0;
   for (let i = 0; i < 800 && !(await result.isVisible()); i += 1) {
+    // 처음 짝 내기와 뽑은 뒤 짝 내기: 직접 낸다 (못 하면 시간이 끝나 서버가 대신 낸다)
+    const autoBtn = page.getByTestId('tf-auto');
+    if ((await autoBtn.count()) > 0 && (await fastClick(autoBtn))) paired += 1;
+    const pairBtn = page.getByTestId('tf-pair');
+    if (paired < 6 && (await pairBtn.count()) > 0 && (await fastClick(pairBtn))) paired += 1;
     const btn = page.getByTestId('tf-draw');
     if (drew < 3 && (await btn.count()) > 0 && (await fastClick(page.getByTestId('tf-back-0')))) {
       if (await fastClick(btn)) drew += 1;
@@ -71,6 +77,7 @@ test('TA-11: 360px에서 6명 칩과 내 패, 뽑기 버튼이 넘치지 않고 
   // 끝나면 조커를 든 사람 한 명이 표시된다
   await expect(page.locator('.tf-final .row.lose')).toHaveCount(1);
   await expect(page.locator('.tf-final .row.lose [data-card="JK"]')).toHaveCount(1);
+  expect(paired).toBeGreaterThan(0);
   await page.getByRole('button', { name: '다시 하기' }).click();
   await expect(page.getByTestId('room-code')).toBeVisible();
 });
@@ -85,4 +92,20 @@ test('PC: ←→로 카드를 고르고 Enter로 뽑는다', async ({ page }) =>
   await expect(draw).toContainText('번 카드 뽑기');
   await page.keyboard.press('Enter');
   await expect(draw).toBeHidden({ timeout: 5_000 });
+});
+
+test('TA-15: 시작하면 처음 짝 내기 화면에서 내 패 카드를 눌러 고를 수 있다 (마감 전이면)', async ({
+  page,
+}) => {
+  await startVsBots(page, '2');
+  // E2E 서버는 시간이 20배 빨라서 짝 내기 단계가 1초뿐이다. 아직 단계 안이면 화면 요소를 확인한다
+  const cards = page.locator('[data-testid^="tf-card-"]');
+  if ((await cards.count()) > 0) {
+    await expect(page.getByTestId('tf-auto')).toBeVisible();
+    await expect(page.getByTestId('tf-pair')).toBeDisabled();
+    await expect(page.locator('.tf-hand .oc-card.pair').first()).toBeVisible();
+  }
+  // 단계가 끝나면(직접 내거나 시간이 지나) 뽑기가 시작된다
+  await expect(page.locator('.tf-back').first()).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

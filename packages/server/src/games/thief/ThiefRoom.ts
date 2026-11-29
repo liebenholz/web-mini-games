@@ -11,7 +11,7 @@ import { toThiefSummary } from './record.js';
  */
 export class ThiefRoom extends GameRoom<ThiefMatch, thief.ThiefRoomOptions> {
   override maxClients = thief.THIEF_MAX_PLAYERS + THIEF_SPECTATOR_LIMIT;
-  protected readonly gameMessages = ['draw'] as const;
+  protected readonly gameMessages = ['draw', 'pair', 'auto_pairs'] as const;
 
   protected parseOptions(rawOptions: unknown): thief.ThiefRoomOptions | null {
     const parsed = thief.parseThiefOptions(rawOptions);

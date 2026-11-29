@@ -5950,3 +5950,99 @@ button.bg-c {
 .yt-sheet td button.sel:empty {
   border: 0;
 }
+
+/* 도둑잡기: 짝 직접 내기 (2026-11-29 수정 요청) */
+.tf-state {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--ink-2);
+  flex: none;
+}
+.tf-state.ok {
+  color: var(--success);
+}
+.tf-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  flex: none;
+}
+.tf-card:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.tf-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.tf-hand .oc-card.pair {
+  outline: 3px solid var(--success);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+.tf-hand .oc-card.drawn {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  transform: translateY(-8px);
+  position: relative;
+  z-index: 2;
+}
+.tf-hand .oc-card.sel {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  transform: translateY(-8px);
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 2;
+}
+.tf-cap {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.tf-badge {
+  display: inline-block;
+  font-size: 0.625rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tf-actions {
+  display: flex;
+  gap: 8px;
+}
+.tf-actions .btn {
+  flex: 1;
+  min-height: 52px;
+  font-weight: 800;
+}
+.tf-flash.tf-drawn {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tf-hand.multi {
+  flex-wrap: wrap;
+  gap: 10px 4px;
+  padding-top: 10px;
+}
+.tf-hand.multi .oc-card {
+  --w: 38px;
+}
+.tf-hand.tight .tf-card {
+  margin-left: -14px;
+}
+.tf-hand.tight .tf-card:first-child {
+  margin-left: 0;
+}
+.tf-hand.tight .tf-card .oc-card {
+  margin-left: 0;
+}

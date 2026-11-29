@@ -139,7 +139,7 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
   }
 
   protected isPlaying(): boolean {
-    return this.phase === 'PLAYING';
+    return this.phase === 'PAIRING' || this.phase === 'PLAYING';
   }
 
   protected isGameOver(): boolean {
@@ -161,14 +161,25 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
     m.view.replaced = true;
     m.view.autopilot = false;
     this.notifyReplaced(m, 'left');
-    if (this.phase === 'PLAYING' && this.#game?.turn === m.seat) this.#scheduleBot(this.#turnId);
+    if (this.phase === 'PAIRING') {
+      // 처음 짝 내기 중 나간 자리: 남은 짝을 봇이 대신 낸다
+      this.#autoPairSeat(m, { isBot: true, isAuto: false });
+      this.#checkPairingDone();
+    } else if (this.phase === 'PLAYING' && this.#game?.turn === m.seat) this.#scheduleBot(this.#turnId);
   }
 
   /** 복귀하면 내 패와 현재 차례를 다시 보낸다 (원칙 4: 본인에게만) */
   resendPrivate(playerId: string): void {
     const m = this.members.get(playerId);
-    if (!m || this.phase !== 'PLAYING' || m.seat < 0) return;
+    if (!m || m.seat < 0 || (this.phase !== 'PLAYING' && this.phase !== 'PAIRING')) return;
     this.#sendHand(m);
+    if (this.phase === 'PAIRING') {
+      this.io.sendTo(playerId, 'pairing_start', {
+        deadline: this.state.phaseEndsAt,
+        serverNow: this.scheduler.now(),
+      });
+      return;
+    }
     if (this.state.currentTurn)
       this.io.sendTo(playerId, 'turn_start', {
         playerId: this.state.currentTurn,
@@ -181,13 +192,22 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
 
   protected handleGame(m: Member, type: string, body: Record<string, unknown>): HandleResult {
     if (type === 'draw') return this.#draw(m, body);
+    if (type === 'pair') return this.#pair(m, body);
+    if (type === 'auto_pairs') return this.#autoPairs(m);
     return fail('INVALID_MESSAGE', '알 수 없는 요청입니다.');
   }
 
   protected resetMemberForRematch(x: Member): void {
     x.seat = -1;
     x.consecutiveTimeouts = 0;
-    Object.assign(x.view, { seat: -1, handCount: 0, out: false, outOrder: 0, autopilot: false });
+    Object.assign(x.view, {
+      seat: -1,
+      handCount: 0,
+      out: false,
+      outOrder: 0,
+      autopilot: false,
+      pairsDone: false,
+    });
     x.view.finalHand.clear();
   }
 
@@ -195,7 +215,11 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
   protected resetGameForRematch(): void {
     this.#game = null;
     this.clearTurnTimers();
+    this.clearPhaseTimer();
     const s = this.state;
+    s.step = '';
+    s.pairRank = '';
+    s.phaseEndsAt = 0;
     s.currentTurn = '';
     s.targetId = '';
     s.turnId = '';
@@ -207,14 +231,21 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
 
   // ───────────────────────── 진행 ─────────────────────────
 
-  /** TF-01~TF-04: 좌석은 들어온 순서, 섞기·나누기·첫 짝 내기는 서버가 한다 */
+  /** TF-01~TF-03: 좌석은 들어온 순서, 섞기·나누기는 서버가 한다. 짝은 각자 직접 낸다 (처음 짝 내기 단계) */
   protected beginGame(): void {
     const seated = this.seated().sort((a, b) => a.joinOrder - b.joinOrder);
     this.#bySeat.clear();
     seated.forEach((p, seat) => {
       p.seat = seat;
       p.consecutiveTimeouts = 0;
-      Object.assign(p.view, { seat, handCount: 0, out: false, outOrder: 0, autopilot: false });
+      Object.assign(p.view, {
+        seat,
+        handCount: 0,
+        out: false,
+        outOrder: 0,
+        autopilot: false,
+        pairsDone: false,
+      });
       p.view.finalHand.clear();
       this.#bySeat.set(seat, p);
     });
@@ -226,22 +257,112 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
     s.draws = 0;
     s.loserId = '';
     s.pairs.clear();
-    s.phaseEndsAt = 0;
-    const game = thief.createThief(
+    s.step = '';
+    s.pairRank = '';
+    s.currentTurn = '';
+    s.targetId = '';
+    s.turnId = '';
+    s.deadline = 0;
+    this.#game = thief.dealThief(
       shuffle(thief.fullDeck(), this.rng),
       seated.length,
       this.rng.int(seated.length),
     );
-    this.#game = game;
-    for (const r of game.pairs) s.pairs.push(r);
-    game.outOrder.forEach((seat, i) => {
+    this.#syncViews();
+    this.setPhase('PAIRING');
+    const ms = thief.THIEF_PAIRING_SECONDS * this.timing.msPerTurnSecond;
+    s.phaseEndsAt = this.scheduler.now() + ms;
+    this.io.broadcast('pairing_start', { deadline: s.phaseEndsAt, serverNow: this.scheduler.now() });
+    for (const m of this.#bySeat.values()) this.#sendHand(m);
+    // 봇 자리는 곧바로 남은 짝을 모두 낸다. 사람은 직접 고른다 (TF-03)
+    for (const m of this.#bySeat.values())
+      if (m.controller !== 'human')
+        this.#autoPairSeat(m, { isBot: m.controller === 'bot', isAuto: m.controller !== 'bot' });
+    this.setPhaseTimer(ms, () => this.#endPairing());
+    this.#checkPairingDone();
+  }
+
+  // ───────────────────────── 처음 짝 내기 (PAIRING) ─────────────────────────
+
+  /** 그 자리의 남은 짝을 모두 서버가 내려놓는다 (봇, 시간 초과, 자동으로 내기) */
+  #autoPairSeat(m: Member, how: How): void {
+    const g = this.#game;
+    if (!g || !g.setup) return;
+    const r = thief.autoPairs(g, m.seat);
+    if (!r) return;
+    this.#game = r.state;
+    for (const rank of r.ranks) {
+      this.state.pairs.push(rank);
+      this.io.broadcast('paired', { playerId: m.id, rank, playerOut: false, ...how });
+    }
+    this.#syncViews();
+    this.#sendHand(m);
+    m.view.pairsDone = true;
+  }
+
+  /** TF-03: 같은 숫자 두 장을 직접 내려놓는다 (처음 짝 내기 중에는 몇 번이든) */
+  #pairSetup(m: Member, cards: unknown): HandleResult {
+    const g = this.#game;
+    if (!g) return fail('INVALID_STATE', '게임 중이 아닙니다.');
+    if (m.view.pairsDone) return fail('INVALID_STATE', '이미 짝 내기를 마쳤습니다.');
+    const r = thief.discardPair(g, m.seat, cards);
+    if (!r.ok)
+      return fail(r.code === 'INVALID_STATE' ? 'INVALID_STATE' : 'INVALID_MOVE', '낼 수 없는 짝입니다.');
+    this.#game = r.state;
+    this.state.pairs.push(r.rank);
+    this.io.broadcast('paired', {
+      playerId: m.id,
+      rank: r.rank,
+      playerOut: false,
+      isBot: false,
+      isAuto: false,
+    });
+    this.#syncViews();
+    this.#sendHand(m);
+    if (!r.morePairs) m.view.pairsDone = true;
+    this.#checkPairingDone();
+    return OK;
+  }
+
+  #autoPairs(m: Member): HandleResult {
+    if (this.phase !== 'PAIRING' || !this.#game) return fail('INVALID_STATE', '짝 내기 단계가 아닙니다.');
+    if (m.spectator || m.seat < 0 || m.controller === 'bot') return fail('INVALID_STATE', '낼 수 없습니다.');
+    if (m.view.pairsDone) return fail('INVALID_STATE', '이미 짝 내기를 마쳤습니다.');
+    this.#autoPairSeat(m, { isBot: false, isAuto: false });
+    this.#checkPairingDone();
+    return OK;
+  }
+
+  /** 모두 낼 짝이 없으면 마감을 기다리지 않고 시작한다 */
+  #checkPairingDone(): void {
+    const g = this.#game;
+    if (!g || this.phase !== 'PAIRING') return;
+    for (const m of this.#bySeat.values())
+      if (!m.view.pairsDone && !thief.hasPair(g.hands[m.seat] ?? [])) m.view.pairsDone = true;
+    if ([...this.#bySeat.values()].every((m) => m.view.pairsDone)) this.#startPlay();
+  }
+
+  /** 마감: 못 낸 짝은 서버가 대신 낸다 (isAuto) */
+  #endPairing(): void {
+    if (this.phase !== 'PAIRING') return;
+    for (const m of this.#bySeat.values())
+      if (!m.view.pairsDone) this.#autoPairSeat(m, { isBot: false, isAuto: true });
+    this.#startPlay();
+  }
+
+  #startPlay(): void {
+    const g = this.#game;
+    if (!g || this.phase !== 'PAIRING') return;
+    this.clearPhaseTimer();
+    this.#game = thief.startPlay(g);
+    this.state.phaseEndsAt = 0;
+    this.#game.outOrder.forEach((seat, i) => {
       const m = this.#bySeat.get(seat);
       if (m) m.view.outOrder = i + 1;
     });
     this.#syncViews();
     this.setPhase('PLAYING');
-    for (const m of this.#bySeat.values()) this.#sendHand(m);
-    if (thief.isFinished(game)) this.#finish();
+    if (thief.isFinished(this.#game)) this.#finish();
     else this.#startTurn();
   }
 
@@ -274,6 +395,8 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
     this.state.targetId = target.id;
     this.state.turnId = this.#turnId;
     this.state.deadline = deadline;
+    this.state.step = 'draw';
+    this.state.pairRank = '';
     this.io.broadcast('turn_start', {
       playerId: player.id,
       targetId: target.id,
@@ -282,13 +405,20 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
       serverNow: this.scheduler.now(),
     });
     const turnId = this.#turnId;
-    // TF-12: 한 차례에 마감 하나. 봇 자리는 시간 초과가 없다
+    // TF-12: 한 차례에 마감 하나(뽑기와 짝 내기가 이 마감을 같이 쓴다). 봇 자리는 시간 초과가 없다
     this.setTurnTimer(deadline - this.scheduler.now(), () => this.#onTimeout(turnId));
     if (player.controller !== 'human') this.#scheduleBot(turnId);
   }
 
   #randomIndex(count: number): number {
     return thief.thiefBotIndex(count, this.rng.int(ROLL_SCALE) / ROLL_SCALE);
+  }
+
+  /** 뽑은 뒤 낼 짝 (뽑은 카드의 숫자). 서버가 대신 낼 때 쓴다 */
+  #pendingPair(m: Member): [string, string] | null {
+    const g = this.#game;
+    if (!g || g.pending !== m.seat) return null;
+    return thief.findPair(g.hands[m.seat] ?? [], this.state.pairRank as thief.Rank);
   }
 
   /** TF-12 */
@@ -302,24 +432,38 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
       m.controller = 'autopilot';
       m.view.autopilot = true;
     }
-    this.#doDraw(m, this.#randomIndex(g.hands[thief.targetOf(g, m.seat)]?.length ?? 0), {
-      isBot: false,
-      isAuto: true,
-    });
+    const how: How = { isBot: false, isAuto: true };
+    if (g.pending === m.seat) {
+      // 뽑은 뒤 짝을 못 냈다: 서버가 대신 낸다
+      this.#doPair(m, this.#pendingPair(m), how);
+      return;
+    }
+    this.#doDraw(m, this.#randomIndex(g.hands[thief.targetOf(g, m.seat)]?.length ?? 0), how, true);
   }
 
-  /** TF-13: 1~2초 뒤 무작위 위치를 뽑는다 */
+  /** TF-13: 1~2초 뒤 무작위 위치를 뽑고, 짝이 생기면 1~2초 뒤 그 짝을 낸다 */
   #scheduleBot(turnId: string): void {
     this.setBotTimer(() => {
       const g = this.#game;
       if (!g || this.phase !== 'PLAYING' || this.#turnId !== turnId) return;
       const m = this.#bySeat.get(g.turn);
       if (!m || m.controller === 'human') return;
-      this.#doDraw(m, this.#randomIndex(g.hands[thief.targetOf(g, m.seat)]?.length ?? 0), {
-        isBot: m.controller === 'bot',
-        isAuto: m.controller === 'autopilot',
-      });
+      const how: How = { isBot: m.controller === 'bot', isAuto: m.controller === 'autopilot' };
+      if (g.pending === m.seat) {
+        this.#doPair(m, this.#pendingPair(m), how);
+        return;
+      }
+      this.#doDraw(m, this.#randomIndex(g.hands[thief.targetOf(g, m.seat)]?.length ?? 0), how, false);
     });
+  }
+
+  /** 사람이 직접 하면 시간 초과 연속 횟수를 되돌리고 봇 대신 하기를 푼다 (TF-12) */
+  #humanActed(m: Member): void {
+    m.consecutiveTimeouts = 0;
+    if (m.controller === 'autopilot') {
+      m.controller = 'human';
+      m.view.autopilot = false;
+    }
   }
 
   /** TF-05 */
@@ -331,19 +475,37 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
     // TE-04, TE-05: 이미 뽑은 차례의 입력은 차례가 넘어간 뒤에도 STALE_TURN
     if (body.turnId !== this.#turnId) return fail('STALE_TURN', '이미 지난 차례입니다.');
     if (g.turn !== m.seat) return fail('NOT_YOUR_TURN', '내 차례가 아닙니다.');
+    if (g.pending !== null) return fail('INVALID_STATE', '먼저 짝을 내야 합니다.');
     const probe = thief.draw(g, m.seat, body.index, (c) => [...c]);
     if (!probe.ok) return fail('INVALID_MOVE', '뽑을 수 없는 위치입니다.');
-    // TF-12: 직접 뽑으면 돌려받는다
-    m.consecutiveTimeouts = 0;
-    if (m.controller === 'autopilot') {
-      m.controller = 'human';
-      m.view.autopilot = false;
-    }
-    this.#doDraw(m, body.index as number, { isBot: false, isAuto: false });
+    this.#humanActed(m);
+    this.#doDraw(m, body.index as number, { isBot: false, isAuto: false }, false);
     return OK;
   }
 
-  #doDraw(m: Member, index: number, how: How): void {
+  /** TF-03(처음 짝 내기), TF-07(뽑은 뒤 짝 내기) */
+  #pair(m: Member, body: Record<string, unknown>): HandleResult {
+    if (this.phase === 'PAIRING') {
+      if (m.spectator || m.seat < 0 || m.controller === 'bot')
+        return fail('INVALID_STATE', '낼 수 없습니다.');
+      return this.#pairSetup(m, body.cards);
+    }
+    const g = this.#game;
+    if (!g || this.phase !== 'PLAYING') return fail('INVALID_STATE', '게임 중이 아닙니다.');
+    if (m.spectator || m.seat < 0 || m.controller === 'bot')
+      return fail('NOT_YOUR_TURN', '내 차례가 아닙니다.');
+    if (body.turnId !== this.#turnId) return fail('STALE_TURN', '이미 지난 차례입니다.');
+    if (g.turn !== m.seat) return fail('NOT_YOUR_TURN', '내 차례가 아닙니다.');
+    if (g.pending !== m.seat) return fail('INVALID_STATE', '지금은 짝을 낼 때가 아닙니다.');
+    const probe = thief.discardPair(g, m.seat, body.cards);
+    if (!probe.ok) return fail('INVALID_MOVE', '낼 수 없는 짝입니다.');
+    this.#humanActed(m);
+    this.#doPair(m, body.cards as [string, string], { isBot: false, isAuto: false });
+    return OK;
+  }
+
+  /** autoFinish: 시간이 끝나 뽑은 뒤의 짝도 바로 서버가 낸다 */
+  #doDraw(m: Member, index: number, how: How, autoFinish: boolean): void {
     const g = this.#game;
     if (!g) return;
     const r = thief.draw(g, m.seat, index, (c) => shuffle(c, this.rng));
@@ -351,28 +513,68 @@ export class ThiefMatch extends LobbyMatch<Options, ThiefPlayerState, Member, Th
     if (how.isAuto) this.#autoDraws += 1;
     this.#game = r.state;
     const target = this.#bySeat.get(r.target);
-    if (r.matched) this.state.pairs.push(r.matched);
     this.state.draws = r.state.draws;
     this.#syncViews();
-    this.clearTurnTimers();
-    // 뽑은 카드가 무엇인지는 짝이 맞았을 때의 숫자만 공개한다 (원칙 4)
+    // 뽑았다는 사실만 공개한다. 뽑은 카드는 짝으로 내려놓을 때 숫자만 공개된다 (원칙 4)
     this.io.broadcast('drawn', {
       fromId: target?.id ?? '',
       toId: m.id,
-      matched: r.matched,
-      drawerOut: r.drawerOut,
+      pending: r.pending,
       targetOut: r.targetOut,
       ...how,
     });
+    // 뽑은 카드가 무엇인지는 뽑은 사람에게만 (본인 화면에서 "뽑은 카드"로 강조)
+    if (!m.originallyBot) this.io.sendTo(m.id, 'your_draw', { card: r.card });
     this.#sendHand(m);
     if (target) this.#sendHand(target);
-    const order = r.state.outOrder;
-    const outs = [...(r.drawerOut ? [m] : []), ...(r.targetOut && target ? [target] : [])];
-    for (const p of outs) {
-      const n = order.indexOf(p.seat) + 1;
-      p.view.outOrder = n;
-      this.io.broadcast('player_out', { playerId: p.id, order: n });
+    if (r.targetOut && target) {
+      const n = r.state.outOrder.indexOf(r.target) + 1;
+      target.view.outOrder = n;
+      this.io.broadcast('player_out', { playerId: target.id, order: n });
     }
+    if (r.matched) {
+      // 이 뽑기로 마지막 한 명이 되었다: 짝은 서버가 대신 내려놓아 조커 한 장만 남긴다 (TF-10)
+      this.state.pairs.push(r.matched);
+      this.io.broadcast('paired', {
+        playerId: m.id,
+        rank: r.matched,
+        playerOut: false,
+        isBot: how.isBot,
+        isAuto: true,
+      });
+    }
+    if (thief.isFinished(r.state)) {
+      this.#finish();
+      return;
+    }
+    if (r.pending) {
+      // 짝 내기: 같은 차례 마감 안에서 직접 낸다. 마감 타이머는 그대로 둔다
+      this.state.step = 'pair';
+      this.state.pairRank = thief.rankOf(r.card) ?? '';
+      if (autoFinish) this.#doPair(m, this.#pendingPair(m), how);
+      else if (m.controller !== 'human') this.#scheduleBot(this.#turnId);
+      return;
+    }
+    this.clearTurnTimers();
+    this.#startTurn();
+  }
+
+  #doPair(m: Member, cards: readonly string[] | null, how: How): void {
+    const g = this.#game;
+    if (!g || !cards) return;
+    const r = thief.discardPair(g, m.seat, cards);
+    if (!r.ok) return;
+    this.#game = r.state;
+    this.state.pairs.push(r.rank);
+    this.io.broadcast('paired', { playerId: m.id, rank: r.rank, playerOut: r.out, ...how });
+    this.#syncViews();
+    this.#sendHand(m);
+    if (r.out) {
+      const n = r.state.outOrder.indexOf(m.seat) + 1;
+      m.view.outOrder = n;
+      this.io.broadcast('player_out', { playerId: m.id, order: n });
+    }
+    this.clearTurnTimers();
     if (thief.isFinished(r.state)) this.#finish();
     else this.#startTurn();
   }
