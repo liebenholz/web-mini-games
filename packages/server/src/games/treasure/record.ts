@@ -13,13 +13,13 @@ export function toTreasureSummary(record: TreasureRecord): GameSummaryRecord {
     options: record.options,
     startedAt: record.startedAt,
     endedAt: record.endedAt,
-    endReason: record.tieBreak ? 'tie_break' : 'farthest',
+    endReason: record.tieBreak ? 'tie_break' : 'nearest',
     summary: {
       playerCount: record.players.length,
       // moveCount: 재대결 횟수 (평균 재대결)
       moveCount: record.replays,
       rounds: record.replays + 1,
-      lastMaxDistSq: record.lastMaxSq,
+      winDistSq: record.winDistSq,
       autoMoveCount: record.autoPicks,
       // forced: 동점이 한 번이라도 나온 판
       forced: record.replays > 0,

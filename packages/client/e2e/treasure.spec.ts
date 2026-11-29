@@ -21,11 +21,11 @@ async function startVsBots(page: Page, maxPlayers = '3') {
 test('메인에서 보물 찾기를 골라 로비로 간다 (파티 카테고리, 2~10명)', async ({ page }) => {
   await page.goto('/');
   const card = page.getByTestId('game-treasure');
-  await expect(card).toContainText('보물에서 가장 멀리 고르면 당첨');
+  await expect(card).toContainText('보물에 가장 가까이 고르면 당첨');
   await expect(card).toContainText('2~10명');
   await card.getByRole('button', { name: '보물 찾기 규칙 보기' }).click();
   await expect(page.getByRole('dialog', { name: '보물 찾기 규칙' })).toContainText(
-    '보물에서 가장 먼 사람이 당첨',
+    '보물에 가장 가까운 사람이 당첨',
   );
   await page.keyboard.press('Escape');
   await card.getByRole('button', { name: '보물 찾기 하러 가기' }).click();

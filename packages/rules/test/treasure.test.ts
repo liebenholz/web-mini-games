@@ -39,7 +39,7 @@ describe('보물 찾기 판과 거리 (BH-01, BH-05)', () => {
 });
 
 describe('보물 찾기 판정 (BH-04~BH-07)', () => {
-  it('명세 예시: 보물 E5, A=E5 0, B=C4 5, C=A9 32, D=I1 32 → C와 D 동점', () => {
+  it('명세 예시: 보물 E5, A=E5 0, B=C4 5, C=A9 32, D=I1 32 → A가 가장 가까워 당첨', () => {
     const r = resolveRound({ x: 4, y: 4 }, [
       { seat: 0, x: 4, y: 4 },
       { seat: 1, x: 2, y: 3 },
@@ -47,22 +47,32 @@ describe('보물 찾기 판정 (BH-04~BH-07)', () => {
       { seat: 3, x: 8, y: 0 },
     ]);
     expect(r.ranked.map((p) => [p.seat, p.distSq])).toEqual([
+      [0, 0],
+      [1, 5],
       [2, 32],
       [3, 32],
-      [1, 5],
-      [0, 0],
     ]);
-    expect(r.maxSq).toBe(32);
-    expect(r.far).toEqual([2, 3]);
+    expect(r.minSq).toBe(0);
+    expect(r.near).toEqual([0]);
   });
 
-  it('가장 먼 사람이 하나면 그 사람이 당첨', () => {
+  it('가장 가까운 사람이 하나면 그 사람이 당첨', () => {
     const r = resolveRound({ x: 4, y: 3 }, [
       { seat: 0, x: 1, y: 4 },
       { seat: 1, x: 8, y: 8 },
       { seat: 2, x: 4, y: 4 },
     ]);
-    expect(r.far).toEqual([1]);
+    expect(r.near).toEqual([2]);
+  });
+
+  it('가장 가까운 거리가 같으면 동점자만 남는다 (좌석 순)', () => {
+    const r = resolveRound({ x: 4, y: 4 }, [
+      { seat: 3, x: 3, y: 4 },
+      { seat: 1, x: 5, y: 4 },
+      { seat: 2, x: 0, y: 0 },
+    ]);
+    expect(r.near).toEqual([1, 3]);
+    expect(r.ranked.map((p) => p.seat)).toEqual([1, 3, 2]);
   });
 
   it('모두 같은 칸을 골라도 모두 동점', () => {
@@ -70,7 +80,7 @@ describe('보물 찾기 판정 (BH-04~BH-07)', () => {
       { seat: 2, x: 5, y: 5 },
       { seat: 0, x: 5, y: 5 },
     ]);
-    expect(r.far).toEqual([0, 2]);
+    expect(r.near).toEqual([0, 2]);
   });
 });
 
@@ -104,12 +114,12 @@ describe('보물 찾기 봇 (BH-13)', () => {
           t,
           seats.map((seat) => ({ seat, ...randomCell(roll()) })),
         );
-        if (r.far.length === 1 || round >= treasure.MAX_REPLAYS) {
-          const loser = r.far.length === 1 ? r.far[0]! : r.far[Math.floor(roll() * r.far.length)]!;
+        if (r.near.length === 1 || round >= treasure.MAX_REPLAYS) {
+          const loser = r.near.length === 1 ? r.near[0]! : r.near[Math.floor(roll() * r.near.length)]!;
           losers[loser] = (losers[loser] ?? 0) + 1;
           break;
         }
-        seats = [...r.far];
+        seats = [...r.near];
         round += 1;
         replays += 1;
       }
@@ -136,5 +146,37 @@ describe('보물 찾기 옵션 (4장)', () => {
       ok: true,
       options: { ...DEFAULT_TREASURE_OPTIONS, pickSeconds: 30 },
     });
+  });
+});
+
+describe('거리 표시와 가운데 칸 (2026-11-29)', () => {
+  it('거리는 제곱근을 소수 첫째 자리까지 보여 준다', () => {
+    expect(treasure.distanceLabel(0)).toBe('0.0');
+    expect(treasure.distanceLabel(1)).toBe('1.0');
+    expect(treasure.distanceLabel(5)).toBe('2.2');
+    expect(treasure.distanceLabel(32)).toBe('5.7');
+  });
+
+  it('가장 가까운 사람이 당첨이면 가운데 칸을 고른 사람이 당첨될 확률이 평균보다 높다', () => {
+    // 5명 중 1명이 가운데(E5)만 고르고 나머지는 무작위. 가운데가 당첨(=가장 가까움)일 때가 많아져
+    // 모두가 가운데로 몰리는 전략은 손해가 된다
+    let s = 12345;
+    const roll = () => {
+      s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+      return s / 4294967296;
+    };
+    let centerWins = 0;
+    const games = 4000;
+    for (let g = 0; g < games; g += 1) {
+      const t = treasure.cellOf(Math.floor(roll() * treasure.GRID_CELLS));
+      const picks = [{ seat: 0, x: 4, y: 4 }];
+      for (let seat = 1; seat < 5; seat += 1) {
+        const c = treasure.cellOf(Math.floor(roll() * treasure.GRID_CELLS));
+        picks.push({ seat, x: c.x, y: c.y });
+      }
+      const r = treasure.resolveRound(t, picks);
+      if (r.near.length === 1 && r.near[0] === 0) centerWins += 1;
+    }
+    expect(centerWins / games).toBeGreaterThan(0.25); // 균등하면 0.2
   });
 });
