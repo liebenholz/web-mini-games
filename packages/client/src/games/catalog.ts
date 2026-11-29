@@ -25,6 +25,8 @@ export interface GameCatalogEntry {
   readonly players: string;
   readonly minutes: string;
   readonly category: GameCategory;
+  /** 검색에서만 쓰는 다른 이름과 영문 이름 (화면에는 안 보인다). 초성·띄어쓰기 무시 검색은 이름과 별칭에 적용된다 */
+  readonly aliases?: readonly string[];
   /** 코드가 없는 게임은 coming-soon: 카드만 보이고 누를 수 없다 */
   readonly status: 'available' | 'coming-soon';
 }
@@ -44,6 +46,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~6명',
     minutes: '5~10분',
     category: 'dice',
+    aliases: ['라이어 다이스', '라이어', '라이어 게임', 'liars dice'],
     status: 'available',
   },
   {
@@ -54,6 +57,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2명',
     minutes: '5분',
     category: 'board',
+    aliases: ['오목', '五目', 'gomoku', 'five in a row'],
     status: 'available',
   },
   {
@@ -64,6 +68,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~6명',
     minutes: '10분',
     category: 'card',
+    aliases: ['원 카드', 'onecard', 'one card'],
     status: 'available',
   },
   {
@@ -74,6 +79,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2명',
     minutes: '5분',
     category: 'number',
+    aliases: ['야구 게임', '숫자 야구', 'bulls and cows', '불스 앤 카우스'],
     status: 'available',
   },
   {
@@ -84,6 +90,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2명',
     minutes: '10분',
     category: 'board',
+    aliases: ['오셀로', '오델로', 'othello', 'reversi'],
     status: 'available',
   },
   {
@@ -91,9 +98,10 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     name: '업다운 숫자폭탄',
     tagline: '범위를 좁히다 폭탄 숫자를 말하면 당첨',
     lead: '숨은 폭탄 숫자를 피해 차례대로 숫자를 말해요. 폭탄을 말한 사람이 당첨!',
-    players: '2~6명',
+    players: '2~10명',
     minutes: '1~3분',
     category: 'party',
+    aliases: ['업다운', '숫자 폭탄', '폭탄 돌리기', '폭탄 게임', 'updown'],
     status: 'available',
   },
   {
@@ -104,6 +112,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~10명',
     minutes: '1~3분',
     category: 'party',
+    aliases: ['풍선', '풍선 터트리기', '풍선 불기', 'balloon'],
     status: 'available',
   },
   {
@@ -114,6 +123,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~10명',
     minutes: '1~2분',
     category: 'party',
+    aliases: ['보물찾기', '보물 찾기', 'treasure hunt'],
     status: 'available',
   },
   {
@@ -124,6 +134,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~4명',
     minutes: '8~12분',
     category: 'dice',
+    aliases: ['요트', '요트 다이스', '야추', '야찌', '야추 다이스', 'yacht'],
     status: 'available',
   },
   {
@@ -134,6 +145,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~6명',
     minutes: '2~4분',
     category: 'card',
+    aliases: ['도둑 잡기', '조커 뽑기', '올드메이드', 'old maid'],
     status: 'available',
   },
   {
@@ -144,6 +156,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~6명',
     minutes: '5~10분',
     category: 'card',
+    aliases: ['거짓말 카드', '치트', 'cheat', 'bluff'],
     status: 'available',
   },
   {
@@ -154,6 +167,7 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     players: '2~6명',
     minutes: '3~6분',
     category: 'number',
+    aliases: ['bingo'],
     status: 'available',
   },
 ];

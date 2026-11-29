@@ -4,6 +4,7 @@ import type { GameCategory, GameInfo } from '../games/registry.js';
 import { nameCollator } from '../i18n/locale.js';
 import { dieSvg, icons, textTileSvg } from '../icons.js';
 import {
+  aliasHit,
   categoryCounts,
   filterGames,
   hubQueryString,
@@ -37,7 +38,14 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
     svg(CATEGORY_ICON[game.category]),
   );
   const title = h('span', { class: 'game-name' }, ...marked(game.name, q));
-  const meta = h('span', { class: 'game-meta' }, `${game.players} · ${game.minutes}`);
+  // 이름이 아니라 별칭(오셀로, 야추 등)으로 찾았으면 어떤 이름으로 찾았는지 알려 준다
+  const alias = aliasHit(game, q);
+  const meta = h(
+    'span',
+    { class: 'game-meta' },
+    `${game.players} · ${game.minutes}`,
+    alias ? h('span', { class: 'game-alias', 'data-testid': 'alias-hit' }, ` · “${alias}”로 찾았어요`) : '',
+  );
 
   if (!available) {
     return h(

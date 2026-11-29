@@ -68,3 +68,29 @@ test('메인 카드는 가나다 순이다 (2026-11-29)', async ({ page }) => {
   expect(names).toEqual(sorted);
   expect(names[0]).toBe('거짓말쟁이 주사위');
 });
+
+test('초성과 다른 이름으로 찾는다: ㅇㅁ → 오목, 오셀로 → 리버시, 야추 → 요트 주사위 (2026-11-29)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const input = page.getByTestId('hub-search');
+  await input.fill('ㅇㅁ');
+  await expect(page.getByTestId('game-gomoku')).toBeVisible();
+  await expect(page.locator('.game-card mark').first()).toHaveText('오목');
+  await input.fill('오셀로');
+  await expect(cards(page)).toHaveCount(1);
+  await expect(page.getByTestId('game-reversi')).toBeVisible();
+  await expect(page.getByTestId('alias-hit')).toContainText('오셀로');
+  await input.fill('야추');
+  await expect(cards(page)).toHaveCount(1);
+  await expect(page.getByTestId('game-yacht')).toBeVisible();
+  await input.fill('보물찾기');
+  await expect(page.getByTestId('game-treasure')).toBeVisible();
+  await input.fill('리버시');
+  await expect(page.getByTestId('alias-hit')).toHaveCount(0);
+});
+
+test('업다운 숫자폭탄 카드는 2~10명으로 보인다 (실제로 10명까지 가능)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('game-updown-bomb')).toContainText('2~10명');
+});

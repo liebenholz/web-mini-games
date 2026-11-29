@@ -6046,3 +6046,8 @@ button.bg-c {
 .tf-hand.tight .tf-card .oc-card {
   margin-left: 0;
 }
+
+.game-alias {
+  color: var(--accent);
+  font-weight: 700;
+}
