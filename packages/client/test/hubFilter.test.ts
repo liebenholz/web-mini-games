@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../src/games/catalog.js';
 import {
+  aliasHit,
   categoryCounts,
+  choseongOf,
   filterGames,
   hubQueryString,
   normalizeQuery,
@@ -91,5 +93,60 @@ describe('맞는 글자 표시', () => {
     ]);
     expect(splitHighlight('abAB', 'ab').map((p) => p.hit)).toEqual([true]);
     expect(splitHighlight('오목', '체스')).toEqual([{ text: '오목', hit: false }]);
+  });
+});
+
+describe('검색 향상: 초성, 별칭, 띄어쓰기 (2026-11-29)', () => {
+  it('초성만으로도 찾는다: 오목 → ㅇㅁ, 빙고 → ㅂㄱ, 섞어 써도 된다', () => {
+    expect(ids({ q: 'ㅇㅁ', c: '' })).toContain('gomoku');
+    expect(ids({ q: 'ㅂㄱ', c: '' })).toContain('bingo'); // 풍선 불기(별칭)도 맞는다
+    expect(ids({ q: '오ㅁ', c: '' })).toEqual(['gomoku']);
+    expect(ids({ q: 'ㄷㅇㅌ', c: '' })).toEqual(['doubt']);
+    expect(ids({ q: 'ㅇㅊㄹ', c: '' })).toEqual([]); // 맞는 이름이 없다
+  });
+
+  it('다른 이름으로 찾는다: 리버시 ← 오셀로·오델로, 요트 주사위 ← 야추·요트 다이스', () => {
+    expect(ids({ q: '오셀로', c: '' })).toEqual(['reversi']);
+    expect(ids({ q: '오델로', c: '' })).toEqual(['reversi']);
+    expect(ids({ q: '야추', c: '' })).toEqual(['yacht']);
+    expect(ids({ q: '요트 다이스', c: '' })).toEqual(['yacht']);
+    expect(ids({ q: 'othello', c: '' })).toEqual(['reversi']);
+    expect(ids({ q: '야추', c: 'card' })).toEqual([]);
+  });
+
+  it('별칭은 초성으로도, 띄어쓰기 없이도 찾는다', () => {
+    expect(ids({ q: 'ㅇㅅㄹ', c: '' })).toEqual(['reversi']); // 오셀로
+    expect(ids({ q: 'ㅇㅊ', c: '' })).toEqual(expect.arrayContaining(['yacht']));
+    expect(ids({ q: '보물찾기', c: '' })).toEqual(['treasure']);
+    expect(ids({ q: '숫자폭탄', c: '' })).toEqual(['updown-bomb']);
+    expect(ids({ q: '요트다이스', c: '' })).toEqual(['yacht']);
+  });
+
+  it('별칭으로만 찾았을 때만 어떤 별칭인지 알려 준다', () => {
+    const reversi = CATALOG.find((g) => g.id === 'reversi')!;
+    expect(aliasHit(reversi, '오셀로')).toBe('오셀로');
+    expect(aliasHit(reversi, '리버시')).toBeNull();
+    expect(aliasHit(reversi, '')).toBeNull();
+    expect(
+      aliasHit(
+        CATALOG.find((g) => g.id === 'yacht')!,
+        '야추',
+      ),
+    ).toBe('야추');
+  });
+
+  it('초성 검색어는 이름 글자와 같이 표시된다', () => {
+    expect(splitHighlight('오목', 'ㅇㅁ')).toEqual([{ text: '오목', hit: true }]);
+    expect(splitHighlight('거짓말쟁이 주사위', 'ㅈㅅㅇ')).toEqual([
+      { text: '거짓말쟁이 ', hit: false },
+      { text: '주사위', hit: true },
+    ]);
+  });
+
+  it('초성 판별', () => {
+    expect(choseongOf('오')).toBe('ㅇ');
+    expect(choseongOf('깍')).toBe('ㄲ');
+    expect(choseongOf('a')).toBeNull();
+    expect(choseongOf('ㅇ')).toBeNull();
   });
 });

@@ -14,6 +14,44 @@ export interface Searchable {
   readonly name: string;
   readonly tagline: string;
   readonly category: GameCategory;
+  /** 다른 이름(별칭)과 영문 이름. 화면에는 안 보이고 검색에서만 쓴다 (2026-11-29) */
+  readonly aliases?: readonly string[];
+}
+
+/** 초성 19개 (한글 낱자 자음) */
+const CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const HANGUL_FIRST = 0xac00;
+const HANGUL_LAST = 0xd7a3;
+
+/** 한글 글자(가~힣)의 초성. 한글이 아니면 null */
+export function choseongOf(ch: string): string | null {
+  const code = ch.charCodeAt(0);
+  if (ch.length !== 1 || code < HANGUL_FIRST || code > HANGUL_LAST) return null;
+  return CHOSEONG[Math.floor((code - HANGUL_FIRST) / 588)] ?? null;
+}
+
+/** 글 속에서 검색어와 맞는 구간들. choseong이 켜져 있으면 검색어의 초성 자음이 글자의 초성과 맞아도 된다 */
+function findAll(hay: string, word: string, choseong: boolean): [number, number][] {
+  const out: [number, number][] = [];
+  if (!word) return out;
+  for (let i = 0; i + word.length <= hay.length; i += 1) {
+    let ok = true;
+    for (let k = 0; k < word.length && ok; k += 1) {
+      const w = word[k] as string;
+      const c = hay[i + k] as string;
+      ok = w === c || (choseong && CHOSEONG.includes(w) && choseongOf(c) === w);
+    }
+    if (ok) out.push([i, i + word.length]);
+  }
+  return out;
+}
+
+const squash = (s: string): string => s.replace(/\s+/g, '');
+
+/** 이름이나 별칭에서 찾는 경우: 초성도 되고, 띄어쓰기는 무시한다 ("보물찾기"로 "보물 찾기"를 찾는다) */
+function matchesNameLike(text: string, word: string): boolean {
+  const t = normalizeQuery(text);
+  return findAll(t, word, true).length > 0 || findAll(squash(t), word, true).length > 0;
 }
 
 /** 비교용으로 정리: NFC, 소문자, 앞뒤 공백 제거, 연속 공백 하나로 */
@@ -39,14 +77,31 @@ export function hubQueryString(query: HubQuery): string {
   return s ? `?${s}` : '';
 }
 
+/** 한 낱말이 이 게임과 맞는지. 소개와 카테고리는 글자 그대로, 이름과 별칭은 초성·띄어쓰기 무시까지 */
+function wordMatches(g: Searchable, w: string, withAliases: boolean): boolean {
+  if (matchesNameLike(g.name, w)) return true;
+  if (normalizeQuery(`${g.tagline} ${CATEGORY_LABEL[g.category]}`).includes(w)) return true;
+  return withAliases && (g.aliases ?? []).some((a) => matchesNameLike(a, w));
+}
+
 export function filterGames<T extends Searchable>(games: readonly T[], query: HubQuery): T[] {
   const words = terms(query.q);
   return games.filter((g) => {
     if (query.c && g.category !== query.c) return false;
     if (words.length === 0) return true;
-    const hay = normalizeQuery(`${g.name} ${g.tagline} ${CATEGORY_LABEL[g.category]}`);
-    return words.every((w) => hay.includes(w));
+    return words.every((w) => wordMatches(g, w, true));
   });
+}
+
+/**
+ * 이름·소개로는 안 맞고 별칭으로만 찾은 경우 그 별칭 (카드에 "오셀로로 찾았어요"를 보여 준다). 아니면 null
+ */
+export function aliasHit(g: Searchable, q: string): string | null {
+  const words = terms(q);
+  if (words.length === 0 || !(g.aliases ?? []).length) return null;
+  if (words.every((w) => wordMatches(g, w, false))) return null;
+  for (const a of g.aliases ?? []) if (words.some((w) => matchesNameLike(a, w))) return a;
+  return null;
 }
 
 /** 칩 옆에 보여 주는 게임 수. '' 키는 전체 */
@@ -77,15 +132,7 @@ export function splitHighlight(text: string, q: string): Piece[] {
   if (lower.length !== text.normalize('NFC').length) return [{ text, hit: false }];
   const base = text.normalize('NFC');
   const ranges: [number, number][] = [];
-  for (const w of words) {
-    let from = 0;
-    for (;;) {
-      const i = lower.indexOf(w, from);
-      if (i < 0) break;
-      ranges.push([i, i + w.length]);
-      from = i + w.length;
-    }
-  }
+  for (const w of words) ranges.push(...findAll(lower, w, true));
   if (ranges.length === 0) return [{ text: base, hit: false }];
   ranges.sort((a, b) => a[0] - b[0]);
   const merged: [number, number][] = [];
