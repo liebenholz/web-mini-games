@@ -59,7 +59,12 @@
    cd ~/wmg/infra && SERVER_IMAGE=ghcr.io/<owner>/web-mini-games/server:<지금 배포된 태그> docker compose up -d server
    ```
    `SERVER_IMAGE`는 `.env`에 없고 배포할 때 CI가 붙여 넘긴다. 빼먹으면 로컬 빌드용 이름(`wmg-server:local`)을 받으려다 실패한다. 이 경우 서버는 바뀌지 않으니 이름을 붙여 다시 실행하면 된다. 지금 태그는 `docker compose ps server`의 IMAGE 열에서 본다.
-4. **VM에서 따로 보기 (선택):** 다른 터미널에서 `docker stats`를 띄워 컨테이너 메모리와 Postgres CPU를 본다.
+4. **서버가 올바른 버전으로 떴는지 확인 (필수):** 다시 띄운 직후 `docker compose ps server`의 IMAGE 열이 방금 배포된 태그인지 보고, 부하를 시작하기 전에 가장 새 게임 방이 만들어지는지 짧게 확인한다.
+   ```bash
+   pnpm --filter server loadtest -- --url wss://api.<도메인> --stages 1 --minutes 0.3 --mix tower:1 --out /tmp/check.json
+   ```
+   입장 실패가 0이면 통과다. `provided room name "…" not defined`가 나오면 옛 이미지가 떠 있는 것이니 태그를 고쳐 다시 띄운다 (2026-11-30에 옛 태그로 올라가 측정이 무효가 됐다).
+5. **VM에서 따로 보기 (선택):** 다른 터미널에서 `docker stats`를 띄워 컨테이너 메모리와 Postgres CPU를 본다.
 
 ## 3. 실행 (Mac)
 
