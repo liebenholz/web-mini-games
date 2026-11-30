@@ -107,7 +107,13 @@ async function roomLoop(stop: AbortSignal): Promise<void> {
     } catch (error) {
       joinFailures += 1;
       const code = (error as { code?: unknown }).code ?? (error as Error).message;
-      stats.errors.set(`join:${String(code)}`, (stats.errors.get(`join:${String(code)}`) ?? 0) + 1);
+      // 어느 게임에서 어떤 이유로 실패했는지 남긴다 (게임별로 갈라 봐야 원인을 찾는다)
+      const key = `join:${String(code)}:${game}`;
+      stats.errors.set(key, (stats.errors.get(key) ?? 0) + 1);
+      if (joinFailures <= 3)
+        console.log(
+          `join failure #${joinFailures} (${game}): ${String((error as Error).message).slice(0, 160)}`,
+        );
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
