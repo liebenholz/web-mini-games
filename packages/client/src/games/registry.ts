@@ -8,6 +8,7 @@ import {
   yacht,
   GAME_ID,
   runner,
+  tower,
   gomoku,
   oneCard,
   reversi,
@@ -28,6 +29,7 @@ import { thiefRules } from './thief/rules.js';
 import { bingoRules } from './bingo/rules.js';
 import { yachtRules } from './yacht/rules.js';
 import { runnerRules } from './runner/rules.js';
+import { towerRules } from './tower/rules.js';
 
 export type { GameCategory } from './catalog.js';
 export { LEGACY_GAME_ID } from '../identity.js';
@@ -105,6 +107,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: runner.RUNNER_ROOM_TYPE,
     rules: runnerRules,
     loadFlow: () => import('./runner/flow.js').then((m) => asFlow(m.runnerFlow)),
+  },
+  tower: {
+    roomType: tower.TOWER_ROOM_TYPE,
+    rules: towerRules,
+    loadFlow: () => import('./tower/flow.js').then((m) => asFlow(m.towerFlow)),
   },
   yacht: {
     roomType: yacht.YACHT_ROOM_TYPE,

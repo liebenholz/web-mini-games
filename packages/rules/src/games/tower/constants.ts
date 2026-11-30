@@ -1,0 +1,44 @@
+/**
+ * 탑 쌓기 상수 (docs/specs/tower.md 2장). 수치는 초기값이고 구조가 확정 대상이다.
+ * 길이는 밀리 유닛(1/1000 유닛, 정수)으로 계산해서 어느 기기에서도 결과가 같다 (TW-01).
+ */
+import { CHALLENGE_MAX_PLAYERS } from '../challenge/constants.js';
+
+export {
+  PROGRESS_INTERVAL_MS,
+  SUBMIT_GRACE_MS,
+  TICK_MS,
+  TICK_RATE,
+  TIME_SLACK_TICKS,
+} from '../challenge/constants.js';
+
+export const TOWER_ROOM_TYPE = 'tower';
+export const TOWER_MAX_PLAYERS = CHALLENGE_MAX_PLAYERS;
+
+/** 1유닛 = 1000밀리 */
+export const UNIT = 1000;
+
+/** TW-02: 판 가로, 바닥 판의 폭과 왼쪽 끝 (유닛) */
+export const SCREEN_W = 360;
+export const BASE_W = 140;
+export const BASE_X = 110;
+
+/** TW-04: 블록 속도 (밀리 유닛/틱). k층은 3.0 + 0.1 × (k − 1), 최고 7.0 */
+export const SPEED_START = 3000;
+export const SPEED_STEP = 100;
+export const SPEED_MAX = 7000;
+
+/** TW-05: 놓은 뒤 다음 블록이 출발하기까지 (틱) */
+export const SPAWN_DELAY = 10;
+
+/** TW-08: 완벽 정렬 허용 오차 (유닛). 최고 속도(7)의 절반보다 커서 어느 속도에서나 가능하다 */
+export const PERFECT_TOL = 4;
+
+/** TW-06: 새 폭이 이보다 좁으면 끝 (유닛) */
+export const MIN_W = 2;
+
+/** TWE-03: finish 입력 배열 길이 상한 */
+export const MAX_INPUTS = 1000;
+
+/** RN-14: 한 층에 걸리는 최소 틱. 진행 표시의 최댓값을 줄이는 데 쓴다 */
+export const MIN_TICKS_PER_FLOOR = SPAWN_DELAY;

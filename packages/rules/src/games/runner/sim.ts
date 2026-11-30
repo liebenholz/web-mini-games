@@ -8,6 +8,7 @@ import {
   PLAYER_X,
   SCORE_UNIT,
 } from './constants.js';
+import { validateInputLog } from '../challenge/inputs.js';
 import { distMilliAt, tickAtDistance, type Course } from './course.js';
 
 /** RN-03: 점프 k틱째의 높이 (유닛, 정수 포물선) */
@@ -115,13 +116,7 @@ export function simulate(course: Course, inputs: readonly number[], limitTicks: 
 
 /** RNE-03: 정수, 0 이상 limitTicks 미만, 엄격한 오름차순, 길이 상한 */
 export function validateInputs(input: unknown, limitTicks: number): input is number[] {
-  if (!Array.isArray(input) || input.length > MAX_INPUTS) return false;
-  let prev = -1;
-  for (const v of input) {
-    if (typeof v !== 'number' || !Number.isInteger(v) || v <= prev || v >= limitTicks) return false;
-    prev = v;
-  }
-  return true;
+  return validateInputLog(input, limitTicks, MAX_INPUTS);
 }
 
 export { rankScores } from '../challenge/rank.js';

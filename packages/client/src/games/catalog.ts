@@ -189,4 +189,15 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     aliases: ['러너', '달리기', '점프', '런', 'runner', 'run'],
     status: 'available',
   },
+  {
+    id: 'tower',
+    name: '탑 쌓기',
+    tagline: '움직이는 블록을 맞춰 가장 높이 쌓아요',
+    lead: '탭해서 블록을 놓아요! 어긋난 부분은 잘려 나가고, 한 층도 못 걸치면 끝이에요. 가장 높이 쌓은 사람이 이겨요.',
+    players: '2~6명',
+    minutes: '1~2분',
+    category: 'challenge',
+    aliases: ['쌓기', '블록 쌓기', '타워', 'tower'],
+    status: 'available',
+  },
 ];
