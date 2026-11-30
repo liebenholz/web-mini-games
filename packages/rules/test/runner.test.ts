@@ -66,7 +66,10 @@ describe('RN-01 고정 틱과 정수 계산', () => {
 describe('RN-02 속도', () => {
   it('RA-02: 속도는 틱만의 함수이고 최고 속도에서 멈춘다', () => {
     expect(speedAt(0)).toBe(SPEED_START);
-    expect(speedAt(100)).toBe(SPEED_START + 100);
+    expect(speedAt(100)).toBe(SPEED_START + 100 * runner.SPEED_ACCEL);
+    // 5.0 → 11.0유닛/틱, 50초(3,000틱)에 최고 속도
+    expect(runner.SPEED_RAMP_TICKS).toBe(3000);
+    expect(SPEED_MAX).toBe(11000);
     expect(speedAt(runner.SPEED_RAMP_TICKS)).toBe(SPEED_MAX);
     expect(speedAt(99999)).toBe(SPEED_MAX);
   });

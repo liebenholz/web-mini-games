@@ -81,33 +81,66 @@ describe('TW-01 고정 틱과 정수 계산', () => {
 });
 
 describe('TW-03, TW-04 블록 움직임', () => {
-  it('TA-02: 위치는 삼각파다 (양 끝에서 돌아온다), 출발 전에는 서 있다', () => {
+  it('TA-02: 위치는 왕복이고 양 끝에서 느려지고 가운데서 가장 빠르다. 출발 전에는 서 있다', () => {
     const w = 100 * UNIT;
     const range = SCREEN_W * UNIT - w;
     const v = speedOfFloor(1);
-    const toEnd = Math.ceil(range / v);
-    expect(blockXAt(false, 1, 0, w, 0)).toBe(0);
-    expect(blockXAt(false, 1, 0, w, 10)).toBe(10 * v);
-    expect(blockXAt(false, 1, 0, w, toEnd)).toBeLessThanOrEqual(range);
-    // 끝에서 돌아온다: 끝을 지난 뒤에는 줄어든다
-    expect(blockXAt(false, 1, 0, w, toEnd + 5)).toBeLessThan(blockXAt(false, 1, 0, w, toEnd - 1) + 6 * v);
-    for (let t = 0; t < 2000; t += 1) {
-      const x = blockXAt(false, 1, 0, w, t);
+    const half = Math.round(range / v); // 한쪽 끝에서 다른 쪽 끝까지 걸리는 틱 (평균 속도 기준)
+    const xs = Array.from({ length: half * 4 }, (_, t) => blockXAt(false, 1, 0, w, t));
+    for (const x of xs) {
+      expect(Number.isInteger(x)).toBe(true);
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThanOrEqual(range);
     }
+    // 첫 반 주기 동안 계속 늘고, 다음 반 주기 동안 줄어든다 (한 방향으로 갔다가 돌아온다)
+    for (let t = 1; t < half - 1; t += 1) expect(xs[t]!).toBeGreaterThanOrEqual(xs[t - 1]!);
+    for (let t = half + 2; t < half * 2 - 1; t += 1) expect(xs[t]!).toBeLessThanOrEqual(xs[t - 1]!);
+    // 한 틱 이동 거리: 시작·끝 근처는 평균보다 훨씬 느리고, 가운데는 평균의 약 1.5배
+    const step = (t: number) => Math.abs(xs[t + 1]! - xs[t]!);
+    expect(step(1)).toBeLessThan(v * 0.2);
+    expect(step(half - 2)).toBeLessThan(v * 0.2);
+    const mid = Math.floor(half / 2);
+    expect(step(mid)).toBeGreaterThan(v * 1.35);
+    expect(step(mid)).toBeLessThanOrEqual(Math.ceil(v * tower.PEAK_FACTOR) + 2);
     // 오른쪽 출발이면 거울 모양이다
     expect(blockXAt(true, 1, 0, w, 0)).toBe(range);
-    expect(blockXAt(true, 1, 0, w, 7)).toBe(range - 7 * v);
+    for (let t = 0; t < 200; t += 1)
+      expect(blockXAt(true, 1, 0, w, t) + blockXAt(false, 1, 0, w, t)).toBe(range);
     // 출발 전
     expect(blockXAt(false, 3, 50, w, 20)).toBe(0);
   });
 
-  it('TA-02: 속도는 층으로만 정해지고 41층부터 최고다', () => {
+  it('TA-02: 평균 속도는 층으로만 정해지고 25층부터 최고다 (3.0에서 층마다 0.15)', () => {
     expect(speedOfFloor(1)).toBe(3000);
-    expect(speedOfFloor(2)).toBe(3100);
-    expect(speedOfFloor(41)).toBe(SPEED_MAX);
+    expect(speedOfFloor(2)).toBe(3150);
+    expect(speedOfFloor(24)).toBe(6450);
+    expect(speedOfFloor(25)).toBe(SPEED_MAX);
     expect(speedOfFloor(500)).toBe(SPEED_MAX);
+    expect(SPEED_MAX).toBe(6500);
+  });
+
+  it('TA-02: 왕복에 걸리는 시간은 평균 속도로 정해진 값과 같다 (가감속은 모양만 바꾼다)', () => {
+    const w = 120 * UNIT;
+    const range = SCREEN_W * UNIT - w;
+    for (const floor of [1, 10, 30]) {
+      const v = speedOfFloor(floor);
+      const periodTicks = Math.round((2 * range) / v);
+      // 한 주기 뒤 출발 위치로 돌아온다 (정수 반올림 오차 안에서)
+      expect(Math.abs(blockXAt(false, floor, 0, w, periodTicks) - 0)).toBeLessThan(v * 2);
+    }
+  });
+});
+
+describe('TW-08 완벽 허용 오차', () => {
+  it('TA-05: 최소 4유닛이고, 빨라지면 가운데 순간 속도의 절반까지 넓어진다', () => {
+    expect(tower.perfectTolMilli(1)).toBe(4000);
+    expect(tower.perfectTolMilli(10)).toBe(4000);
+    expect(tower.perfectTolMilli(25)).toBe(Math.ceil((SPEED_MAX * 1.5) / 2) + 1);
+    expect(tower.perfectTolMilli(25)).toBeGreaterThan(4000);
+    expect(tower.perfectTolMilli(500)).toBe(tower.perfectTolMilli(25));
+    // 한 틱에 움직이는 최대 거리의 절반보다 항상 크다
+    for (const f of [1, 8, 16, 25, 40])
+      expect(tower.perfectTolMilli(f)).toBeGreaterThanOrEqual((speedOfFloor(f) * 1.5) / 2);
   });
 });
 
