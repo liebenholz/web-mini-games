@@ -62,8 +62,11 @@ test('RA-14: 360px에서 달리기 화면, 진행 막대, 점프 버튼이 보�
   const box = await jump.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   // 점프를 누르지 않으면 첫 장애물에서 끝난다. 끝나면 안내가 나온다
-  await expect(page.getByTestId('ch-end')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('ch-end')).toContainText('끝났어요');
+  // 끝남 안내는 모든 사람이 끝날 때까지만 보인다. 느린 환경에서는 그 사이에 결과로 넘어갈 수 있어 둘 중 하나를 기다린다
+  const done = page.getByTestId('ch-end').or(page.getByTestId('result'));
+  await expect(done).toBeVisible({ timeout: 15_000 });
+  if (await page.getByTestId('ch-end').isVisible())
+    await expect(page.getByTestId('ch-end')).toContainText('끝났어요');
   // 봇이 끝나면 결과 (순위가 3줄, 내 줄 포함)
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.ch-rk')).toHaveCount(3);
