@@ -120,6 +120,11 @@ export function finalizeMetrics(raw: RawGameMetrics): GameMetrics {
       extra.avgAutoPicks = avg(raw.autoMoves, n);
       extra.tieRate = rate(raw.forcedGames);
       break;
+    case 'runner':
+      extra.avgTopScore = avg(raw.movesSum, n);
+      extra.capRate = rate(raw.forcedGames);
+      extra.avgNoRecord = avg(raw.autoMoves, n);
+      break;
     case 'doubt':
       extra.avgMoves = avg(raw.movesSum, n);
       extra.autoMoveRate =

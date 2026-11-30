@@ -7,6 +7,7 @@ import {
   bingo,
   yacht,
   GAME_ID,
+  runner,
   gomoku,
   oneCard,
   reversi,
@@ -26,6 +27,7 @@ import { doubtRules } from './doubt/rules.js';
 import { thiefRules } from './thief/rules.js';
 import { bingoRules } from './bingo/rules.js';
 import { yachtRules } from './yacht/rules.js';
+import { runnerRules } from './runner/rules.js';
 
 export type { GameCategory } from './catalog.js';
 export { LEGACY_GAME_ID } from '../identity.js';
@@ -98,6 +100,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: bingo.BINGO_ROOM_TYPE,
     rules: bingoRules,
     loadFlow: () => import('./bingo/flow.js').then((m) => asFlow(m.bingoFlow)),
+  },
+  runner: {
+    roomType: runner.RUNNER_ROOM_TYPE,
+    rules: runnerRules,
+    loadFlow: () => import('./runner/flow.js').then((m) => asFlow(m.runnerFlow)),
   },
   yacht: {
     roomType: yacht.YACHT_ROOM_TYPE,

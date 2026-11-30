@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { icons } from '../src/icons.js';
 import { heroIcons } from '../src/screens/lobby.js';
 
 describe('로비 머리 장식', () => {
@@ -22,5 +23,13 @@ describe('로비 머리 장식', () => {
       expect(svg).not.toMatch(/<circle cx="10" cy="14" r="7"/);
       expect(svg).not.toMatch(/<text/);
     }
+  });
+
+  it('챌린지는 깃발·스톱워치·산봉우리·상승·점프 호 5종이고, 카테고리 아이콘(트로피)과 겹치지 않는다 (2026-11-30)', () => {
+    const challenge = heroIcons({ category: 'challenge' });
+    expect(challenge).toHaveLength(5);
+    expect(new Set(challenge).size).toBe(5);
+    expect(challenge).not.toContain(icons.trophy);
+    for (const svg of challenge) expect(svg).not.toMatch(/<text/);
   });
 });

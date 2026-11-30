@@ -71,6 +71,10 @@ describe('게임별 진행 지표 (docs/specs/stats.md ST-08~ST-12)', () => {
       finalizeMetrics({ ...emptyRaw('yacht'), games: 10, movesSum: 200, autoMoves: 10, forcedGames: 4 })
         .extra,
     ).toEqual({ bonusRate: 0.4, autoTurnRate: 0.05 });
+    expect(
+      finalizeMetrics({ ...emptyRaw('runner'), games: 10, movesSum: 3000, autoMoves: 5, forcedGames: 2 })
+        .extra,
+    ).toEqual({ avgTopScore: 300, capRate: 0.2, avgNoRecord: 0.5 });
     expect(finalizeMetrics({ ...emptyRaw('thief'), games: 10, movesSum: 300, autoMoves: 15 }).extra).toEqual({
       avgMoves: 30,
       autoMoveRate: 0.05,

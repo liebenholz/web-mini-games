@@ -20,10 +20,18 @@ const CATEGORY_ICON: Record<GameCategory, string> = {
   board: icons.board,
   number: textTileSvg('#'),
   party: icons.popper,
+  challenge: icons.trophy,
 };
 
 /** 카테고리마다 파스텔 톤 하나 (Phase 3 카테고리 화면에서도 같은 색을 쓴다) */
-const CATEGORY_TONE: Record<GameCategory, number> = { dice: 1, board: 2, card: 3, number: 4, party: 6 };
+const CATEGORY_TONE: Record<GameCategory, number> = {
+  dice: 1,
+  board: 2,
+  card: 3,
+  number: 4,
+  party: 6,
+  challenge: 5,
+};
 
 /** 검색어와 맞는 글자를 <mark>로 감싼다 */
 function marked(text: string, q: string): (Node | string)[] {
@@ -75,6 +83,10 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
       h('span', { class: 'game-title' }, title),
       meta,
       h('span', { class: 'game-tagline' }, ...marked(game.tagline, q)),
+      // 챌린지는 "각자 플레이 · 점수 비교"로 파티(같은 판에서 당첨자 가리기)와 구분한다 (2026-11-30)
+      game.category === 'challenge'
+        ? h('span', { class: 'game-kind', 'data-testid': 'game-kind' }, '각자 플레이 · 점수 비교')
+        : '',
     ),
     h('span', { class: 'game-go', 'aria-hidden': 'true' }, svg(icons.chevronRight)),
   );

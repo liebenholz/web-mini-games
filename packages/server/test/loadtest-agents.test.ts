@@ -1,4 +1,4 @@
-import { bingo, bulls, gomoku, reversi, thief, yacht } from '@wmg/rules';
+import { bingo, bulls, gomoku, reversi, runner, thief, yacht } from '@wmg/rules';
 import { describe, expect, it } from 'vitest';
 import {
   decideBalloon,
@@ -15,6 +15,7 @@ import {
   decideUpdown,
   decideYacht,
   isMyTurn,
+  planRun,
   type BullsView,
   type GomokuView,
   type LiarsView,
@@ -148,5 +149,30 @@ describe('부하 테스트 가짜 사람 (M6)', () => {
     const board = Array.from({ length: 25 }, (_, i) => i + 1);
     const call = decideBingoCall({ ...turn, called: [1, 2, 3, 4] }, board, 0);
     expect(call).toMatchObject({ type: 'call', payload: { number: 5 } });
+  });
+});
+
+describe('장애물 달리기 가짜 사람 (runner.md RA-13)', () => {
+  const start = { seed: 4242, startAt: 5000, serverNow: 1000, limitTicks: 60 * 60, tickMs: 1000 / 60 };
+
+  it('입력 기록은 서버가 다시 돌렸을 때 계획한 끝나는 틱과 같다', () => {
+    let a = 3;
+    const rand = () => {
+      a = (Math.imul(a, 1664525) + 1013904223) >>> 0;
+      return a / 4294967296;
+    };
+    const plan = planRun(start, 0.6, rand);
+    expect(runner.validateInputs(plan.inputs, start.limitTicks)).toBe(true);
+    const again = runner.simulate(new runner.Course(start.seed), plan.inputs, start.limitTicks);
+    expect(again.endTick).toBe(plan.endTick);
+  });
+
+  it('시작 시각까지 기다린 뒤 끝나는 틱만큼 지나서 보내고, 진행은 1초마다다', () => {
+    const plan = planRun(start, 1, () => 0.5);
+    expect(plan.finishAfterMs).toBeCloseTo(4000 + plan.endTick * start.tickMs, 6);
+    expect(
+      plan.progress.every((p, i) => i === 0 || p.afterMs - (plan.progress[i - 1]?.afterMs ?? 0) > 999),
+    ).toBe(true);
+    expect(plan.progress.at(-1)?.afterMs ?? 0).toBeLessThan(plan.finishAfterMs);
   });
 });

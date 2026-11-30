@@ -39,3 +39,6 @@ export * as doubt from './games/doubt/index.js';
 
 /** 빙고 룰 엔진 (docs/specs/bingo.md): bingo.call(...) */
 export * as bingo from './games/bingo/index.js';
+
+/** 장애물 달리기 룰 엔진 (docs/specs/runner.md): runner.simulate(...) */
+export * as runner from './games/runner/index.js';

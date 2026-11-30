@@ -556,6 +556,42 @@ describe('TreasureRoom 통합 (treasure.md)', () => {
   });
 });
 
+describe('RunnerRoom 통합 (runner.md)', () => {
+  it('같은 시드로 각자 달리고 입력 기록을 보내면 서버가 점수를 정하고 순위와 판 요약이 나온다', async () => {
+    const room = await colyseus.sdk.create('runner', {
+      guestId: newGuest(),
+      nickname: '방장',
+      options: { fillWithBots: false, limitSeconds: 60 },
+    });
+    const host = spy(room);
+    await waitFor(() => host.playerId !== '');
+    const guestSpy = await joinRoom(host.room.roomId, newGuest(), '손님');
+    guestSpy.room.send('set_ready', { ready: true });
+    await sleep(50);
+    host.room.send('start_game', {});
+    const state = host.room.state as { phase: string; seed: number };
+    await waitFor(() => has(host, 'run_start') && has(guestSpy, 'run_start'));
+    const a = host.messages.find((m) => m.type === 'run_start')!.payload;
+    const b = guestSpy.messages.find((m) => m.type === 'run_start')!.payload;
+    expect(a.seed).toBe(b.seed);
+    expect(a.startAt).toBe(b.startAt);
+    await waitFor(() => state.phase === 'RUNNING');
+    const before = recorder.summaries.length;
+    // 점프 없이 부딪힌다(host), 기록이 올바르지 않다면 거부된다(guest 먼저 한 번)
+    guestSpy.room.send('finish', { inputs: [5, 5], endTick: 0 });
+    await waitFor(() => guestSpy.messages.some((m) => m.type === 'error'));
+    host.room.send('finish', { inputs: [], endTick: 0 });
+    guestSpy.room.send('finish', { inputs: [], endTick: 0 });
+    await waitFor(() => has(host, 'game_over') && has(guestSpy, 'game_over'));
+    await waitFor(() => state.phase === 'GAME_OVER');
+    await waitFor(() => recorder.summaries.length > before);
+    const summary = recorder.summaries.at(-1)!;
+    expect(summary.gameType).toBe('runner');
+    expect((summary.summary.scores as number[]).length).toBe(2);
+    expect(summary.players.map((p) => p.finalRank)).toEqual([1, 1]);
+  });
+});
+
 describe('YachtRoom 통합 (yacht.md)', () => {
   it('두 사람이 굴리고 기록하면 주사위와 점수가 양쪽에 같게 보이고 차례가 넘어간다', async () => {
     const room = await colyseus.sdk.create('yacht', {

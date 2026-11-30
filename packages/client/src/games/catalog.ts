@@ -2,12 +2,20 @@
  * 게임 목록의 순수 데이터. 화면(registry.ts)과 빌드(vite.config.ts의 링크 미리보기)가 같이 읽는다.
  * DOM이나 다른 모듈을 import하지 않는다 (빌드 설정에서도 불러오기 때문)
  */
-export type GameCategory = 'dice' | 'card' | 'board' | 'number' | 'party';
+export type GameCategory = 'dice' | 'card' | 'board' | 'number' | 'party' | 'challenge';
 
 /** 메인 화면 필터 칩의 순서와 이름 (2026-11-28 검색·필터) */
-export const CATEGORY_ORDER: readonly GameCategory[] = ['party', 'board', 'card', 'dice', 'number'];
+export const CATEGORY_ORDER: readonly GameCategory[] = [
+  'party',
+  'challenge',
+  'board',
+  'card',
+  'dice',
+  'number',
+];
 export const CATEGORY_LABEL: Readonly<Record<GameCategory, string>> = {
   party: '파티',
+  challenge: '챌린지',
   board: '보드',
   card: '카드',
   dice: '주사위',
@@ -168,6 +176,17 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     minutes: '3~6분',
     category: 'number',
     aliases: ['bingo'],
+    status: 'available',
+  },
+  {
+    id: 'runner',
+    name: '장애물 달리기',
+    tagline: '장애물을 뛰어넘어 가장 멀리 달려요',
+    lead: '탭해서 점프! 모두 같은 코스를 함께 달려요. 부딪히면 끝이고, 가장 멀리 간 사람이 이겨요.',
+    players: '2~6명',
+    minutes: '1~2분',
+    category: 'challenge',
+    aliases: ['러너', '달리기', '점프', '런', 'runner', 'run'],
     status: 'available',
   },
 ];
