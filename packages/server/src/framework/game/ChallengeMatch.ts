@@ -34,6 +34,8 @@ export interface ChallengeRunResult {
   readonly score: number;
   /** 게임마다 정한 실패 이유 또는 time */
   readonly reason: string;
+  /** 봇의 진행 표시용: 틱까지 실제로 낸 점수. 없으면 scoreAtTick(부딪히지 않고 간 최댓값)을 쓴다 (러너처럼 점수가 시간에 비례할 때) */
+  readonly scoreAt?: (tick: number) => number;
 }
 
 /**
@@ -346,7 +348,8 @@ export class ChallengeMatch<C> extends LobbyMatch<
         this.#finishMember(m, m.plan.score, m.plan.reason, []);
         if (this.phase !== 'RUNNING') return;
       } else {
-        this.#setProgress(m, this.#game.scoreAtTick(Math.floor(Math.max(0, tickNow))));
+        const at = Math.floor(Math.max(0, tickNow));
+        this.#setProgress(m, m.plan.scoreAt ? m.plan.scoreAt(at) : this.#game.scoreAtTick(at));
         nextDelay = Math.min(nextDelay, (m.plan.endTick - tickNow) * this.#tickMs);
       }
     }

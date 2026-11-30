@@ -13,6 +13,7 @@ import {
   reversi,
   runner,
   thief,
+  tower,
   updown,
   yacht,
   type BidFace,
@@ -259,8 +260,11 @@ export interface RunPlan {
   readonly progress: readonly { readonly afterMs: number; readonly score: number }[];
 }
 
+/** 챌린지 게임 이름 (방 종류) */
+export type ChallengeGameType = 'runner' | 'tower';
+
 /**
- * run_start를 받은 가짜 사람의 달리기 계획. 서버 봇과 같은 룰(botRun)로 입력을 만들고,
+ * run_start를 받은 가짜 사람의 달리기 계획. 서버 봇과 같은 룰(러너 botRun, 탑 쌓기 towerBot)로 입력을 만들고,
  * 끝나는 때에 맞춰 finish를 보내게 한다 (서버의 입력 재계산 비용까지 재기 위해 사람과 같은 메시지를 쓴다)
  */
 export function planRun(
@@ -273,14 +277,27 @@ export function planRun(
   },
   skill: number,
   rand: () => number,
+  game: ChallengeGameType = 'runner',
 ): RunPlan {
-  const course = new runner.Course(start.seed);
-  const { inputs, result } = runner.botRun(course, start.limitTicks, skill, rand);
+  let inputs: readonly number[];
+  let result: { endTick: number };
+  let scoreAt: (tick: number) => number;
+  if (game === 'tower') {
+    const run = tower.towerBot(new tower.TowerCourse(start.seed), start.limitTicks, skill, rand);
+    inputs = run.inputs;
+    result = run.result;
+    scoreAt = (tick) => run.dropTicks.filter((t) => t <= tick).length;
+  } else {
+    const run = runner.botRun(new runner.Course(start.seed), start.limitTicks, skill, rand);
+    inputs = run.inputs;
+    result = run.result;
+    scoreAt = runner.scoreAtTick;
+  }
   const wait = Math.max(0, start.startAt - start.serverNow);
   const second = start.tickMs * runner.TICK_RATE;
   const progress: { afterMs: number; score: number }[] = [];
   for (let t = second; t < result.endTick * start.tickMs; t += second) {
-    progress.push({ afterMs: wait + t, score: runner.scoreAtTick(Math.floor(t / start.tickMs)) });
+    progress.push({ afterMs: wait + t, score: scoreAt(Math.floor(t / start.tickMs)) });
   }
   return { inputs, endTick: result.endTick, finishAfterMs: wait + result.endTick * start.tickMs, progress };
 }
