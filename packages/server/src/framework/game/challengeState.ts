@@ -1,11 +1,12 @@
 import { schema, t, type SchemaType } from '@colyseus/schema';
 
 /**
- * 장애물 달리기 공유 상태 (docs/specs/runner.md 5장).
+ * 챌린지 게임 공통 공유 상태 (docs/specs/runner.md 5장, tower.md 5장). 러너와 탑 쌓기가 함께 쓴다.
+ * score는 게임마다 단위가 다르다 (러너 m, 탑 쌓기 층).
  * 숨긴 정보는 없다. 시드와 점수는 모두 공개다 (모두가 같은 코스를 달리는 게임).
  * 달리는 동안의 score는 표시용 진행 값이고, finished가 true가 되면 서버가 다시 계산한 확정 점수다 (RN-11, RN-14).
  */
-export const RunnerPlayerState = schema(
+export const ChallengePlayerState = schema(
   {
     id: t.string(),
     nickname: t.string(),
@@ -24,28 +25,28 @@ export const RunnerPlayerState = schema(
     rank: t.uint8().default(0),
     replaced: t.boolean().default(false),
   },
-  'RunnerPlayerState',
+  'ChallengePlayerState',
 );
-export type RunnerPlayerState = SchemaType<typeof RunnerPlayerState>;
+export type ChallengePlayerState = SchemaType<typeof ChallengePlayerState>;
 
-export const RunnerOptionsState = schema(
+export const ChallengeOptionsState = schema(
   {
     maxPlayers: t.uint8().default(4),
     limitSeconds: t.uint8().default(90),
     fillWithBots: t.boolean().default(true),
     isPrivate: t.boolean().default(true),
   },
-  'RunnerOptionsState',
+  'ChallengeOptionsState',
 );
-export type RunnerOptionsState = SchemaType<typeof RunnerOptionsState>;
+export type ChallengeOptionsState = SchemaType<typeof ChallengeOptionsState>;
 
-export const RunnerState = schema(
+export const ChallengeState = schema(
   {
     phase: t.string().default('WAITING'),
     roomCode: t.string().default(''),
     hostId: t.string().default(''),
-    options: t.ref(RunnerOptionsState).default(() => new RunnerOptionsState()),
-    players: t.map(RunnerPlayerState),
+    options: t.ref(ChallengeOptionsState).default(() => new ChallengeOptionsState()),
+    players: t.map(ChallengePlayerState),
     seed: t.uint32().default(0),
     startAt: t.float64().default(0),
     limitTicks: t.uint16().default(0),
@@ -53,6 +54,6 @@ export const RunnerState = schema(
     /** 시작 카운트다운 끝, 달리기 중에는 마감 (기록 대기 포함) */
     phaseEndsAt: t.float64().default(0),
   },
-  'RunnerState',
+  'ChallengeState',
 );
-export type RunnerState = SchemaType<typeof RunnerState>;
+export type ChallengeState = SchemaType<typeof ChallengeState>;

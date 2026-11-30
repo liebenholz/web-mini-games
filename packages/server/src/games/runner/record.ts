@@ -1,41 +1,9 @@
+import { runner } from '@wmg/rules';
+import { toChallengeSummary } from '../../framework/game/challengeRecord.js';
 import type { GameSummaryRecord } from '../../persistence/types.js';
 import type { RunnerRecord } from './RunnerMatch.js';
 
-/**
- * 장애물 달리기 한 판을 판 요약으로 바꾼다 (runner.md 10장, ADR 0002).
- * 통계 공통 열을 다음과 같이 쓴다: moveCount = 그 판의 최고 점수, forced = 제한 시간까지 달린 사람이 있는 판,
- * autoMoveCount = 기록을 못 받은 사람 수. 사람별 입력 기록(inputs)과 시드가 있어 판을 다시 돌려 검증할 수 있다.
- */
+/** 장애물 달리기 한 판을 판 요약으로 바꾼다 (runner.md 10장). 공통 변환에 방 종류만 넘긴다 */
 export function toRunnerSummary(record: RunnerRecord): GameSummaryRecord {
-  const players = [...record.players].sort((a, b) => a.seat - b.seat);
-  return {
-    gameId: record.gameId,
-    gameType: 'runner',
-    roomCode: record.roomCode,
-    options: record.options,
-    startedAt: record.startedAt,
-    endedAt: record.endedAt,
-    endReason: record.deadlineHit ? 'deadline' : 'all_finished',
-    summary: {
-      playerCount: players.length,
-      moveCount: Math.max(0, ...players.map((p) => p.score)),
-      forced: players.some((p) => p.reason === 'time'),
-      autoMoveCount: players.filter((p) => p.reason === 'no_record').length,
-      seed: record.seed,
-      limitTicks: record.limitTicks,
-      scores: players.map((p) => p.score),
-      reasons: players.map((p) => p.reason),
-      inputs: players.map((p) => [...p.inputs]),
-      mismatches: record.mismatches,
-      hasBot: players.some((p) => p.isBot),
-    },
-    players: players.map((p) => ({
-      seat: p.seat,
-      guestId: p.guestId,
-      nickname: p.nickname,
-      isBot: p.isBot,
-      replaced: p.replaced,
-      finalRank: p.rank,
-    })),
-  };
+  return toChallengeSummary(runner.RUNNER_ROOM_TYPE, record);
 }

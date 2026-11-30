@@ -125,6 +125,21 @@
   - E2E 서버는 시간 배율 0.05로 돈다 (턴 30초 → 1.5초, 봇 지연 50~150ms). 봇 응수 사이의 정확한 값(돌 수 등)을 기다리면 놓칠 수 있으니 "몇 이상"이나 "바뀌었다"로 확인한다
   - 끝까지 가는 E2E는 사람이 한두 번 두고 나머지는 시간 초과 진행에 맡기면 빠르다
 
+## 4-1. 챌린지 게임 (같은 시드로 각자 진행하고 점수로 겨루는 게임)
+
+러너, 탑 쌓기처럼 **각자 자기 화면에서 동시에** 하고 서버가 입력 기록으로 점수를 다시 계산하는 게임은 위 3~4장을 처음부터 쓰지 않는다. 공통 틀에 게임 고유 부분만 넘긴다 (`docs/specs/runner.md` 9장).
+
+| 위치                                           | 하는 일                                                                                                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rules/src/games/challenge/`                   | 공통 옵션(`parseChallengeOptions`), 메시지 타입, 순위(`rankScores`), 상수 (틱, 마감, 진행 간격)                                                                        |
+| `rules/src/games/<id>/`                        | **게임 룰만**: 시드로 만드는 코스, 틱마다 진행하는 시뮬레이션(`step`), 입력 기록 재계산(`simulate`), 입력 검증(`validateInputs`), 점수 함수(`scoreAtTick`), 봇(`…Run`) |
+| `server/src/framework/game/ChallengeMatch.ts`  | 시작·시드·진행 표시·마감·순위·기록. 게임은 `ChallengeGame`(코스 만들기, 검증, 재계산, 봇)을 넘기고 `class <Id>Match extends ChallengeMatch<코스>`는 생성자만 쓴다      |
+| `server/src/framework/game/challengeRecord.ts` | 판 요약 변환 (`toChallengeSummary(방 종류, 기록)`)                                                                                                                     |
+| `client/src/games/challenge/`                  | 세션(`ChallengeSession`), 대기실(`renderChallengeWaiting`), 게임 화면 틀(`mountChallengeGame`)                                                                         |
+| `client/src/games/<id>/run.ts`                 | `ChallengeAdapter`: 캔버스 크기, 문구, 한 판 진행(`ChallengeRun`: `step`, `score`, `draw`)                                                                             |
+
+게임이 정하는 끝난 이유(`crash`, `miss` …)는 문자열이고 `time`(제한 시간까지)과 `no_record`(기록 없음)는 공통이다. 나머지 등록(카탈로그, 레지스트리, 카테고리 아이콘)은 4장과 같다.
+
 ## 5. 끝내기 전에
 
 - [ ] `pnpm format && pnpm lint && pnpm typecheck && pnpm -r test`

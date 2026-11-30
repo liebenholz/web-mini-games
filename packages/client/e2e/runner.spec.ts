@@ -15,7 +15,7 @@ async function startVsBots(page: Page, maxPlayers = '3') {
   await time.getByRole('button', { name: '60' }).click();
   await expect(time.getByRole('button', { name: '60' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '게임 시작' }).click();
-  await expect(page.getByTestId('rn-scene')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('ch-scene')).toBeVisible({ timeout: 15_000 });
 }
 
 test('메인에서 장애물 달리기를 챌린지로 찾는다 (카드 한 줄, 규칙 시트)', async ({ page }) => {
@@ -52,29 +52,29 @@ test('RA-14: 360px에서 달리기 화면, 진행 막대, 점프 버튼이 보�
   page,
 }) => {
   await startVsBots(page);
-  const jump = page.getByTestId('rn-jump');
+  const jump = page.getByTestId('ch-action');
   await expect(jump).toBeVisible();
-  await expect(page.getByTestId('rn-scene')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('ch-scene')).toBeInViewport({ ratio: 1 });
   await expect(jump).toBeInViewport({ ratio: 1 });
-  await expect(page.getByTestId('rn-bars').locator('.rn-bar')).toHaveCount(3);
+  await expect(page.getByTestId('ch-bars').locator('.ch-bar')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // 점프 버튼의 터치 영역은 44px 이상
   const box = await jump.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   // 점프를 누르지 않으면 첫 장애물에서 끝난다. 끝나면 안내가 나온다
-  await expect(page.getByTestId('rn-end')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('rn-end')).toContainText('끝났어요');
+  await expect(page.getByTestId('ch-end')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('ch-end')).toContainText('끝났어요');
   // 봇이 끝나면 결과 (순위가 3줄, 내 줄 포함)
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('.rn-rk')).toHaveCount(3);
-  await expect(page.locator('.rn-rk .avatar', { hasText: '나' })).toHaveCount(1);
+  await expect(page.locator('.ch-rk')).toHaveCount(3);
+  await expect(page.locator('.ch-rk .avatar', { hasText: '나' })).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('점프: 화면을 탭하거나 Space를 누르면 입력이 기록되어 서버가 점수를 확정한다', async ({ page }) => {
   await startVsBots(page, '2');
   // 카운트다운 뒤부터 Space와 탭을 번갈아 누른다
-  const scene = page.getByTestId('rn-scene');
+  const scene = page.getByTestId('ch-scene');
   for (let i = 0; i < 6; i += 1) {
     await page.keyboard.press('Space');
     // 판이 이미 끝나 화면이 닫혔으면 클릭은 건너뛴다 (기다리지 않는다)
@@ -82,7 +82,7 @@ test('점프: 화면을 탭하거나 Space를 누르면 입력이 기록되어 �
     await page.waitForTimeout(60);
   }
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('.rn-rk')).toHaveCount(2);
+  await expect(page.locator('.ch-rk')).toHaveCount(2);
   await page.getByRole('button', { name: '다시 달리기' }).click();
   await expect(page.getByTestId('options-summary')).toBeVisible();
 });
