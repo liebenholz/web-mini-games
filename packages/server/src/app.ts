@@ -13,6 +13,7 @@ import {
   bulls,
   treasure,
   runner,
+  tower,
   doubt,
   thief,
   yacht,
@@ -30,6 +31,7 @@ import { ReversiRoom } from './games/reversi/ReversiRoom.js';
 import { UpdownRoom } from './games/updown-bomb/UpdownRoom.js';
 import { BalloonRoom } from './games/balloon/BalloonRoom.js';
 import { RunnerRoom } from './games/runner/RunnerRoom.js';
+import { TowerRoom } from './games/tower/TowerRoom.js';
 import { TreasureRoom } from './games/treasure/TreasureRoom.js';
 import { BingoRoom } from './games/bingo/BingoRoom.js';
 import { DoubtRoom } from './games/doubt/DoubtRoom.js';
@@ -134,6 +136,7 @@ export function createGameServer({
       [balloon.BALLOON_ROOM_TYPE]: defineRoom(BalloonRoom),
       [treasure.TREASURE_ROOM_TYPE]: defineRoom(TreasureRoom),
       [runner.RUNNER_ROOM_TYPE]: defineRoom(RunnerRoom),
+      [tower.TOWER_ROOM_TYPE]: defineRoom(TowerRoom),
       [yacht.YACHT_ROOM_TYPE]: defineRoom(YachtRoom),
       [thief.THIEF_ROOM_TYPE]: defineRoom(ThiefRoom),
       [doubt.DOUBT_ROOM_TYPE]: defineRoom(DoubtRoom),

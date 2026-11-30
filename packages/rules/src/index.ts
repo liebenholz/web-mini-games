@@ -45,3 +45,6 @@ export * as runner from './games/runner/index.js';
 
 /** 챌린지 공통 (러너, 탑 쌓기 …): challenge.rankScores(...) */
 export * as challenge from './games/challenge/index.js';
+
+/** 탑 쌓기 룰 엔진 (docs/specs/tower.md): tower.simulate(...) */
+export * as tower from './games/tower/index.js';

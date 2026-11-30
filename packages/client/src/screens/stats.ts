@@ -305,6 +305,7 @@ const EXTRA_LABELS: Readonly<Record<string, { label: string; kind: 'rate' | 'avg
   bonusRate: { label: '보너스가 나온 판', kind: 'rate' },
   forcedRate: { label: '마지막 한 숫자로 끝난 판', kind: 'rate' },
   avgTopScore: { label: '판의 최고 점수 평균', kind: 'avg', unit: 'm' },
+  avgTopFloors: { label: '판의 최고 층 수 평균', kind: 'avg', unit: '층' },
   capRate: { label: '제한 시간까지 달린 사람이 있는 판', kind: 'rate' },
   avgNoRecord: { label: '기록을 못 받은 사람(판당)', kind: 'avg', unit: '명' },
 };
