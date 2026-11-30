@@ -125,6 +125,11 @@ export function finalizeMetrics(raw: RawGameMetrics): GameMetrics {
       extra.capRate = rate(raw.forcedGames);
       extra.avgNoRecord = avg(raw.autoMoves, n);
       break;
+    case 'tower':
+      extra.avgTopFloors = avg(raw.movesSum, n);
+      extra.capRate = rate(raw.forcedGames);
+      extra.avgNoRecord = avg(raw.autoMoves, n);
+      break;
     case 'doubt':
       extra.avgMoves = avg(raw.movesSum, n);
       extra.autoMoveRate =

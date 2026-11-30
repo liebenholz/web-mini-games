@@ -29,6 +29,7 @@ import {
   type OneCardView,
   type ThiefTurnView,
   type YachtTurnView,
+  type ChallengeGameType,
   planRun,
 } from './agents.js';
 
@@ -46,6 +47,7 @@ export const GAME_TYPES = [
   'doubt',
   'bingo',
   'runner',
+  'tower',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -66,6 +68,7 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   bingo: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
   // 2026-11-30: 챌린지. 제한 시간 60초(가장 짧게)로 두고, 입력 기록 재계산 비용도 함께 잰다
   runner: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
+  tower: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -158,7 +161,7 @@ class Player {
         if (p.playerId === this.myId) this.send('call_one_card', { windowId: p.windowId });
         break;
       case 'run_start':
-        if (this.game === 'runner') this.#startRun(p);
+        if (this.game === 'runner' || this.game === 'tower') this.#startRun(p);
         break;
       case 'game_over':
         this.over = true;
@@ -189,6 +192,7 @@ class Player {
       },
       0.5 + Math.random() * 0.4,
       Math.random,
+      this.game as ChallengeGameType,
     );
     for (const pr of plan.progress) {
       this.#timers.push(
@@ -243,7 +247,7 @@ class Player {
         ? { key: 'auto_pairs', run: () => [{ type: 'auto_pairs', payload: {} }] }
         : null;
     // 장애물 달리기는 run_start를 받을 때 한 번에 계획한다 (#startRun)
-    if (this.game === 'runner') return null;
+    if (this.game === 'runner' || this.game === 'tower') return null;
     if (this.game === 'treasure') {
       if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);
