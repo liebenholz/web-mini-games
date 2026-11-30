@@ -23,15 +23,24 @@ export const SCREEN_W = 360;
 export const BASE_W = 140;
 export const BASE_X = 110;
 
-/** TW-04: 블록 속도 (밀리 유닛/틱). k층은 3.0 + 0.1 × (k − 1), 최고 7.0 */
+/**
+ * TW-04: 블록의 평균 속도 (밀리 유닛/틱). k층은 3.0 + 0.15 × (k − 1), 25층부터 최고 6.5.
+ * 움직임은 양 끝에서 느려지고 가운데서 가장 빠른 부드러운 가감속이라(TW-03), 가운데 순간 속도는 평균의 1.5배다
+ * (2026-11-30 상향: 이전은 3.0 + 0.1 × (k − 1), 최고 7.0, 일정한 속도)
+ */
 export const SPEED_START = 3000;
-export const SPEED_STEP = 100;
-export const SPEED_MAX = 7000;
+export const SPEED_STEP = 150;
+export const SPEED_MAX = 6500;
+/** 가운데 순간 속도 ÷ 평균 속도 (부드러운 가감속의 최댓값) */
+export const PEAK_FACTOR = 1.5;
 
 /** TW-05: 놓은 뒤 다음 블록이 출발하기까지 (틱) */
 export const SPAWN_DELAY = 10;
 
-/** TW-08: 완벽 정렬 허용 오차 (유닛). 최고 속도(7)의 절반보다 커서 어느 속도에서나 가능하다 */
+/**
+ * TW-08: 완벽 정렬 허용 오차 최소값 (유닛). 속도가 빨라지면 가운데 순간 속도의 절반까지 넓어진다 (perfectTolMilli).
+ * 그래서 어느 속도에서나 한 틱 안에 완벽 위치를 지나갈 수 있다
+ */
 export const PERFECT_TOL = 4;
 
 /** TW-06: 새 폭이 이보다 좁으면 끝 (유닛) */

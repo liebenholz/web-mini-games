@@ -15,10 +15,14 @@ export {
 export const RUNNER_ROOM_TYPE = 'runner';
 export const RUNNER_MAX_PLAYERS = CHALLENGE_MAX_PLAYERS;
 
-/** RN-02: 속도(밀리 유닛/틱). 틱마다 1씩 늘어 SPEED_MAX에서 멈춘다 */
+/**
+ * RN-02: 속도(밀리 유닛/틱). 틱마다 SPEED_ACCEL씩 늘어 SPEED_MAX에서 멈춘다.
+ * 5.0 → 11.0유닛/틱, 50초에 최고 속도 (2026-11-30 가속 상향: 이전은 5.0 → 8.0, 틱마다 1)
+ */
 export const SPEED_START = 5000;
-export const SPEED_MAX = 8000;
-export const SPEED_RAMP_TICKS = SPEED_MAX - SPEED_START;
+export const SPEED_MAX = 11000;
+export const SPEED_ACCEL = 2;
+export const SPEED_RAMP_TICKS = (SPEED_MAX - SPEED_START) / SPEED_ACCEL;
 
 /** RN-03: 점프. 36틱 포물선, 최고 56유닛. 착지 5틱 전 입력은 착지 즉시 이어서 한다 */
 export const JUMP_TICKS = 36;

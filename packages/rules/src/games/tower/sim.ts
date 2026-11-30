@@ -3,6 +3,7 @@ import {
   MAX_INPUTS,
   MIN_TICKS_PER_FLOOR,
   MIN_W,
+  PEAK_FACTOR,
   PERFECT_TOL,
   SCREEN_W,
   SPAWN_DELAY,
@@ -21,8 +22,18 @@ export function speedOfFloor(floor: number): number {
 }
 
 /**
- * TW-03: 출발한 지 (t − spawnTick)틱 뒤 블록 왼쪽 끝의 위치 (밀리 유닛). 판의 왼쪽 끝과 오른쪽 끝을 오가는 삼각파다.
- * 출발 전(t < spawnTick)에는 출발 위치에 서 있다. widthMilli는 블록 폭이다.
+ * TW-08: k층의 완벽 정렬 허용 오차 (밀리 유닛). 최소 PERFECT_TOL이고, 빨라지면 가운데 순간 속도(평균 × 1.5)의 절반 + 1로 넓어진다.
+ * 가장 가까운 틱과 목표의 차이는 한 틱 이동 거리의 절반 이하이므로, 어느 속도에서나 완벽 위치를 지나갈 수 있다.
+ */
+export function perfectTolMilli(floor: number): number {
+  return Math.max(PERFECT_TOL * UNIT, Math.ceil((speedOfFloor(floor) * PEAK_FACTOR) / 2) + 1);
+}
+
+/**
+ * TW-03: 출발한 지 (t − spawnTick)틱 뒤 블록 왼쪽 끝의 위치 (밀리 유닛). 판의 왼쪽 끝과 오른쪽 끝을 오가되
+ * 양 끝에서 느려지고 가운데서 가장 빠른 부드러운 가감속이다 (smoothstep: e = 3u² − 2u³).
+ * 삼각파로 움직인 거리 tri(0~range)를 정수만으로 e = tri² × (3·range − 2·tri) ÷ range²로 바꾼다 (삼각함수를 쓰지 않아
+ * 어느 기기에서도 결과가 같다). 출발 전(t < spawnTick)에는 출발 위치에 서 있다. widthMilli는 블록 폭이다.
  */
 export function blockXAt(
   startsRight: boolean,
@@ -35,8 +46,11 @@ export function blockXAt(
   const travelled = Math.max(0, tick - spawnTick) * speedOfFloor(floor);
   const period = 2 * range;
   const m = travelled % period;
-  const p = m <= range ? m : period - m;
-  return startsRight ? range - p : p;
+  const tri = m <= range ? m : period - m;
+  // 나눗셈 두 번 모두 정수끼리라 정확하고, 중간 값이 2^53보다 훨씬 작다
+  const a = Math.floor((tri * tri) / range);
+  const eased = Math.floor((a * (3 * range - 2 * tri)) / range);
+  return startsRight ? range - eased : eased;
 }
 
 /** TW-09: 진행 표시의 최댓값. t틱까지 가능한 최대 층 수 (한 층에 최소 SPAWN_DELAY틱) */
@@ -105,7 +119,7 @@ export class TowerSim {
       const x = this.blockX(t);
       const w = this.topW;
       const diff = Math.abs(x - this.topX);
-      if (diff <= PERFECT_TOL * UNIT) {
+      if (diff <= perfectTolMilli(this.floorNo)) {
         // TW-08: 완벽 정렬은 아래 층과 같은 위치와 폭
         this.#place(t, 'perfect', x, w, this.topX, this.topW, 0, 0);
       } else {

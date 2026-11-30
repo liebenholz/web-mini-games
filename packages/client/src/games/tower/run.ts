@@ -226,7 +226,8 @@ class TowerRun implements ChallengeRun {
     const x0 = sim.blockX(sim.tick);
     const x1 = sim.blockX(sim.tick + 1);
     const waiting = sim.tick < sim.spawnTick;
-    const smooth = Math.abs(x1 - x0) <= 2 * tower.SPEED_MAX ? x0 + (x1 - x0) * frame.frac : x0;
+    const smooth =
+      Math.abs(x1 - x0) <= 2 * tower.SPEED_MAX * tower.PEAK_FACTOR ? x0 + (x1 - x0) * frame.frac : x0;
     const mx = u(waiting ? x0 : smooth);
     const mw = u(sim.topW);
     const tone = toneOf(p, sim.floorNo);

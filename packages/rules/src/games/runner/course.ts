@@ -4,6 +4,7 @@ import {
   JUMP_TICKS,
   LANDING_MARGIN,
   PLAYER_X,
+  SPEED_ACCEL,
   SPEED_MAX,
   SPEED_RAMP_TICKS,
   SPEED_START,
@@ -20,14 +21,15 @@ export interface Obstacle {
 
 /** RN-02: 틱 t에 움직이는 속도 (밀리 유닛/틱). 틱에만 따라 정해지고 입력과 무관하다 */
 export function speedAt(tick: number): number {
-  return Math.min(SPEED_MAX, SPEED_START + tick);
+  return Math.min(SPEED_MAX, SPEED_START + tick * SPEED_ACCEL);
 }
 
-const RAMP_SUM = SPEED_RAMP_TICKS * SPEED_START + (SPEED_RAMP_TICKS * (SPEED_RAMP_TICKS - 1)) / 2;
+const RAMP_SUM =
+  SPEED_RAMP_TICKS * SPEED_START + (SPEED_ACCEL * SPEED_RAMP_TICKS * (SPEED_RAMP_TICKS - 1)) / 2;
 
 /** 틱 t가 되기까지 달린 거리 (밀리 유닛). 닫힌 식이라 정수로 정확하다 */
 export function distMilliAt(tick: number): number {
-  if (tick <= SPEED_RAMP_TICKS) return tick * SPEED_START + (tick * (tick - 1)) / 2;
+  if (tick <= SPEED_RAMP_TICKS) return tick * SPEED_START + (SPEED_ACCEL * tick * (tick - 1)) / 2;
   return RAMP_SUM + (tick - SPEED_RAMP_TICKS) * SPEED_MAX;
 }
 
