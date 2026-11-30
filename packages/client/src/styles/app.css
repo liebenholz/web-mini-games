@@ -615,6 +615,11 @@ p {
   flex: 1 0 18%;
 }
 
+/* 선택지가 11개 이상이면(파티 2~12명) 6개씩 두 줄로 */
+.segmented.wrap.six button {
+  flex: 1 0 15%;
+}
+
 .segmented button {
   min-width: 44px;
   min-height: 44px;
@@ -2638,10 +2643,14 @@ button.game-main:focus-visible,
   order: 4;
 }
 
-/* 7명 이상(최대 10): 5칸 × 2줄의 작은 칩. 360px에서도 범위와 키패드가 첫 화면에 들어오게 (시안 2026-11-28) */
+/* 7명 이상(최대 12): 5칸 × 2줄(11명 이상은 6칸 × 2줄)의 작은 칩. 360px에서도 범위와 키패드가 첫 화면에 들어오게 (시안 2026-11-28) */
 .ud-players.ten {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
+}
+
+.ud-players.twelve {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .ud-players.ten .ud-p {

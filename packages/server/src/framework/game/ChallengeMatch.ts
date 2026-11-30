@@ -45,6 +45,8 @@ export interface ChallengeRunResult {
 export interface ChallengeGame<C> {
   /** 서버 방 종류 (DB game_type) */
   readonly gameType: string;
+  /** 규칙 버전 (run_start로 알린다. 클라이언트와 다르면 화면에 안내한다) */
+  readonly rulesVersion: number;
   readonly maxPlayers: number;
   readonly createCourse: (seed: number) => C;
   /** RNE-03: 입력 기록 형식 검사 */
@@ -264,6 +266,7 @@ export class ChallengeMatch<C> extends LobbyMatch<
 
   #runStartPayload(): ServerMessages['run_start'] {
     return {
+      rules: this.#game.rulesVersion,
       seed: this.#seed,
       startAt: this.#startAt,
       serverNow: this.scheduler.now(),

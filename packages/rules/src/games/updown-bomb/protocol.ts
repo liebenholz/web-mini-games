@@ -8,8 +8,8 @@ import type { CallResult } from './game.js';
 /** 서버 방 종류 (ADR 0002). 주소 이름은 updown-bomb */
 export const UPDOWN_ROOM_TYPE = 'updown_bomb';
 
-/** 이 게임만 10명까지 (다른 게임의 상한 MAX_PLAYERS=6은 그대로, 2026-11-28) */
-export const UPDOWN_MAX_PLAYERS = 10;
+/** 파티 게임은 12명까지 (2026-11-28 6 → 10, 2026-11-30 10 → 12. 다른 게임의 상한 MAX_PLAYERS=6은 그대로) */
+export const UPDOWN_MAX_PLAYERS = 12;
 
 /** 범위 1~N (UD-01) */
 export const UPDOWN_RANGES = [50, 100, 200] as const;

@@ -197,6 +197,7 @@ class RunnerRun implements ChallengeRun {
 
 /** 러너가 정하는 것: 화면 크기, 문구, 진행 (docs/specs/runner.md) */
 export const runnerAdapter: ChallengeAdapter = {
+  rulesVersion: runner.RUNNER_RULES_VERSION,
   canvas: { width: W, height: H },
   sceneLabel: '달리기 화면. 탭하면 점프해요',
   action: '점프',

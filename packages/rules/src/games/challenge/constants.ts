@@ -9,7 +9,8 @@ export const TICK_MS = 1000 / TICK_RATE;
 
 export const CHALLENGE_LIMIT_SECONDS = [60, 90, 120] as const;
 export type ChallengeLimitSeconds = (typeof CHALLENGE_LIMIT_SECONDS)[number];
-export const CHALLENGE_MAX_PLAYERS = 6;
+/** 챌린지 게임은 8명까지 (2026-11-30, 이전 6명). 기본 인원 4명은 그대로 */
+export const CHALLENGE_MAX_PLAYERS = 8;
 
 /** RN-09, RN-13: 마감 뒤 기록을 기다리는 시간 */
 export const SUBMIT_GRACE_MS = 10_000;

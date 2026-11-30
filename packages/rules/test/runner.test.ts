@@ -280,7 +280,8 @@ describe('옵션 검증', () => {
     expect(parseRunnerOptions(undefined).ok).toBe(true);
     const bad = parseRunnerOptions({ limitSeconds: 45 });
     expect(bad.ok).toBe(false);
-    expect(parseRunnerOptions({ maxPlayers: 7 }).ok).toBe(false);
+    expect(parseRunnerOptions({ maxPlayers: 9 }).ok).toBe(false);
+    expect(parseRunnerOptions({ maxPlayers: 8 }).ok).toBe(true);
     expect(parseRunnerOptions({ maxPlayers: 1 }).ok).toBe(false);
     const ok = parseRunnerOptions({ maxPlayers: 6, limitSeconds: 120, isPrivate: false });
     expect(ok.ok && ok.options.maxPlayers).toBe(6);

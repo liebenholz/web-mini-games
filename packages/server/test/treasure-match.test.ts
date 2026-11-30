@@ -289,16 +289,16 @@ describe('보물 찾기 방: 시간 초과와 봇 (BH-10~BH-14)', () => {
   });
 });
 
-describe('보물 찾기 방: 10명, 리매치, 옵션', () => {
-  it('10명이 앉아 끝까지 가고, 11번째는 ROOM_FULL', () => {
-    const g = started(10, { maxPlayers: 10 });
-    expect(g.match.state.players.size).toBe(10);
+describe('보물 찾기 방: 12명, 리매치, 옵션', () => {
+  it('12명이 앉아 끝까지 가고, 13번째는 ROOM_FULL', () => {
+    const g = started(12, { maxPlayers: 12 });
+    expect(g.match.state.players.size).toBe(12);
     g.scheduler.advance(60 * 60_000);
     expect(g.match.phase).toBe('GAME_OVER');
-    expect(g.io.records[0]?.players).toHaveLength(10);
-    const { match } = setup({ maxPlayers: 10 });
-    for (let i = 0; i < 10; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
-    expect(match.join('guest-extra-000000', '열한째')).toEqual({ ok: false, code: 'ROOM_FULL' });
+    expect(g.io.records[0]?.players).toHaveLength(12);
+    const { match } = setup({ maxPlayers: 12 });
+    for (let i = 0; i < 12; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
+    expect(match.join('guest-extra-000000', '열셋째')).toEqual({ ok: false, code: 'ROOM_FULL' });
   });
 
   it('리매치하면 대기실로, 공개 정보와 확정 상태를 지운다', () => {

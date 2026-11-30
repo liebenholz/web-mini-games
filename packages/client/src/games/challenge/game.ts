@@ -82,6 +82,8 @@ export interface ChallengeRun {
 export interface ChallengeAdapter {
   /** 논리 캔버스 크기 */
   readonly canvas: { readonly width: number; readonly height: number };
+  /** 클라이언트가 아는 규칙 버전. 서버가 알린 버전과 다르면(배포 시차) 점수가 다르게 확정될 수 있다고 안내한다 */
+  readonly rulesVersion: number;
   /** 화면 설명 (스크린 리더) */
   readonly sceneLabel: string;
   /** 조작 버튼 글자 (점프, 놓기) */
@@ -96,6 +98,9 @@ export interface ChallengeAdapter {
   readonly endText: Readonly<Record<string, string>>;
   readonly createRun: (seed: number, tokens: Tokens) => ChallengeRun;
 }
+
+/** 서버와 규칙 버전이 다를 때 안내 (서버 업데이트 중) */
+const MISMATCH_TEXT = '서버가 업데이트되는 중이에요. 결과 점수가 화면에 보이던 점수와 다를 수 있어요';
 
 const mmss = (ticks: number): string => {
   const s = Math.max(0, Math.ceil(ticks / challenge.TICK_RATE));
@@ -166,6 +171,8 @@ export function mountChallengeGame(
   const result = h('div', { class: 'ch-result' });
   root.replaceChildren(h('div', { class: 'ch' }, bar, play, result));
 
+  /** 배포 시차: 서버와 규칙 버전이 다르면 서버가 확정하는 점수가 화면과 다를 수 있다 */
+  const rulesMismatch = (): boolean => snap.serverRules !== null && snap.serverRules !== adapter.rulesVersion;
   const me = (): ChallengePlayerView | undefined => snap.view.players.find((p) => p.id === snap.me);
   /**
    * 참가한 사람들. 좌석은 진행이 시작될 때(RUNNING) 정해지므로, 시작 카운트다운(STARTING) 동안은
@@ -373,6 +380,7 @@ export function mountChallengeGame(
           ? '이번 판은 이 화면에서 이어서 할 수 없어요. 막대로 지켜보세요'
           : '지켜보는 중이에요. 막대로 진행을 볼 수 있어요';
     } else note.textContent = '';
+    if (rulesMismatch() && v.phase !== 'GAME_OVER') note.textContent = MISMATCH_TEXT;
   }
 
   function resultView(): HTMLElement {
@@ -411,6 +419,7 @@ export function mountChallengeGame(
         ),
       ),
       h('div', { class: 'result-actions' }, leave, mine && mine.seat >= 0 ? again : null),
+      rulesMismatch() ? h('p', { class: 'ud-sum', role: 'status' }, MISMATCH_TEXT) : null,
       h('p', { class: 'ud-sum' }, `제한 시간 ${v.options.limitSeconds}초 · 같은 점수는 공동 순위예요`),
     );
   }

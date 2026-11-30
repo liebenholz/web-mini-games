@@ -8,7 +8,7 @@ export const MAX_PUMPS_PER_TURN = 3;
 /** BL-01: 터지는 횟수의 최소 */
 export const MIN_THRESHOLD = 5;
 
-/** BL-01: 인원에 따른 터지는 횟수 범위 (양 끝 포함). 2명 5~20, 6명 5~36, 10명 5~52 */
+/** BL-01: 인원에 따른 터지는 횟수 범위 (양 끝 포함). 2명 5~20, 6명 5~36, 10명 5~52, 12명 5~60 */
 export function thresholdRange(players: number): { readonly min: number; readonly max: number } {
   return { min: MIN_THRESHOLD, max: players * 4 + 12 };
 }
