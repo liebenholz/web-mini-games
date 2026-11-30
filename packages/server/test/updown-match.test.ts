@@ -251,20 +251,20 @@ describe('업다운 방: 시간 초과와 퇴장 (UD-11~UD-14)', () => {
   });
 });
 
-describe('업다운 방: 10명 (2026-11-28)', () => {
-  it('10명이 앉아 끝까지 간다. 11번째는 ROOM_FULL, 정원 줄이기는 지금 인원보다 못한다', () => {
-    const g = started(10, { maxPlayers: 10, rangeMax: 200 });
-    expect(g.match.state.players.size).toBe(10);
-    expect(new Set([...g.match.state.players.values()].map((p) => p.seat)).size).toBe(10);
-    expect(g.match.join('guest-late-0000000', '열한째')).toMatchObject({ ok: true, role: 'spectator' });
+describe('업다운 방: 12명 (2026-11-28 10명, 2026-11-30 12명)', () => {
+  it('12명이 앉아 끝까지 간다. 13번째는 관전, 정원 줄이기는 지금 인원보다 못한다', () => {
+    const g = started(12, { maxPlayers: 12, rangeMax: 200 });
+    expect(g.match.state.players.size).toBe(12);
+    expect(new Set([...g.match.state.players.values()].map((p) => p.seat)).size).toBe(12);
+    expect(g.match.join('guest-late-0000000', '열셋째')).toMatchObject({ ok: true, role: 'spectator' });
     playToEnd(g.match);
     expect(g.match.phase).toBe('GAME_OVER');
-    expect(g.io.records[0]?.players).toHaveLength(10);
+    expect(g.io.records[0]?.players).toHaveLength(12);
   });
 
-  it('대기실에서 11번째는 ROOM_FULL', () => {
-    const { match } = setup({ maxPlayers: 10 });
-    for (let i = 0; i < 10; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
-    expect(match.join('guest-extra-000000', '열한째')).toEqual({ ok: false, code: 'ROOM_FULL' });
+  it('대기실에서 13번째는 ROOM_FULL', () => {
+    const { match } = setup({ maxPlayers: 12 });
+    for (let i = 0; i < 12; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
+    expect(match.join('guest-extra-000000', '열셋째')).toEqual({ ok: false, code: 'ROOM_FULL' });
   });
 });

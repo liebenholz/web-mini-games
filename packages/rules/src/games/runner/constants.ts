@@ -13,6 +13,8 @@ export {
 } from '../challenge/constants.js';
 
 export const RUNNER_ROOM_TYPE = 'runner';
+/** 규칙 버전. 점수가 달라지는 규칙(속도, 점프, 코스)을 바꿀 때 올린다. 1 = 첫 출시, 2 = 가속 상향 (2026-11-30) */
+export const RUNNER_RULES_VERSION = 2;
 export const RUNNER_MAX_PLAYERS = CHALLENGE_MAX_PLAYERS;
 
 /**

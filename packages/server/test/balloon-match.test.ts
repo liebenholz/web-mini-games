@@ -267,22 +267,22 @@ describe('풍선 방: 시간 초과와 봇 (BL-10~BL-14)', () => {
   });
 });
 
-describe('풍선 방: 10명과 옵션', () => {
-  it('10명이 앉아 끝까지 가고, 터지는 범위는 5~52', () => {
-    const g = started(10, { maxPlayers: 10 });
-    expect(g.match.state.maxPops).toBe(52);
-    expect(new Set([...g.match.state.players.values()].map((p) => p.seat)).size).toBe(10);
+describe('풍선 방: 12명과 옵션', () => {
+  it('12명이 앉아 끝까지 가고, 터지는 범위는 5~60', () => {
+    const g = started(12, { maxPlayers: 12 });
+    expect(g.match.state.maxPops).toBe(60);
+    expect(new Set([...g.match.state.players.values()].map((p) => p.seat)).size).toBe(12);
     playToEnd(g.match);
     expect(g.match.phase).toBe('GAME_OVER');
-    expect(g.io.records[0]?.players).toHaveLength(10);
-    expect(g.io.records[0]?.threshold).toBeLessThanOrEqual(52);
+    expect(g.io.records[0]?.players).toHaveLength(12);
+    expect(g.io.records[0]?.threshold).toBeLessThanOrEqual(60);
   });
 
-  it('11번째는 ROOM_FULL, 정원은 지금 인원보다 줄일 수 없다', () => {
-    const { match } = setup({ maxPlayers: 10 });
+  it('13번째는 ROOM_FULL, 정원은 지금 인원보다 줄일 수 없다', () => {
+    const { match } = setup({ maxPlayers: 12 });
     const host = joinOk(match, 'guest-seat-0000000', '사람0');
-    for (let i = 1; i < 10; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
-    expect(match.join('guest-extra-000000', '열한째')).toEqual({ ok: false, code: 'ROOM_FULL' });
+    for (let i = 1; i < 12; i += 1) joinOk(match, `guest-seat-${i}000000`, `사람${i}`);
+    expect(match.join('guest-extra-000000', '열셋째')).toEqual({ ok: false, code: 'ROOM_FULL' });
     expect(match.handle(host, 'set_options', { options: { maxPlayers: 5 } })).toMatchObject({
       code: 'INVALID_OPTIONS',
     });

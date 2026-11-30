@@ -417,10 +417,11 @@ describe('성능과 옵션', () => {
     expect((performance.now() - start) / 6).toBeLessThan(10);
   });
 
-  it('옵션: 제한 시간은 60/90/120만, 인원은 2~6', () => {
+  it('옵션: 제한 시간은 60/90/120만, 인원은 2~8', () => {
     expect(parseTowerOptions(undefined).ok).toBe(true);
     expect(parseTowerOptions({ limitSeconds: 45 }).ok).toBe(false);
-    expect(parseTowerOptions({ maxPlayers: 7 }).ok).toBe(false);
-    expect(parseTowerOptions({ maxPlayers: 6, limitSeconds: 120 }).ok).toBe(true);
+    expect(parseTowerOptions({ maxPlayers: 9 }).ok).toBe(false);
+    expect(parseTowerOptions({ maxPlayers: 8 }).ok).toBe(true);
+    expect(parseTowerOptions({ maxPlayers: 8, limitSeconds: 120 }).ok).toBe(true);
   });
 });

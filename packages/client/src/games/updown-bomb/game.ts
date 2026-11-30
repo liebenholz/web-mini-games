@@ -115,7 +115,10 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
     const v = snap.view;
     return h(
       'div',
-      { class: `ud-players${seated().length > 6 ? ' ten' : ''}`, 'aria-label': '참가자' },
+      {
+        class: `ud-players${seated().length > 6 ? ' ten' : ''}${seated().length > 10 ? ' twelve' : ''}`,
+        'aria-label': '참가자',
+      },
       ...seated().map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
         const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';

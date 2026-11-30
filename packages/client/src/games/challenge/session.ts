@@ -39,7 +39,10 @@ export interface ChallengeView {
   readonly phaseEndsAt: number;
 }
 
-export type ChallengeSnapshot = BaseSnapshot<ChallengeView>;
+export interface ChallengeSnapshot extends BaseSnapshot<ChallengeView> {
+  /** 서버가 알린 게임 규칙 버전. run_start 전에는 null, 옛 서버(버전을 안 보냄)는 0 */
+  readonly serverRules: number | null;
+}
 
 interface SchemaLike {
   toJSON(): unknown;
@@ -58,7 +61,7 @@ function readView(state: SchemaLike): ChallengeView {
  */
 export class ChallengeSession extends RoomSession<ChallengeView, ChallengeSnapshot> {
   protected constructor(room: Room) {
-    super(room, (state) => readView(state as SchemaLike), {});
+    super(room, (state) => readView(state as SchemaLike), { serverRules: null });
   }
 
   send<T extends challenge.ChallengeClientMessageType>(
@@ -70,7 +73,11 @@ export class ChallengeSession extends RoomSession<ChallengeView, ChallengeSnapsh
 
   /** 시작 시각은 서버 시계 기준이라 run_start로 시계를 맞춘다 (RN-08) */
   protected onGameMessage(type: string, p: Record<string, unknown>): void {
-    if (type === 'run_start') this.update({ clockOffset: Number(p.serverNow) - Date.now() });
+    if (type === 'run_start')
+      this.update({
+        clockOffset: Number(p.serverNow) - Date.now(),
+        serverRules: typeof p.rules === 'number' ? p.rules : 0,
+      });
   }
 
   /** 끝난 뒤 늦게 온 progress/run_end 경합으로 생기는 거절은 알림 없이 넘긴다 */

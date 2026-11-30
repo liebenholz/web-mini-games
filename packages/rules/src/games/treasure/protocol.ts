@@ -6,8 +6,8 @@ import { MIN_PLAYERS } from '../../room.js';
 
 /** 서버 방 종류 (ADR 0002). 주소 이름은 treasure */
 export const TREASURE_ROOM_TYPE = 'treasure';
-/** 업다운·풍선처럼 이 게임도 10명까지 (2026-11-28) */
-export const TREASURE_MAX_PLAYERS = 10;
+/** 업다운·풍선처럼 파티 게임은 12명까지 (2026-11-28 10명, 2026-11-30 12명) */
+export const TREASURE_MAX_PLAYERS = 12;
 
 export const TREASURE_PICK_SECONDS = [10, 15, 30] as const;
 export type TreasurePickSeconds = (typeof TREASURE_PICK_SECONDS)[number];

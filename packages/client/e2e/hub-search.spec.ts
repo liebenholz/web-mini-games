@@ -90,7 +90,7 @@ test('초성과 다른 이름으로 찾는다: ㅇㅁ → 오목, 오셀로 → 
   await expect(page.getByTestId('alias-hit')).toHaveCount(0);
 });
 
-test('업다운 숫자폭탄 카드는 2~10명으로 보인다 (실제로 10명까지 가능)', async ({ page }) => {
+test('업다운 숫자폭탄 카드는 2~12명으로 보인다 (실제로 12명까지 가능)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('game-updown-bomb')).toContainText('2~10명');
+  await expect(page.getByTestId('game-updown-bomb')).toContainText('2~12명');
 });

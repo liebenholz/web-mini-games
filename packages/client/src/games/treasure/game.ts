@@ -141,7 +141,10 @@ export function mountTreasureGame(
     const picking = v.phase === 'PICKING';
     return h(
       'div',
-      { class: `ud-players${seated().length > 6 ? ' ten' : ''}`, 'aria-label': '참가자' },
+      {
+        class: `ud-players${seated().length > 6 ? ' ten' : ''}${seated().length > 10 ? ' twelve' : ''}`,
+        'aria-label': '참가자',
+      },
       ...seated().map((p) => {
         const out = picking && v.replay > 0 && !p.inRound;
         const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';

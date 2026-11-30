@@ -137,9 +137,9 @@ describe('보물 찾기 옵션 (4장)', () => {
       fillWithBots: true,
       isPrivate: true,
     });
-    expect(parseTreasureOptions({ maxPlayers: 11 })).toMatchObject({ ok: false, field: 'maxPlayers' });
+    expect(parseTreasureOptions({ maxPlayers: 13 })).toMatchObject({ ok: false, field: 'maxPlayers' });
     expect(parseTreasureOptions({ maxPlayers: 1 })).toMatchObject({ ok: false, field: 'maxPlayers' });
-    expect(parseTreasureOptions({ maxPlayers: 10 })).toMatchObject({ ok: true });
+    expect(parseTreasureOptions({ maxPlayers: 12 })).toMatchObject({ ok: true });
     expect(parseTreasureOptions({ pickSeconds: 60 })).toMatchObject({ ok: false, field: 'pickSeconds' });
     expect(parseTreasureOptions({ isPrivate: 'x' })).toMatchObject({ ok: false, field: 'isPrivate' });
     expect(parseTreasureOptions({ pickSeconds: 30, foo: 1 })).toEqual({

@@ -18,6 +18,7 @@ export type TowerDeps = ChallengeDeps;
 /** 탑 쌓기가 정하는 것: 코스, 룰 다시 돌리기, 봇 (docs/specs/tower.md) */
 export const TOWER_GAME: ChallengeGame<tower.TowerCourse> = {
   gameType: tower.TOWER_ROOM_TYPE,
+  rulesVersion: tower.TOWER_RULES_VERSION,
   maxPlayers: tower.TOWER_MAX_PLAYERS,
   createCourse: (seed) => new tower.TowerCourse(seed),
   validateInputs: tower.validateInputs,

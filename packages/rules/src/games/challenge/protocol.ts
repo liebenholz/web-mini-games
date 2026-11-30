@@ -93,8 +93,12 @@ export interface ChallengeRanking {
 
 export interface ChallengeServerMessages {
   welcome: { readonly playerId: string; readonly role: 'player' | 'spectator' };
-  /** RN-08: 시드와 시작 시각. tickMs는 한 틱의 실제 길이(운영은 1000/60) */
+  /**
+   * RN-08: 시드와 시작 시각. tickMs는 한 틱의 실제 길이(운영은 1000/60).
+   * rules는 서버가 쓰는 게임 규칙 버전이다. 클라이언트가 알고 있는 버전과 다르면(배포 시차) 점수가 다르게 확정될 수 있다고 알린다
+   */
   run_start: {
+    readonly rules: number;
     readonly seed: number;
     readonly startAt: number;
     readonly serverNow: number;

@@ -8,7 +8,8 @@ import { UPDOWN_TURN_SECONDS, type UpdownTurnSeconds } from '../updown-bomb/prot
 /** 서버 방 종류 (ADR 0002). 주소 이름은 balloon */
 export const BALLOON_ROOM_TYPE = 'balloon';
 /** 업다운처럼 이 게임만 10명까지 (2026-11-28) */
-export const BALLOON_MAX_PLAYERS = 10;
+/** 파티 게임은 12명까지 (2026-11-30, 이전 10명) */
+export const BALLOON_MAX_PLAYERS = 12;
 export const BALLOON_TURN_SECONDS = UPDOWN_TURN_SECONDS;
 export type BalloonTurnSeconds = UpdownTurnSeconds;
 

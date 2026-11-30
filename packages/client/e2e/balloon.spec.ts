@@ -18,11 +18,11 @@ async function startVsBot(page: Page) {
   await expect(page.getByTestId('bl-total')).toBeVisible({ timeout: 15_000 });
 }
 
-test('메인에서 풍선 터뜨리기를 골라 로비로 간다 (파티 카테고리, 2~10명)', async ({ page }) => {
+test('메인에서 풍선 터뜨리기를 골라 로비로 간다 (파티 카테고리, 2~12명)', async ({ page }) => {
   await page.goto('/');
   const card = page.getByTestId('game-balloon');
   await expect(card).toContainText('바람을 불다 풍선이 터지면 당첨');
-  await expect(card).toContainText('2~10명');
+  await expect(card).toContainText('2~12명');
   await card.getByRole('button', { name: '풍선 터뜨리기 규칙 보기' }).click();
   await expect(page.getByRole('dialog', { name: '풍선 터뜨리기 규칙' })).toContainText('터뜨린 사람이 당첨');
   await page.keyboard.press('Escape');
@@ -30,16 +30,18 @@ test('메인에서 풍선 터뜨리기를 골라 로비로 간다 (파티 카테
   await expect(page).toHaveURL(/\/balloon$/);
 });
 
-test('대기실: 옵션 요약, 인원 2~10 선택이 360px를 넘치지 않는다', async ({ page }) => {
+test('대기실: 옵션 요약, 인원 2~12 선택이 360px를 넘치지 않는다', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('wmg.nickname', '방장'));
   await page.goto('/balloon');
   await page.getByRole('button', { name: '방 만들기' }).click();
   const summary = page.getByTestId('options-summary');
   await expect(summary).toContainText('최대 6명 · 턴 15초');
   const players = page.getByRole('group', { name: '최대 인원' });
-  await players.getByRole('button', { name: '10', exact: true }).click();
-  await expect(summary).toContainText('최대 10명');
-  await expect(players.getByRole('button', { name: '10', exact: true })).toBeInViewport({ ratio: 1 });
+  await players.getByRole('button', { name: '12', exact: true }).click();
+  await expect(summary).toContainText('최대 12명');
+  // 마지막 선택지가 360px 안에 있다 (가로로 넘치지 않는다)
+  const box = await players.getByRole('button', { name: '12', exact: true }).boundingBox();
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

@@ -13,6 +13,8 @@ export {
 } from '../challenge/constants.js';
 
 export const TOWER_ROOM_TYPE = 'tower';
+/** 규칙 버전. 점수가 달라지는 규칙(속도, 움직임, 허용 오차)을 바꿀 때 올린다. 1 = 첫 출시, 2 = 속도 상향·가감속 (2026-11-30) */
+export const TOWER_RULES_VERSION = 2;
 export const TOWER_MAX_PLAYERS = CHALLENGE_MAX_PLAYERS;
 
 /** 1유닛 = 1000밀리 */

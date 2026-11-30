@@ -81,6 +81,8 @@ describe('장애물 달리기 방: 시작 (RN-08)', () => {
     const msg = ctx.io.last('run_start') as unknown as runner.RunnerServerMessages['run_start'];
     expect(msg.startAt).toBe(before + FAST_TIMING.startCountdownMs);
     expect(msg.limitTicks).toBe(90 * 60);
+    // 규칙 버전을 알려 클라이언트가 배포 시차를 알아챌 수 있게 한다
+    expect(msg.rules).toBe(runner.RUNNER_RULES_VERSION);
     expect(Number.isInteger(msg.seed)).toBe(true);
     expect(ctx.match.state.seed).toBe(msg.seed);
     ctx.scheduler.advance(FAST_TIMING.startCountdownMs);
@@ -347,5 +349,17 @@ describe('기록과 리매치', () => {
     });
     expect(ctx.match.handle(a, 'set_options', { options: { maxPlayers: 2 } })).toEqual({ ok: true });
     expect(ctx.match.handle(a, 'set_options', { options: { maxPlayers: 6 } })).toEqual({ ok: true });
+  });
+});
+
+describe('8명 (2026-11-30, 챌린지 최대 인원 6 → 8)', () => {
+  it('8명이 앉아 모두 기록을 보내면 끝나고, 9번째는 관전이다', () => {
+    const g = started(8, { maxPlayers: 8 });
+    expect(g.match.state.players.size).toBe(8);
+    expect(g.match.join('guest-late-0000000', '아홉째')).toMatchObject({ ok: true, role: 'spectator' });
+    for (const id of g.ids) g.match.handle(id, 'finish', { inputs: [], endTick: 0 });
+    expect(phaseOf(g.match)).toBe('GAME_OVER');
+    expect((g.io.last('game_over')!.ranking as unknown[]).length).toBe(8);
+    expect(g.scheduler.pending).toBe(0);
   });
 });

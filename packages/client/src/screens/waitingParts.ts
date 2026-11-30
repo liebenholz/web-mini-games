@@ -67,9 +67,9 @@ export function segmented<T extends string | number>(
   onPick: (v: T) => void,
   text: (v: T) => string = String,
 ) {
-  // 선택지가 6개를 넘으면 360px에서 넘치므로 줄바꿈한다 (업다운·풍선 2~10명)
+  // 선택지가 6개를 넘으면 360px에서 넘치므로 줄바꿈한다 (파티 게임 2~12명)
   const group = h('div', {
-    class: `segmented${values.length > 6 ? ' wrap' : ''}`,
+    class: `segmented${values.length > 6 ? ' wrap' : ''}${values.length > 10 ? ' six' : ''}`,
     role: 'group',
     'aria-label': label,
   });

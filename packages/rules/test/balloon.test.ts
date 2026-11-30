@@ -140,16 +140,16 @@ describe('풍선 봇 (BL-12, BL-13)', () => {
 });
 
 describe('풍선 옵션 (4장)', () => {
-  it('기본값 6명, 15초, 봇 채우기, 비공개. 2~10명, 10/15/30초만 허용', () => {
+  it('기본값 6명, 15초, 봇 채우기, 비공개. 2~12명, 10/15/30초만 허용', () => {
     expect(DEFAULT_BALLOON_OPTIONS).toEqual({
       maxPlayers: 6,
       turnSeconds: 15,
       fillWithBots: true,
       isPrivate: true,
     });
-    expect(parseBalloonOptions({ maxPlayers: 11 })).toMatchObject({ ok: false, field: 'maxPlayers' });
+    expect(parseBalloonOptions({ maxPlayers: 13 })).toMatchObject({ ok: false, field: 'maxPlayers' });
     expect(parseBalloonOptions({ maxPlayers: 1 })).toMatchObject({ ok: false, field: 'maxPlayers' });
-    expect(parseBalloonOptions({ maxPlayers: 10 })).toMatchObject({ ok: true });
+    expect(parseBalloonOptions({ maxPlayers: 12 })).toMatchObject({ ok: true });
     expect(parseBalloonOptions({ turnSeconds: 60 })).toMatchObject({ ok: false, field: 'turnSeconds' });
     expect(parseBalloonOptions({ isPrivate: 'x' })).toMatchObject({ ok: false, field: 'isPrivate' });
     expect(parseBalloonOptions({ turnSeconds: 30, foo: 1 })).toEqual({

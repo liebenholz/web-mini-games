@@ -72,6 +72,7 @@ describe('탑 쌓기 방: 시작 (TW-10, RN-08)', () => {
   it('시작을 누르면 시드와 시작 시각을 알리고 제한 틱은 초 × 60이다', () => {
     const g = started(2, { limitSeconds: 60 });
     expect(g.start.limitTicks).toBe(60 * 60);
+    expect(g.start.rules).toBe(tower.TOWER_RULES_VERSION);
     expect(g.match.state.seed).toBe(g.start.seed);
   });
 });
@@ -233,5 +234,17 @@ describe('기록 (tower.md 10장)', () => {
     expect(g.match.state.seed).toBe(0);
     for (const p of g.match.state.players.values())
       expect(p).toMatchObject({ score: 0, finished: false, rank: 0 });
+  });
+});
+
+describe('8명 (2026-11-30, 챌린지 최대 인원 6 → 8)', () => {
+  it('8명이 앉아 모두 기록을 보내면 끝나고, 9번째는 관전이다', () => {
+    const g = started(8, { maxPlayers: 8 });
+    expect(g.match.state.players.size).toBe(8);
+    expect(g.match.join('guest-late-0000000', '아홉째')).toMatchObject({ ok: true, role: 'spectator' });
+    for (const id of g.ids) g.match.handle(id, 'finish', { inputs: [], endTick: 0 });
+    expect(phaseOf(g.match)).toBe('GAME_OVER');
+    expect((g.io.last('game_over')!.ranking as unknown[]).length).toBe(8);
+    expect(g.scheduler.pending).toBe(0);
   });
 });

@@ -18,6 +18,7 @@ export type RunnerDeps = ChallengeDeps;
 /** 장애물 달리기가 정하는 것: 코스, 룰 다시 돌리기, 봇 (docs/specs/runner.md) */
 export const RUNNER_GAME: ChallengeGame<runner.Course> = {
   gameType: runner.RUNNER_ROOM_TYPE,
+  rulesVersion: runner.RUNNER_RULES_VERSION,
   maxPlayers: runner.RUNNER_MAX_PLAYERS,
   createCourse: (seed) => new runner.Course(seed),
   validateInputs: runner.validateInputs,

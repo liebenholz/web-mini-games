@@ -22,7 +22,7 @@ test('메인에서 탑 쌓기를 챌린지로 찾는다 (카드 한 줄, 규칙 
   await page.goto('/');
   const card = page.getByTestId('game-tower');
   await expect(card).toContainText('움직이는 블록을 맞춰 가장 높이 쌓아요');
-  await expect(card).toContainText('2~6명');
+  await expect(card).toContainText('2~8명');
   await expect(card.getByTestId('game-kind')).toHaveText('각자 플레이 · 점수 비교');
   await card.getByRole('button', { name: '탑 쌓기 규칙 보기' }).click();
   await expect(page.getByRole('dialog', { name: '탑 쌓기 규칙' })).toContainText('어긋난 부분은 잘려요');
@@ -35,16 +35,16 @@ test('메인에서 탑 쌓기를 챌린지로 찾는다 (카드 한 줄, 규칙 
   await expect(page).toHaveURL(/\/tower$/);
 });
 
-test('대기실: 옵션 요약과 인원 2~6 선택이 360px를 넘치지 않는다', async ({ page }) => {
+test('대기실: 옵션 요약과 인원 2~8 선택이 360px를 넘치지 않는다', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('wmg.nickname', '방장'));
   await page.goto('/tower');
   await page.getByRole('button', { name: '방 만들기' }).click();
   await expect(page.getByTestId('options-summary')).toContainText('최대 4명 · 제한 90초');
   await page
     .getByRole('group', { name: '최대 인원' })
-    .getByRole('button', { name: '6', exact: true })
+    .getByRole('button', { name: '8', exact: true })
     .click();
-  await expect(page.getByTestId('options-summary')).toContainText('최대 6명');
+  await expect(page.getByTestId('options-summary')).toContainText('최대 8명');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -92,4 +92,12 @@ test('탭이나 Space로 놓으면 입력이 기록되어 서버가 층 수를 �
   await expect(page.locator('.ch-rk')).toHaveCount(2);
   await page.getByRole('button', { name: '다시 쌓기' }).click();
   await expect(page.getByTestId('options-summary')).toBeVisible();
+});
+
+test('8명: 진행 막대 8줄과 조작 버튼이 360px 첫 화면 안에 있다', async ({ page }) => {
+  await startVsBots(page, '8');
+  await expect(page.getByTestId('ch-bars').locator('.ch-bar')).toHaveCount(8);
+  await expect(page.getByTestId('ch-scene')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('ch-action')).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -248,6 +248,7 @@ class TowerRun implements ChallengeRun {
 
 /** 탑 쌓기가 정하는 것: 화면 크기, 문구, 진행 (docs/specs/tower.md) */
 export const towerAdapter: ChallengeAdapter = {
+  rulesVersion: tower.TOWER_RULES_VERSION,
   canvas: { width: W, height: H },
   sceneLabel: '탑 화면. 탭하면 블록을 놓아요',
   action: '놓기',
