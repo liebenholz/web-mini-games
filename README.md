@@ -1,63 +1,150 @@
 # web-mini-games
 
-**WMG (Web Multiplayer Ground)**: 브라우저에서 링크 하나로 바로 플레이하는 턴제·방 기반 웹 미니게임 플랫폼. 첫 게임은 **거짓말쟁이 주사위**(2~6인, 봇 포함)이고, 오목과 원카드를 준비 중이다 ([Phase 2 계획](docs/plan/phase2.md)).
+**WMG (Web Multiplayer Ground)**: 링크 하나로 친구와 바로 하는 웹 미니게임 플랫폼이다. 가입 없이 브라우저에서 열어 방을 만들고, 초대 링크를 보내면 함께 한 판을 한다. 사람이 모자라면 서버 봇이 빈자리를 채운다. 운영 주소는 <https://wmg-play.pages.dev> 이다.
 
-- 명세: [docs/specs/liars-dice.md](docs/specs/liars-dice.md)
-- 작업 계획: [docs/plan/phase1.md](docs/plan/phase1.md), 영역별 분해: [docs/plan/phase1-tasks.md](docs/plan/phase1-tasks.md)
-- 결정 기록: [docs/adr](docs/adr)
-- 기여 규칙: [CLAUDE.md](CLAUDE.md)
+- 로그인이 없다. 브라우저마다 무작위 게스트 ID를 만들어 쓴다 (닉네임은 게임 로비에서 한 번 정하면 모든 게임이 같이 쓴다)
+- 모바일 세로 화면(360px)에서 한 손으로 하는 것을 기준으로 만든다
+- 베팅, 재화, 결제, 광고가 없다. 화면 문구는 한국어다
+- 모든 판정은 서버가 한다. 숨겨진 정보(남의 패, 비밀 숫자, 보물 위치)는 본인에게만 보낸다
+
+## 서비스 한눈에
+
+### 이용 흐름
+
+1. 메인(`/`)에서 게임을 고른다. 검색(초성·다른 이름), 카테고리 칩, 가나다 순 정렬이 있다
+2. 게임 로비(`/<게임>`)에서 닉네임을 정하고 **방 만들기**, **코드로 입장**, **아무 방에나 들어가기** 중 하나를 한다
+3. 대기실에서 방 옵션(인원, 시간 제한 등)을 정하고, 초대 링크나 방 코드를 보낸다. 빈자리는 "봇으로 채우기"로 메운다
+4. 시작하면 카운트다운 뒤에 판이 진행된다. 연결이 끊겨도 자리가 유지되고 돌아오면 이어서 한다. 오래 안 돌아오면 봇이 이어받는다
+5. 판이 끝나면 순위와 결과를 보고 **다시 하기**로 같은 방 대기실에 돌아간다
+
+초대 링크는 `/<게임>/r/<방 코드>` 형식이고 누르면 바로 그 방의 대기실로 간다. 방은 비공개가 기본이고 공개로 바꾸면 "아무 방에나 들어가기"에 보인다.
+
+### 게임 14개
+
+| 카테고리 | 게임                                                         | 인원         |
+| -------- | ------------------------------------------------------------ | ------------ |
+| 보드     | 오목, 리버시                                                 | 2명          |
+| 카드     | 원카드, 도둑잡기, 다우트                                     | 2~6명        |
+| 주사위   | 거짓말쟁이 주사위, 요트 주사위                               | 2~6명, 2~4명 |
+| 숫자     | 숫자야구, 빙고                                               | 2명, 2~6명   |
+| 파티     | 업다운 숫자폭탄, 풍선 터뜨리기, 보물 찾기 (당첨 = 걸린 사람) | 2~12명       |
+| 챌린지   | 장애물 달리기, 탑 쌓기 (각자 동시에 하고 점수로 겨룬다)      | 2~8명        |
+
+게임마다 명세가 있다: [docs/specs](docs/specs). 다른 회사 게임의 이름·아트·고유 용어는 쓰지 않는다.
+
+### 두 가지 진행 방식
+
+- **차례·동시 선택형** (보드, 카드, 주사위, 숫자, 파티): 서버가 판 상태를 들고 있고, 클라이언트는 "무엇을 하겠다"는 의도만 보낸다. 서버가 검증하고 판정해서 결과를 퍼뜨린다. 차례마다 마감 시각이 있고 넘기면 서버가 대신 행동한다 (두 번 이어지면 봇이 대신한다)
+- **챌린지** (장애물 달리기, 탑 쌓기): 모두가 같은 시드의 코스를 각자 화면에서 동시에 진행한다. 서버는 시작 시각과 시드만 정하고 달리는 동안은 메시지만 받는다. 끝나면 클라이언트가 **입력한 틱 목록**을 보내고, 서버가 같은 룰로 다시 돌려 점수를 확정한다. 클라이언트가 보낸 점수는 믿지 않는다. 다른 사람의 진행은 1초마다 막대로 보인다 ([runner.md](docs/specs/runner.md), [tower.md](docs/specs/tower.md))
+
+### 운영 화면
+
+`/stats`에서 일일 방문자·참여자·판 수와 게임별 지표를 숫자 합계로만 볼 수 있다 (닉네임, 게스트 ID, 방 코드는 노출하지 않는다) ([stats.md](docs/specs/stats.md)).
+
+## 설계 원칙
+
+규칙은 [CLAUDE.md](CLAUDE.md)에 있고, 핵심은 이렇다.
+
+1. **서버 권한형.** 모든 판정은 서버가 한다. 클라이언트 검증은 화면 편의일 뿐이다
+2. **룰은 한 곳에.** `packages/rules`의 순수 함수를 서버와 클라이언트가 함께 쓴다. 룰에는 시간, 네트워크, DB, `Math.random`이 없다
+3. **숨겨진 정보는 본인에게만.** 공유 상태(schema)에는 공개 정보만 넣는다
+4. **난수는 서버에서 `crypto.randomInt`로만.** 테스트용 시드 주입은 운영에서 꺼져 있고 켜지면 서버가 시작을 거부한다
+5. **이벤트 기반.** 방마다 틱 루프를 두지 않고 마감 시각에 거는 단발 타이머만 쓴다
+6. **DB 쓰기는 몰아서.** 진행 중인 판은 메모리에만 있고 판이 끝날 때 한 번 저장한다. DB가 잠시 내려가도 게임은 계속되고 저장은 재시도한다
+7. **봇은 서버 안에서.** 접속하는 클라이언트가 아니라 방 안의 함수 호출로 행동하고, 숨겨진 정보는 자기 것만 본다
+8. **끝난 방은 정리한다.** 타이머, 리스너, 참조를 모두 해제한다
+
+결정 기록은 [docs/adr](docs/adr)에 있다: [0001 구현 결정](docs/adr/0001-phase1-implementation-decisions.md), [0002 여러 게임을 담는 플랫폼 구조](docs/adr/0002-multi-game-platform.md), [0003 게임 공통 엔진](docs/adr/0003-common-game-engine.md).
 
 ## 구조
 
 ```
 packages/
-  rules/    순수 룰 엔진 (서버·클라이언트 공용, I/O·난수·시간 없음)
-  server/   Colyseus 게임 서버, 봇, PostgreSQL 저장, Dockerfile
-  client/   Vite + Phaser 테이블 + DOM 로비/패널
+  rules/    순수 룰 엔진. 서버·클라이언트 공용
+    src/games/<게임>/        게임별 룰, 봇 판단, 방 옵션과 메시지 타입
+    src/games/challenge/     챌린지 공통 (옵션, 메시지, 순위, 틱 상수)
+  server/   Colyseus 게임 서버
+    src/framework/game/      공통 엔진: GameRoom, LobbyMatch, ChallengeMatch
+    src/games/<게임>/        게임 고유 진행(Match), 공유 상태(state), 판 요약(record), 방(Room)
+    loadtest/                부하 테스트 생성기 (가짜 사람)
+  client/   Vite 웹 클라이언트
+    src/games/<게임>/        세션, 대기실, 게임 화면, 규칙 시트
+    src/games/challenge/     챌린지 공통 화면 틀
+    src/games/catalog.ts     게임 목록(이름, 소개, 인원, 카테고리, 별칭)
+    src/screens/             메인, 로비, 대기실, 통계
 infra/      docker-compose (server, postgres, redis, caddy)
+docs/       명세, 결정 기록, 계획, 운영 문서, 릴리스 노트, 보고서
 ```
 
-## 빠른 시작
+### 한 판이 도는 길
+
+```
+브라우저 ── WebSocket ──▶ XxxRoom (GameRoom)  연결, 세션, 재접속, 빈도 제한, 방 코드
+                              │
+                              ▼
+                         XxxMatch (LobbyMatch)  대기실, 좌석, 이탈→봇, 리매치, 타이머
+                              │  게임 메시지
+                              ▼
+                         rules/games/<게임>      순수 룰: 검증, 판정, 봇 판단
+                              │  판이 끝나면 한 번
+                              ▼
+                         PostgreSQL (판 요약)
+```
+
+- **공통 엔진** ([ADR 0003](docs/adr/0003-common-game-engine.md)): 방 코드, 대기실, 좌석, 재접속, 봇 대체, 추방, 리매치, 타이머는 `GameRoom`/`LobbyMatch`가 한 번만 구현한다. 게임은 시작, 게임 메시지, 봇, 끝만 구현한다. 챌린지 게임은 그 위의 `ChallengeMatch`가 시드, 진행 표시, 입력 기록 재계산, 마감, 순위, 기록까지 맡고 게임은 코스와 룰만 넘긴다
+- **클라이언트**: 게임 목록(`catalog.ts`)과 레지스트리가 메인 카드, 로비, 규칙 시트, 링크 미리보기를 모두 만든다. 게임 화면 코드는 그 게임에 들어갈 때만 받는다(지연 로딩). 화면은 일반 DOM이고 거짓말쟁이 주사위 테이블만 Phaser를 쓴다
+- **새 게임 추가**는 명세 → 룰 → 서버(Match, Room) → 화면 순서이고, 챌린지 게임은 공통 틀 위에 고유 부분만 쓴다: [docs/guides/new-game.md](docs/guides/new-game.md)
+
+### 데이터
+
+| 저장                 | 내용                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 판 요약 (PostgreSQL) | 게임 종류, 옵션, 시작·끝 시각, 끝난 이유, 참가자의 순위와 이탈 여부, 게임별 운영 지표. 챌린지는 시드와 입력 기록도 남아 판을 다시 돌려 검증할 수 있다 |
+| 방문자 집계          | 게스트 ID를 해시해서 하루 한 줄. 통계 화면에는 숫자 합계만 나간다                                                                                     |
+| 브라우저             | 게스트 ID, 닉네임, 화면 설정                                                                                                                          |
+| 서버 메모리          | 진행 중인 판의 모든 상태 (DB에는 쓰지 않는다)                                                                                                         |
+
+로비 화면에 어떤 정보를 어디에 저장하는지 안내 문구가 있다. 베팅·결제·광고 코드는 없다.
+
+## 운영 구성
+
+```
+브라우저 ─▶ Cloudflare Pages (정적 클라이언트, main 머지 시 자동 배포)
+   │
+   └─ WebSocket/HTTPS ─▶ 리버스 프록시(Caddy) ─▶ 게임 서버(Node) ─┬▶ PostgreSQL
+                          한 대의 VM에서 Docker Compose            └▶ Redis (선택)
+```
+
+- 서버는 **VM 한 대**(2 OCPU / 12GB, ARM64)에서 컨테이너로 돈다. 서버 컨테이너 메모리 한도 8GB
+- 서버 배포는 `v*` 태그를 푸시하면 이미지를 빌드해 올리고, 운영 승인 뒤 교체한다. 교체할 때 진행 중인 판이 끝날 때까지 기다린다. **게임 규칙이 바뀌는 변경은 클라이언트가 먼저 나가므로 병합 직후 태그와 승인이 필요하다.** 서버가 클라이언트와 규칙 버전이 다르면 화면에 안내가 뜬다
+- 성능은 운영 VM에서 직접 쟀다. 14개 게임을 섞어 200방(접속 511개)을 돌려도 CPU 평균 13%, 이벤트 루프 p99 2ms 안쪽, 메모리 230MB였다 ([보고서](docs/reports/load-test-20261130.md))
+- 주요 운영 절차: [배포](docs/ops/deploy-oracle.md), [부하 테스트](docs/ops/load-test.md)
+
+## 문서 지도
+
+| 문서                                               | 내용                                                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [docs/specs](docs/specs)                           | 게임별 명세(규칙 ID, 상태 머신, 메시지, 예외, 테스트), 통계, 클라이언트 오류              |
+| [docs/adr](docs/adr)                               | 구조 결정 기록                                                                            |
+| [docs/plan](docs/plan)                             | 단계별 작업 계획                                                                          |
+| [docs/guides/new-game.md](docs/guides/new-game.md) | 새 게임을 붙이는 방법                                                                     |
+| [docs/releases](docs/releases)                     | 릴리스 정리 ([v0.6.0](docs/releases/v0.6.0.md), [v0.6.1~v0.6.4](docs/releases/v0.6.4.md)) |
+| [docs/reports](docs/reports)                       | 부하 테스트와 난수 검증 보고서                                                            |
+| [CLAUDE.md](CLAUDE.md)                             | 기여 규칙과 아키텍처 원칙                                                                 |
+
+## 개발 시작
 
 Node.js 24 LTS(22.12 이상)와 pnpm 12가 필요하다.
 
 ```bash
-npm install -g pnpm@12.21.0
 pnpm install
 pnpm --filter server dev     # ws://localhost:2567
 pnpm --filter client dev     # http://localhost:5173
-```
-
-브라우저 두 개(또는 시크릿 창)로 `http://localhost:5173`에 들어가 게임을 고르고, 한쪽에서 방을 만들고, 초대 링크(`/liars-dice/r/코드`)로 다른 쪽이 들어온다. 주소 체계는 [ADR 0002](docs/adr/0002-multi-game-platform.md)를 따른다. 혼자서도 "시작"을 누르면 빈자리를 봇이 채운다.
-
-개발 중 판을 빨리 돌려 보려면 시간 배율을 줄인다 (운영에서는 거부된다):
-
-```bash
-GAME_TIMING_SCALE=0.3 pnpm --filter server dev
-```
-
-## 검사
-
-```bash
 pnpm lint && pnpm typecheck && pnpm -r test && pnpm -r build
-pnpm --filter client e2e                       # Playwright (처음 한 번: pnpm --filter client exec playwright install chromium)
-TEST_DATABASE_URL=postgres://... pnpm --filter server test   # PostgreSQL 저장 테스트 포함
+pnpm --filter client e2e     # Playwright
 ```
 
-## 데이터베이스 (선택)
-
-`DATABASE_URL`이 없으면 판 기록을 저장하지 않고 게임만 진행한다. 있으면 서버가 시작할 때 마이그레이션을 적용하고, 판이 끝날 때 한 트랜잭션으로 저장한다. DB가 잠시 내려가도 게임은 계속되고 저장은 재시도한다.
-
-```bash
-DATABASE_URL=postgres://... pnpm --filter server db:migrate   # 빌드 후 수동 적용
-DATABASE_URL=postgres://... pnpm --filter server replay [game-id]   # 저장된 판을 룰로 재현·검증
-```
-
-## 배포
-
-- 클라이언트: `main` 머지 시 Cloudflare Pages (`.github/workflows/deploy-client.yml`)
-- 서버: `v*` 태그 시 arm64 이미지를 GHCR에 올리고 VM에서 `docker compose`로 교체 (`.github/workflows/deploy-server.yml`)
-- 처음 올리는 절차 (Oracle VM, Cloudflare, GitHub 설정): [docs/ops/deploy-oracle.md](docs/ops/deploy-oracle.md)
+DB 없이도 서버가 돈다 (판 기록을 저장하지 않을 뿐이다). 판을 빨리 돌려 보려면 `GAME_TIMING_SCALE=0.3`으로 시간 배율을 줄인다 (운영에서는 거부된다). 배포 설정과 처음 올리는 절차는 [docs/ops/deploy-oracle.md](docs/ops/deploy-oracle.md)에 있다.
 
 ## 라이선스
 
