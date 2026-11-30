@@ -6052,7 +6052,7 @@ button.bg-c {
   font-weight: 700;
 }
 
-/* ───── 장애물 달리기 (runner.md 7장, 시안 2026-11-30) ───── */
+/* ───── 챌린지 게임 화면 틀 (러너, 탑 쌓기: runner.md 7장, 시안 2026-11-30) ───── */
 .game-kind {
   align-self: flex-start;
   margin-top: var(--space-2);
@@ -6064,14 +6064,14 @@ button.bg-c {
   font-weight: 700;
 }
 
-.rn {
+.ch {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
 }
 
-.rn-play {
+.ch-play {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -6079,14 +6079,14 @@ button.bg-c {
   flex-direction: column;
 }
 
-.rn-play[hidden],
-.rn-result[hidden],
-.rn-jump[hidden],
-.rn-ov[hidden] {
+.ch-play[hidden],
+.ch-result[hidden],
+.ch-action[hidden],
+.ch-ov[hidden] {
   display: none;
 }
 
-.rn-scene {
+.ch-scene {
   position: relative;
   background: var(--surface);
   user-select: none;
@@ -6095,18 +6095,18 @@ button.bg-c {
   cursor: pointer;
 }
 
-.rn-scene.watching {
+.ch-scene.watching {
   cursor: default;
 }
 
-.rn-canvas {
+.ch-canvas {
   display: block;
   width: 100%;
   aspect-ratio: 360 / 190;
   height: auto;
 }
 
-.rn-hud {
+.ch-hud {
   position: absolute;
   inset: 8px 12px auto;
   display: flex;
@@ -6118,13 +6118,13 @@ button.bg-c {
   pointer-events: none;
 }
 
-.rn-hud b {
+.ch-hud b {
   font-size: 1.375rem;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
 
-.rn-ov {
+.ch-ov {
   position: absolute;
   inset: 0;
   display: grid;
@@ -6136,28 +6136,28 @@ button.bg-c {
   pointer-events: none;
 }
 
-.rn-ov.end {
+.ch-ov.end {
   font-size: 1.25rem;
   color: var(--ink);
   text-align: center;
   line-height: 1.4;
 }
 
-.rn-ov.end small {
+.ch-ov.end small {
   display: block;
   font-size: 0.8125rem;
   color: var(--ink-2);
   font-weight: 600;
 }
 
-.rn-bars {
+.ch-bars {
   padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.rn-bar {
+.ch-bar {
   display: grid;
   grid-template-columns: 28px minmax(56px, 88px) 1fr 56px;
   gap: var(--space-2);
@@ -6165,20 +6165,20 @@ button.bg-c {
   font-size: 0.8125rem;
 }
 
-.rn-bar .avatar {
+.ch-bar .avatar {
   width: 28px;
   height: 28px;
   font-size: 0.75rem;
 }
 
-.rn-bar .nm {
+.ch-bar .nm {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rn-bar .nm em {
+.ch-bar .nm em {
   margin-left: 4px;
   font-style: normal;
   font-size: 0.6875rem;
@@ -6186,48 +6186,48 @@ button.bg-c {
   color: var(--ink-3);
 }
 
-.rn-bar .tr {
+.ch-bar .tr {
   height: 8px;
   border-radius: 99px;
   background: var(--surface-2);
   overflow: hidden;
 }
 
-.rn-bar .tr i {
+.ch-bar .tr i {
   display: block;
   height: 100%;
   border-radius: 99px;
   background: currentColor;
 }
 
-.rn-bar .sc {
+.ch-bar .sc {
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.rn-bar.me {
+.ch-bar.me {
   background: var(--accent-soft);
   margin: 0 -8px;
   padding: 5px 8px;
   border-radius: 10px;
 }
 
-.rn-bar.me .nm {
+.ch-bar.me .nm {
   font-weight: 800;
 }
 
-.rn-bar.done .tr i {
+.ch-bar.done .tr i {
   filter: grayscale(1);
   opacity: 0.55;
 }
 
-.rn-bar.done .nm,
-.rn-bar.done .sc {
+.ch-bar.done .nm,
+.ch-bar.done .sc {
   color: var(--ink-3);
 }
 
-.rn-jump {
+.ch-action {
   margin: 0 var(--space-4) var(--space-4);
   min-height: 56px;
   border: 0;
@@ -6242,39 +6242,39 @@ button.bg-c {
   -webkit-user-select: none;
 }
 
-.rn-jump.down {
+.ch-action.down {
   transform: translateY(1px);
   background: var(--accent-hover);
 }
 
-.rn-jump:disabled {
+.ch-action:disabled {
   opacity: 0.5;
 }
 
-.rn-note {
+.ch-note {
   margin: 0 var(--space-4) var(--space-4);
   font-size: 0.875rem;
   color: var(--ink-2);
   min-height: 0;
 }
 
-.rn-note:empty {
+.ch-note:empty {
   display: none;
 }
 
-.rn-result {
+.ch-result {
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
   padding: var(--space-4);
 }
 
-.rn-res h2 {
+.ch-res h2 {
   margin: 0 0 var(--space-3);
   font-size: 1.25rem;
 }
 
-.rn-rank {
+.ch-rank {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -6282,7 +6282,7 @@ button.bg-c {
   gap: var(--space-2);
 }
 
-.rn-rk {
+.ch-rk {
   display: grid;
   grid-template-columns: 30px 28px minmax(0, 1fr) auto;
   gap: 10px;
@@ -6292,40 +6292,40 @@ button.bg-c {
   border-radius: 14px;
 }
 
-.rn-rk.first {
+.ch-rk.first {
   border-color: var(--p5-fg);
   background: color-mix(in oklab, var(--p5-bg) 40%, var(--bg));
 }
 
-.rn-rk .n {
+.ch-rk .n {
   font-weight: 800;
   font-size: 1.0625rem;
   text-align: center;
 }
 
-.rn-rk .avatar {
+.ch-rk .avatar {
   width: 28px;
   height: 28px;
   font-size: 0.75rem;
 }
 
-.rn-rk .who {
+.ch-rk .who {
   display: grid;
   min-width: 0;
 }
 
-.rn-rk .who b {
+.ch-rk .who b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rn-rk .who small {
+.ch-rk .who small {
   font-size: 0.75rem;
   color: var(--ink-3);
 }
 
-.rn-rk .sc {
+.ch-rk .sc {
   font-weight: 800;
   font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;

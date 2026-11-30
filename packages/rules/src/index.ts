@@ -42,3 +42,6 @@ export * as bingo from './games/bingo/index.js';
 
 /** 장애물 달리기 룰 엔진 (docs/specs/runner.md): runner.simulate(...) */
 export * as runner from './games/runner/index.js';
+
+/** 챌린지 공통 (러너, 탑 쌓기 …): challenge.rankScores(...) */
+export * as challenge from './games/challenge/index.js';
