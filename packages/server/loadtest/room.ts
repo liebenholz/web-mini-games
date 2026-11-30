@@ -71,6 +71,18 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   tower: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
 };
 
+/**
+ * 최대 크기 방 (`--big`, 2026-11-30 인원 확대: 파티 12명, 챌린지 8명). 사람은 정원의 절반쯤 두고 나머지는 서버 봇이 채운다.
+ * 인원이 늘면 판당 메시지와 진행 표시가 늘어서, 같은 방 수라도 부하가 다르다. 나머지 게임은 기본 크기와 같다
+ */
+export const BIG_SHAPES: Partial<Record<GameType, { humans: number; options: Record<string, unknown> }>> = {
+  updown_bomb: { humans: 6, options: { maxPlayers: 12, fillWithBots: true } },
+  balloon: { humans: 6, options: { maxPlayers: 12, fillWithBots: true } },
+  treasure: { humans: 6, options: { maxPlayers: 12, fillWithBots: true } },
+  runner: { humans: 4, options: { maxPlayers: 8, limitSeconds: 60, fillWithBots: true } },
+  tower: { humans: 4, options: { maxPlayers: 8, limitSeconds: 60, fillWithBots: true } },
+};
+
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
 export const LOADTEST_PREFIX = 'loadtest-';
 
@@ -86,6 +98,8 @@ export function newStats(): RoomStats {
 }
 
 export interface PlayOptions {
+  /** 최대 크기 방으로 돌린다 (BIG_SHAPES) */
+  readonly big?: boolean;
   readonly endpoint: string;
   readonly game: GameType;
   readonly thinkMs: readonly [number, number];
@@ -376,7 +390,7 @@ async function timed<T>(stats: RoomStats, fn: () => Promise<T>): Promise<T> {
 
 /** 방 하나에서 한 판을 끝까지 하고 모두 나간다. 오류는 호출한 쪽에서 센다 */
 export async function playOneGame(opts: PlayOptions): Promise<void> {
-  const shape = ROOM_SHAPES[opts.game];
+  const shape = (opts.big ? BIG_SHAPES[opts.game] : undefined) ?? ROOM_SHAPES[opts.game];
   const client = new Client(opts.endpoint);
   const players: Player[] = [];
   try {

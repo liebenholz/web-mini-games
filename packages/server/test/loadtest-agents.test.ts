@@ -193,3 +193,23 @@ describe('탑 쌓기 가짜 사람 (tower.md TA-11)', () => {
     expect(plan.finishAfterMs).toBeCloseTo(4000 + plan.endTick * start.tickMs, 6);
   });
 });
+
+describe('최대 크기 방 (--big)', () => {
+  it('사람 수가 정원 안이고, 정원은 룰의 최대 인원을 넘지 않는다', async () => {
+    const { BIG_SHAPES } = await import('../loadtest/room.js');
+    const limits: Record<string, number> = {
+      updown_bomb: 12,
+      balloon: 12,
+      treasure: 12,
+      runner: 8,
+      tower: 8,
+    };
+    for (const [game, shape] of Object.entries(BIG_SHAPES)) {
+      const max = shape?.options.maxPlayers as number;
+      expect(max, game).toBe(limits[game]);
+      expect(shape?.humans ?? 0, game).toBeLessThan(max);
+      expect(shape?.humans ?? 0, game).toBeGreaterThanOrEqual(2);
+    }
+    expect(Object.keys(BIG_SHAPES).sort()).toEqual(Object.keys(limits).sort());
+  });
+});
