@@ -29,6 +29,7 @@ import {
   type OneCardView,
   type ThiefTurnView,
   type YachtTurnView,
+  planRun,
 } from './agents.js';
 
 export const GAME_TYPES = [
@@ -44,6 +45,7 @@ export const GAME_TYPES = [
   'thief',
   'doubt',
   'bingo',
+  'runner',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -62,6 +64,8 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   thief: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
   doubt: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
   bingo: { humans: 3, options: { maxPlayers: 4, fillWithBots: true } },
+  // 2026-11-30: 챌린지. 제한 시간 60초(가장 짧게)로 두고, 입력 기록 재계산 비용도 함께 잰다
+  runner: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -106,6 +110,8 @@ class Player {
   /** 풍선: 이번 차례에 불 횟수 */
   #pumpWant = 1;
   #pumpTurn = '';
+  #runPlanned = false;
+  #timers: ReturnType<typeof setTimeout>[] = [];
   over = false;
 
   constructor(
@@ -119,7 +125,14 @@ class Player {
     room.onLeave((code) => {
       if (!this.over && code !== 1000 && code !== 4000) opts.stats.disconnects += 1;
       this.over = true;
+      this.stop();
     });
+  }
+
+  /** 보내려고 걸어 둔 타이머를 모두 푼다 */
+  stop(): void {
+    for (const t of this.#timers) clearTimeout(t);
+    this.#timers = [];
   }
 
   get state(): Record<string, unknown> {
@@ -144,8 +157,12 @@ class Player {
       case 'one_card_window':
         if (p.playerId === this.myId) this.send('call_one_card', { windowId: p.windowId });
         break;
+      case 'run_start':
+        if (this.game === 'runner') this.#startRun(p);
+        break;
       case 'game_over':
         this.over = true;
+        this.stop();
         break;
       case 'error': {
         const code = String(p.code);
@@ -156,6 +173,37 @@ class Player {
       }
     }
     this.#maybeAct();
+  }
+
+  /** 장애물 달리기: 입력 기록을 만들어 두고, 진행 표시와 finish를 시간에 맞춰 보낸다 (재접속하면 run_start가 또 오므로 한 번만) */
+  #startRun(p: Record<string, unknown>): void {
+    if (this.#runPlanned) return;
+    this.#runPlanned = true;
+    const plan = planRun(
+      {
+        seed: Number(p.seed),
+        startAt: Number(p.startAt),
+        serverNow: Number(p.serverNow),
+        limitTicks: Number(p.limitTicks),
+        tickMs: Number(p.tickMs),
+      },
+      0.5 + Math.random() * 0.4,
+      Math.random,
+    );
+    for (const pr of plan.progress) {
+      this.#timers.push(
+        setTimeout(() => {
+          this.opts.stats.actions += 1;
+          this.send('progress', { score: pr.score });
+        }, pr.afterMs),
+      );
+    }
+    this.#timers.push(
+      setTimeout(() => {
+        this.opts.stats.actions += 1;
+        this.send('finish', { inputs: plan.inputs, endTick: plan.endTick });
+      }, plan.finishAfterMs),
+    );
   }
 
   send(type: string, payload: Record<string, unknown>): void {
@@ -194,6 +242,8 @@ class Player {
       return me && !me.pairsDone
         ? { key: 'auto_pairs', run: () => [{ type: 'auto_pairs', payload: {} }] }
         : null;
+    // 장애물 달리기는 run_start를 받을 때 한 번에 계획한다 (#startRun)
+    if (this.game === 'runner') return null;
     if (this.game === 'treasure') {
       if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);
@@ -352,6 +402,7 @@ export async function playOneGame(opts: PlayOptions): Promise<void> {
     await Promise.allSettled(
       players.map((p) => {
         p.over = true;
+        p.stop();
         return p.room.leave(true);
       }),
     );

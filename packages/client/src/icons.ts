@@ -41,6 +41,20 @@ export const icons = {
   partyHat: wrap(
     '<path d="M12 4.5 18 20H6z"/><path d="M8.3 14.2h7.4"/><circle cx="12" cy="3.7" r="1.3"/><path d="M4 8l1.5 1M20 8l-1.5 1M20.5 14l-1.7-.4"/>',
   ),
+  /** 챌린지 카테고리 아이콘: 트로피 (2026-11-30). 보상이 아니라 "기록에 도전"을 뜻하게 문구는 점수·재화를 떠올리지 않는다 */
+  trophy: wrap(
+    '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5a3 3 0 0 0 3 4.5M16 5.5h3a3 3 0 0 1-3 4.5"/><path d="M12 13v4M10 17h4M8.5 20h7"/>',
+  ),
+  /** 챌린지 로비 장식 5종: 깃발, 스톱워치, 산봉우리, 상승 화살표, 점프 호 */
+  flag: wrap('<path d="M6 21V3"/><path d="M6 4h12l-2.5 4L18 12H6"/><path d="M3.5 21h5"/>'),
+  stopwatch: wrap('<circle cx="12" cy="13.5" r="7.5"/><path d="M10 3h4M12 3v3M12 13.5V9.5M18.4 7l1.3-1.3"/>'),
+  peak: wrap(
+    '<path d="M2.5 20.5 8 10l3.2 5.2L14.5 12l7 8.5z"/><path d="M8 10V4"/><path d="M8 4h5l-1.4 1.8L13 7.5H8"/>',
+  ),
+  rise: wrap('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+  jumpArc: wrap(
+    '<path d="M2.5 20h19"/><path d="M13 20v-4.5h5V20"/><path d="M3.5 17C5 8 12 6.5 15.5 11"/><path d="M12.8 8.4l2.9 2.6-3.6 1"/>',
+  ),
   search: wrap('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
   check: wrap('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/>'),
   arrowUp: wrap('<path d="M12 19V5M6 11l6-6 6 6"/>'),

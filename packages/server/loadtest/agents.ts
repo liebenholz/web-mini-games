@@ -11,6 +11,7 @@ import {
   gomoku,
   oneCard,
   reversi,
+  runner,
   thief,
   updown,
   yacht,
@@ -244,4 +245,42 @@ export function decideBingoCall(
     type: 'call',
     payload: { number: bingo.botPick(board, Array.from(view.called), roll), turnId: view.turnId },
   };
+}
+
+// ───────── 장애물 달리기: 입력 기록을 한 번에 만들어 두고 시간에 맞춰 보낸다 ─────────
+
+export interface RunPlan {
+  /** 입력 기록 (서버가 이것을 다시 돌려 점수를 정한다) */
+  readonly inputs: readonly number[];
+  readonly endTick: number;
+  /** 달리기가 끝나는 때까지 기다릴 시간 (ms, 지금 기준) */
+  readonly finishAfterMs: number;
+  /** 1초마다 보내는 표시용 진행 */
+  readonly progress: readonly { readonly afterMs: number; readonly score: number }[];
+}
+
+/**
+ * run_start를 받은 가짜 사람의 달리기 계획. 서버 봇과 같은 룰(botRun)로 입력을 만들고,
+ * 끝나는 때에 맞춰 finish를 보내게 한다 (서버의 입력 재계산 비용까지 재기 위해 사람과 같은 메시지를 쓴다)
+ */
+export function planRun(
+  start: {
+    readonly seed: number;
+    readonly startAt: number;
+    readonly serverNow: number;
+    readonly limitTicks: number;
+    readonly tickMs: number;
+  },
+  skill: number,
+  rand: () => number,
+): RunPlan {
+  const course = new runner.Course(start.seed);
+  const { inputs, result } = runner.botRun(course, start.limitTicks, skill, rand);
+  const wait = Math.max(0, start.startAt - start.serverNow);
+  const second = start.tickMs * runner.TICK_RATE;
+  const progress: { afterMs: number; score: number }[] = [];
+  for (let t = second; t < result.endTick * start.tickMs; t += second) {
+    progress.push({ afterMs: wait + t, score: runner.scoreAtTick(Math.floor(t / start.tickMs)) });
+  }
+  return { inputs, endTick: result.endTick, finishAfterMs: wait + result.endTick * start.tickMs, progress };
 }

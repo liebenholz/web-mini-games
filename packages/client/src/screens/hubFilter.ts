@@ -109,6 +109,7 @@ export function categoryCounts(games: readonly Searchable[]): Record<'' | GameCa
   const out: Record<'' | GameCategory, number> = {
     '': games.length,
     party: 0,
+    challenge: 0,
     board: 0,
     card: 0,
     dice: 0,

@@ -157,5 +157,7 @@ export function heroIcons(game: Pick<GameInfo, 'category'>): string[] {
   if (game.category === 'number') return ['1', '2', '3', 'S', 'B'].map(textTileSvg);
   if (game.category === 'party')
     return [icons.partyBalloon, icons.popper, icons.gift, icons.partyStar, icons.partyHat];
+  if (game.category === 'challenge')
+    return [icons.flag, icons.stopwatch, icons.peak, icons.rise, icons.jumpArc];
   return [1, 3, 3, 5, 6].map((f) => dieSvg(f));
 }
