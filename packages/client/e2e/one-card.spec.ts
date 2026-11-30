@@ -72,24 +72,38 @@ test('M3: 사람 1명 + 봇 3명으로 한 판을 끝까지 하고 순위를 본
 
 test('360px: 패가 많아도 카드마다 누를 수 있는 자리가 남는다', async ({ page }) => {
   await startWithBots(page);
-  const hand = page.getByTestId('oc-hand');
-  // 계속 가져오면 패가 늘어난다 (자동 진행이 되기 전까지)
-  for (let i = 0; i < 60 && (await hand.locator('.oc-hand-card').count()) < 12; i += 1) {
-    const draw = page.getByTestId('oc-draw');
-    if (await draw.isEnabled().catch(() => false)) await draw.click({ timeout: 300 }).catch(() => undefined);
-    const pass = page.getByTestId('oc-pass');
-    if (await pass.isVisible().catch(() => false)) await pass.click({ timeout: 300 }).catch(() => undefined);
-    await page.waitForTimeout(80);
-  }
-  // 봇이 계속 두어 패가 다시 그려질 수 있으므로, 위치 측정과 누르기 검사를 페이지 안에서 한 번에 한다
-  const report = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-testid=oc-hand] .oc-hand-card')];
-    return cards.map((el) => {
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + 4, r.bottom - 12)?.closest<HTMLElement>('.oc-hand-card');
-      return { card: el.dataset.card, left: r.left, right: r.right, hit: hit?.dataset.card ?? null };
+  // 봇이 계속 두어 패가 다시 그려지고 판이 빨리 끝날 수 있으므로, 위치 측정과 누르기 검사를 페이지 안에서 한 번에 하고
+  // 패가 8장 이상이 되는 순간 바로 잰다 (느린 CI에서 "세고 나서 재는" 사이에 판이 끝나 0장이 되는 경합을 피한다).
+  // 처음 패가 7장이라 한 번만 가져와도 된다
+  const measure = () =>
+    page.evaluate(() => {
+      const cards = [...document.querySelectorAll<HTMLElement>('[data-testid=oc-hand] .oc-hand-card')];
+      return cards.map((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document
+          .elementFromPoint(r.left + 4, r.bottom - 12)
+          ?.closest<HTMLElement>('.oc-hand-card');
+        return { card: el.dataset.card, left: r.left, right: r.right, hit: hit?.dataset.card ?? null };
+      });
     });
-  });
+  // 패가 12장일 때 카드가 가장 겹친다. 그때의 누르기 자리를 검사한다
+  const TARGET = 12;
+  const count = () => page.locator('[data-testid=oc-hand] .oc-hand-card').count();
+  let report: Awaited<ReturnType<typeof measure>> = [];
+  // 12장이 되면 카드가 들어오는 움직임이 끝나기를 잠깐 기다렸다가 잰다. 그 사이 자동 진행으로 패가 줄었으면 다시 가져온다
+  for (let attempt = 0; attempt < 12 && report.length < TARGET; attempt += 1) {
+    for (let i = 0; i < 150 && (await count()) < TARGET; i += 1) {
+      const draw = page.getByTestId('oc-draw');
+      if (await draw.isEnabled({ timeout: 300 }).catch(() => false))
+        await draw.click({ timeout: 300 }).catch(() => undefined);
+      const pass = page.getByTestId('oc-pass');
+      if (await pass.isVisible().catch(() => false))
+        await pass.click({ timeout: 300 }).catch(() => undefined);
+      await page.waitForTimeout(30);
+    }
+    await page.waitForTimeout(450);
+    report = await measure();
+  }
   expect(report.length).toBeGreaterThanOrEqual(8);
   for (const c of report) {
     expect(c.left).toBeGreaterThanOrEqual(0);
