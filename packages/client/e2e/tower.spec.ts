@@ -65,8 +65,11 @@ test('TA-12: 360px에서 탑 화면, 진행 막대, 놓기 버튼이 보이고, 
     await page.keyboard.press('Space');
     await page.waitForTimeout(25);
   }
-  await expect(page.getByTestId('ch-end')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('ch-end')).toContainText('끝났어요');
+  // 끝남 안내는 모든 사람이 끝날 때까지만 보인다. 느린 환경에서는 그 사이에 결과로 넘어갈 수 있어 둘 중 하나를 기다린다
+  const done = page.getByTestId('ch-end').or(page.getByTestId('result'));
+  await expect(done).toBeVisible({ timeout: 15_000 });
+  if (await page.getByTestId('ch-end').isVisible())
+    await expect(page.getByTestId('ch-end')).toContainText('끝났어요');
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.ch-rk')).toHaveCount(3);
   await expect(page.locator('.ch-rk .avatar', { hasText: '나' })).toHaveCount(1);
