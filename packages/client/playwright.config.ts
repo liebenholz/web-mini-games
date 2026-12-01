@@ -32,7 +32,8 @@ export default defineConfig({
       // E2E는 한 주소(localhost)에서 방을 많이 만든다. IP별 방 만들기 제한은 끈다
       env: {
         PORT: String(SERVER_PORT),
-        GAME_TIMING_SCALE: '0.05',
+        // 0.05였을 때는 느린 러너에서 내 차례 창(30초 → 1.5초)을 놓쳐 업다운 e2e가 간헐적으로 실패했다. 0.1(3초)로 늘렸다
+        GAME_TIMING_SCALE: '0.1',
         NODE_ENV: 'development',
         MATCHMAKE_PER_MINUTE: '0',
       },
