@@ -594,6 +594,42 @@ describe('ThreeRollsRoom 통합 (three-rolls.md)', () => {
   });
 });
 
+describe('LowestUniqueRoom 통합 (lowest-unique.md)', () => {
+  it('세 사람이 고르면 공개되고, 그 전에는 남의 숫자가 상태와 메시지에 없다 (LA-04)', async () => {
+    const room = await colyseus.sdk.create('lowest_unique', {
+      guestId: newGuest(),
+      nickname: '방장',
+      options: { fillWithBots: false, roundSeconds: 30, rounds: 3 },
+    });
+    const host = spy(room);
+    await waitFor(() => host.playerId !== '');
+    const g1 = await joinRoom(host.room.roomId, newGuest(), '손님1');
+    const g2 = await joinRoom(host.room.roomId, newGuest(), '손님2');
+    g1.room.send('set_ready', { ready: true });
+    g2.room.send('set_ready', { ready: true });
+    await sleep(50);
+    host.room.send('start_game', {});
+    const state = host.room.state as { phase: string; roundId: string; hasReveal: boolean; range: number };
+    await waitFor(() => state.phase === 'CHOOSING');
+    const roundId = state.roundId;
+    expect(state.range).toBe(3);
+    host.room.send('choose', { n: 1, roundId });
+    await waitFor(() => has(host, 'your_choice'));
+    expect(has(g1, 'your_choice')).toBe(false);
+    await sleep(50);
+    for (const m of g1.messages) expect(Object.keys(m.payload ?? {})).not.toContain('n');
+    expect(JSON.stringify((g1.room.state as { toJSON(): unknown }).toJSON())).not.toContain('"picks":[{');
+    g1.room.send('choose', { n: 1, roundId });
+    g2.room.send('choose', { n: 2, roundId });
+    await waitFor(() => has(host, 'reveal') && has(g1, 'reveal'));
+    expect(host.messages.find((m) => m.type === 'reveal')?.payload).toMatchObject({
+      counts: [2, 1, 0],
+      uniques: [2],
+    });
+    await waitFor(() => state.hasReveal);
+  });
+});
+
 describe('RunnerRoom 통합 (runner.md)', () => {
   it('같은 시드로 각자 달리고 입력 기록을 보내면 서버가 점수를 정하고 순위와 판 요약이 나온다', async () => {
     const room = await colyseus.sdk.create('runner', {

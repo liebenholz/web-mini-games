@@ -6626,3 +6626,215 @@ button.bg-c {
     transition: none;
   }
 }
+
+/* ───── 홀로 작은 수 (lowest-unique.md 7장, 시안 2026-12-01). 칩(tr-oc)·결과(tr-row)는 세 번 굴리기와 같이 쓴다 ───── */
+.ud-body.lu-body {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.lu-body .ud-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lu-others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.lu-others .tr-oc.me {
+  border-color: var(--accent);
+}
+
+.lu-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lu-stage {
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 14px 12px 16px;
+  text-align: center;
+}
+
+.lu-stage h3 {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+}
+
+.lu-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.lu-watch {
+  padding: 32px 8px;
+}
+
+.lu-nums {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.lu-nums.c3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.lu-nums.c4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.lu-nums.c5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.lu-num {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lu-num:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.lu-num.cursor {
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+
+.lu-num.sel {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  opacity: 1;
+}
+
+.lu-num.lock {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  opacity: 1;
+}
+
+.lu-confirm {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.lu-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lu-hrow {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
+}
+
+.lu-hrow .no {
+  font-weight: 800;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.lu-hrow .lu-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lu-hrow .lu-pick {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.lu-hrow .tag {
+  font-size: 0.625rem;
+  font-weight: 800;
+}
+
+.lu-hrow.dup .no,
+.lu-hrow.dup .tag {
+  color: var(--ink-3);
+}
+
+.lu-hrow.dup .lu-pick {
+  background: var(--surface-2) !important;
+  color: var(--ink-3) !important;
+}
+
+.lu-hrow.uni {
+  background: var(--accent-soft);
+}
+
+.lu-hrow.uni .no,
+.lu-hrow.uni .tag {
+  color: var(--accent);
+}
+
+.lu-hrow.win {
+  background: var(--success-soft);
+  outline: 2px solid var(--success);
+}
+
+.lu-hrow.win .no,
+.lu-hrow.win .tag {
+  color: var(--success);
+}
+
+.lu-hrow.empty {
+  opacity: 0.35;
+}
+
+.lu-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.lu-note.none {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.lu-note.sd {
+  background: #fff6e0;
+  color: #8a5a00;
+}

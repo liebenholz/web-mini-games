@@ -4,6 +4,7 @@ import {
   treasure,
   thief,
   threeRolls,
+  lowestUnique,
   doubt,
   bingo,
   yacht,
@@ -24,6 +25,7 @@ import { oneCardRules } from './one-card/rules.js';
 import { reversiRules } from './reversi/rules.js';
 import { updownRules } from './updown-bomb/rules.js';
 import { balloonRules } from './balloon/rules.js';
+import { lowestUniqueRules } from './lowest-unique/rules.js';
 import { threeRollsRules } from './three-rolls/rules.js';
 import { treasureRules } from './treasure/rules.js';
 import { doubtRules } from './doubt/rules.js';
@@ -89,6 +91,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: treasure.TREASURE_ROOM_TYPE,
     rules: treasureRules,
     loadFlow: () => import('./treasure/flow.js').then((m) => asFlow(m.treasureFlow)),
+  },
+  'lowest-unique': {
+    roomType: lowestUnique.LOWEST_UNIQUE_ROOM_TYPE,
+    rules: lowestUniqueRules,
+    loadFlow: () => import('./lowest-unique/flow.js').then((m) => asFlow(m.lowestUniqueFlow)),
   },
   'three-rolls': {
     roomType: threeRolls.THREE_ROLLS_ROOM_TYPE,
