@@ -140,6 +140,14 @@
 
 게임이 정하는 끝난 이유(`crash`, `miss` …)는 문자열이고 `time`(제한 시간까지)과 `no_record`(기록 없음)는 공통이다. 나머지 등록(카탈로그, 레지스트리, 카테고리 아이콘)은 4장과 같다.
 
+## 4-2. 동시 행동 게임 (모두가 같은 라운드에 몰래 행동하고 한꺼번에 공개하는 게임)
+
+보물 찾기, 세 번 굴리기, 홀로 작은 수가 이 틀이다. `class <Id>Match extends SimultaneousMatch`를 쓰면 좌석 배정(`seatPlayers`), 라운드 열기(`openRound`: 참가자·roundId·마감), 마감 단발 타이머와 봇 틱(`armRound`), 행동 검증(`guardAction`), 시간 초과·autopilot(`countTimeout`, `giveBack`), 대기실 공통 훅을 `server/src/framework/game/SimultaneousMatch.ts`가 맡는다. 게임은 아래만 구현한다.
+
+- `actionPhase()`(행동 단계 이름), `clearRoundData()`, `botNeedsAction(m)`, `botAct(m)`, `onDeadline(roundId)`
+- 행동 메시지 처리(`handleGame`), 공개와 판정, 끝 판단, 판 기록
+- 필요하면 `repeatBots()`(봇이 한 틱에 한 번씩 이어서 행동), `botDelaySpanCapMs()`, `resetMemberView()`, `resetGameState()`
+
 ## 5. 끝내기 전에
 
 - [ ] `pnpm format && pnpm lint && pnpm typecheck && pnpm -r test`

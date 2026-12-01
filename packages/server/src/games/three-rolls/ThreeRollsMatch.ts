@@ -1,14 +1,13 @@
 import { threeRolls } from '@wmg/rules';
 import {
   fail,
-  LobbyMatch,
   OK,
   type HandleResult,
   type LobbyIO,
-  type LobbyMember,
   type NewView,
   type ReplaceReason,
 } from '../../framework/game/LobbyMatch.js';
+import { SimultaneousMatch, type SimultaneousMember } from '../../framework/game/SimultaneousMatch.js';
 import { rollDie, type Rng } from '../../framework/rng.js';
 import type { Scheduler } from '../../framework/scheduler.js';
 import type { Timing } from '../liars-dice/LiarsDiceMatch.js';
@@ -64,11 +63,7 @@ export interface ThreeRollsDeps {
   readonly timing: Timing;
 }
 
-interface Member extends LobbyMember<ThreeRollsPlayerState> {
-  seat: number;
-  /** TR-09: 이어진 "행동 없이 서버가 확정해 준" 횟수 */
-  consecutiveTimeouts: number;
-}
+type Member = SimultaneousMember<ThreeRollsPlayerState>;
 
 /** 이번 라운드 한 사람의 비공개 주사위 */
 interface Hand {
@@ -81,30 +76,24 @@ interface Hand {
 }
 
 /**
- * 세 번 굴리기 한 방의 진행 (docs/specs/three-rolls.md). 대기실·좌석·이탈·리매치는 LobbyMatch(ADR 0003)가 하고,
- * 여기서는 주사위 굴림, 고정·다시 굴리기·멈추기, 공개, 서바이벌 탈락, 시간 초과·봇, 판 기록만 다룬다.
+ * 세 번 굴리기 한 방의 진행 (docs/specs/three-rolls.md). 대기실·좌석·이탈·리매치는 LobbyMatch(ADR 0003)가,
+ * 동시 행동의 공통 진행(좌석, 라운드 열기, 마감, 시간 초과, 봇 틱)은 SimultaneousMatch가 하고,
+ * 여기서는 주사위 굴림, 고정·다시 굴리기·멈추기, 공개, 서바이벌 탈락, 판 기록만 다룬다.
  */
-export class ThreeRollsMatch extends LobbyMatch<
+export class ThreeRollsMatch extends SimultaneousMatch<
   Options,
   ThreeRollsPlayerState,
-  Member,
   ThreeRollsState,
   ThreeRollsIO
 > {
-  #bySeat = new Map<number, Member>();
-  /** 이번 라운드를 굴리는 좌석 */
-  #participants: number[] = [];
   #hands = new Map<number, Hand>();
   /** 서바이벌: 탈락한 라운드 번호 (생존자는 없다) */
   #outRound = new Map<number, number>();
-  #roundId = '';
   #round = 0;
   #redos = 0;
   #autoStands = 0;
   #topSum = 0;
   #lastSums = new Map<number, number>();
-  #gameId = '';
-  #startedAt = new Date(0);
 
   constructor(roomCode: string, options: Options, deps: ThreeRollsDeps) {
     super(new ThreeRollsState(), roomCode, options, deps);
@@ -118,10 +107,6 @@ export class ThreeRollsMatch extends LobbyMatch<
 
   // ───────────────────────── 대기실 훅 ─────────────────────────
 
-  protected maxSeats(): number {
-    return this.opts.maxPlayers;
-  }
-
   protected spectatorLimit(): number {
     return THREE_ROLLS_SPECTATOR_LIMIT;
   }
@@ -130,21 +115,8 @@ export class ThreeRollsMatch extends LobbyMatch<
     return '2명 이상이 필요합니다.';
   }
 
-  /** 지금 앉은 인원보다 정원을 줄일 수 없다 */
-  protected override checkOptions(next: Options): string | null {
-    return next.maxPlayers < this.seated().length ? '지금 인원보다 적게 줄일 수 없습니다.' : null;
-  }
-
-  protected override rematchOrder(a: Member, b: Member): number {
-    return Number(a.spectator) - Number(b.spectator) || a.joinOrder - b.joinOrder;
-  }
-
   protected createView(init: NewView): ThreeRollsPlayerState {
     return new ThreeRollsPlayerState({ ...init });
-  }
-
-  protected createMember(base: LobbyMember<ThreeRollsPlayerState>): Member {
-    return { ...base, seat: -1, consecutiveTimeouts: 0 };
   }
 
   protected parseOptions(input: unknown): { ok: true; options: Options } | { ok: false } {
@@ -161,30 +133,8 @@ export class ThreeRollsMatch extends LobbyMatch<
     o.isPrivate = v.isPrivate;
   }
 
-  protected isPlaying(): boolean {
-    return this.phase === 'ROLLING' || this.phase === 'REVEAL';
-  }
-
-  protected isGameOver(): boolean {
-    return this.phase === 'GAME_OVER';
-  }
-
-  protected override botDelay(): number {
-    const { botDelayMinMs: min, botDelayMaxMs: max } = this.timing;
-    const span = Math.max(0, Math.min(max - min, BOT_DELAY_SPAN_MS));
-    return min + (span > 0 ? this.rng.int(span + 1) : 0);
-  }
-
   protected notifyReplaced(m: Member, reason: ReplaceReason): void {
     this.io.broadcast('player_replaced', { playerId: m.id, nickname: m.nickname, reason });
-  }
-
-  /** 공통: 게임 중 나가면 봇이 이어서 한다. 이미 확정한 합계는 그대로 둔다 (명세 6장) */
-  protected onSeatTakenOver(m: Member): void {
-    m.view.replaced = true;
-    m.view.autopilot = false;
-    this.notifyReplaced(m, 'left');
-    if (this.phase === 'ROLLING') this.#scheduleBots();
   }
 
   /** 복귀하면 내 주사위와 남은 횟수를 다시 보낸다 (명세 6장) */
@@ -200,61 +150,73 @@ export class ThreeRollsMatch extends LobbyMatch<
     return fail('INVALID_MESSAGE', '알 수 없는 요청입니다.');
   }
 
-  protected resetMemberForRematch(x: Member): void {
-    x.seat = -1;
-    x.consecutiveTimeouts = 0;
-    Object.assign(x.view, {
-      seat: -1,
-      inRound: false,
-      sum: 0,
-      rerollsLeft: 0,
-      confirmed: false,
-      eliminated: false,
-      rank: 0,
-      autopilot: false,
-    });
+  protected override resetMemberView(x: Member): void {
+    Object.assign(x.view, { sum: 0, rerollsLeft: 0, confirmed: false, eliminated: false, rank: 0 });
   }
 
-  /** 같은 방 대기실로 */
-  protected resetGameForRematch(): void {
-    this.#clearRound();
+  protected override resetGameState(): void {
     this.state.hasReveal = false;
     this.state.round = 0;
     this.state.redo = 0;
-    this.state.roundId = '';
-    this.state.deadline = 0;
+  }
+
+  // ───────────────────────── 공통 진행 훅 ─────────────────────────
+
+  protected actionPhase(): string {
+    return 'ROLLING';
+  }
+
+  protected override notActionPhaseText(): string {
+    return '굴리는 단계가 아닙니다.';
+  }
+
+  /** TR-10: 행동마다 1~2초 뒤에 한다 (공통 기본값은 최대 3초) */
+  protected override botDelaySpanCapMs(): number {
+    return BOT_DELAY_SPAN_MS;
+  }
+
+  /** TR-10: 봇은 다시 굴리거나 멈출 때까지 틱마다 한 번씩 행동한다 */
+  protected override repeatBots(): boolean {
+    return true;
+  }
+
+  protected clearRoundData(): void {
+    this.#hands = new Map();
+  }
+
+  protected botNeedsAction(m: Member): boolean {
+    const hand = this.#hands.get(m.seat);
+    return Boolean(hand && !hand.confirmed);
+  }
+
+  protected botAct(m: Member): void {
+    const hand = this.#hands.get(m.seat);
+    if (!hand) return;
+    const action = threeRolls.botAction(hand.dice, hand.rerollsLeft);
+    if (action.kind === 'reroll') this.#applyReroll(m, hand, action.held);
+    else this.#confirm(m, hand, m.controller === 'autopilot');
   }
 
   // ───────────────────────── 진행 ─────────────────────────
 
   /** 좌석은 들어온 순서. 첫 라운드를 시작한다 */
   protected beginGame(): void {
-    const seated = this.seated().sort((a, b) => a.joinOrder - b.joinOrder);
-    this.#bySeat.clear();
-    seated.forEach((p, seat) => {
-      p.seat = seat;
-      p.consecutiveTimeouts = 0;
+    const seated = this.seatPlayers();
+    for (const p of seated)
       Object.assign(p.view, {
-        seat,
         inRound: true,
         sum: 0,
         rerollsLeft: 0,
         confirmed: false,
         eliminated: false,
         rank: 0,
-        autopilot: false,
       });
-      this.#bySeat.set(seat, p);
-    });
     this.#round = 0;
     this.#redos = 0;
     this.#autoStands = 0;
     this.#topSum = 0;
     this.#outRound.clear();
     this.#lastSums.clear();
-    this.#gameId = this.rng.id();
-    this.#startedAt = new Date(this.scheduler.now());
-    this.replacedIds.clear();
     this.state.phaseEndsAt = 0;
     this.state.hasReveal = false;
     this.#startRound(
@@ -263,25 +225,13 @@ export class ThreeRollsMatch extends LobbyMatch<
     );
   }
 
-  #clearRound(): void {
-    this.clearTurnTimers();
-    this.clearPhaseTimer();
-    this.#participants = [];
-    this.#hands = new Map();
-  }
-
   /** TR-01: 라운드를 시작하고 모두의 주사위를 굴려 본인에게만 보낸다. 같은 합계 재라운드(newRound=false)는 번호가 그대로다 */
   #startRound(seats: number[], newRound: boolean): void {
-    this.#clearRound();
     if (newRound) this.#round += 1;
-    this.#participants = seats;
-    this.#roundId = this.rng.id();
-    const deadline = this.scheduler.now() + this.opts.roundSeconds * this.timing.msPerTurnSecond;
-    for (const m of this.#bySeat.values()) {
-      const inRound = seats.includes(m.seat);
-      m.view.inRound = inRound;
+    const deadline = this.openRound(seats, this.opts.roundSeconds);
+    for (const m of this.bySeat.values()) {
       m.view.confirmed = false;
-      if (!inRound) {
+      if (!seats.includes(m.seat)) {
         m.view.sum = 0;
         m.view.rerollsLeft = 0;
       }
@@ -297,37 +247,31 @@ export class ThreeRollsMatch extends LobbyMatch<
       });
       this.#syncView(seat);
     }
-    this.state.roundId = this.#roundId;
     this.state.round = this.#round;
     this.state.redo = this.#redos;
-    this.state.deadline = deadline;
     this.state.hasReveal = false;
     this.state.reveal.rolls.clear();
     this.state.reveal.out = '';
     this.state.reveal.redo = false;
     this.setPhase('ROLLING');
     this.io.broadcast('round_start', {
-      roundId: this.#roundId,
+      roundId: this.roundId,
       round: this.#round,
-      participants: seats.flatMap((s) => {
-        const id = this.#bySeat.get(s)?.id;
-        return id ? [id] : [];
-      }),
+      participants: this.participantIds(),
       deadline,
       serverNow: this.scheduler.now(),
       redo: this.#redos,
     });
     for (const seat of seats) {
-      const m = this.#bySeat.get(seat);
+      const m = this.bySeat.get(seat);
       if (m) this.#sendDice(m);
     }
     // 마감 하나 (원칙 7). 마감까지 확정하지 않은 사람은 그때의 주사위 그대로 확정한다 (TR-03)
-    this.setTurnTimer(deadline - this.scheduler.now(), () => this.#onDeadline(this.#roundId));
-    this.#scheduleBots();
+    this.armRound(deadline);
   }
 
   #syncView(seat: number): void {
-    const m = this.#bySeat.get(seat);
+    const m = this.bySeat.get(seat);
     const hand = this.#hands.get(seat);
     if (!m || !hand) return;
     m.view.sum = threeRolls.sumOf(hand.dice);
@@ -339,38 +283,16 @@ export class ThreeRollsMatch extends LobbyMatch<
     const hand = this.#hands.get(m.seat);
     if (!hand) return;
     this.io.sendTo(m.id, 'your_dice', {
-      roundId: this.#roundId,
+      roundId: this.roundId,
       dice: [...hand.dice],
       rerollsLeft: hand.rerollsLeft,
       confirmed: hand.confirmed,
     });
   }
 
-  /** TR-10: 봇(과 봇이 이어받은 자리)은 1~2초마다 한 번씩 행동한다. 확정하지 못한 자리가 남으면 다시 건다 */
-  #scheduleBots(): void {
-    const roundId = this.#roundId;
-    this.setBotTimer(() => {
-      if (this.phase !== 'ROLLING' || this.#roundId !== roundId) return;
-      for (const seat of this.#participants) {
-        const m = this.#bySeat.get(seat);
-        const hand = this.#hands.get(seat);
-        if (!m || !hand || hand.confirmed || m.controller === 'human') continue;
-        const action = threeRolls.botAction(hand.dice, hand.rerollsLeft);
-        if (action.kind === 'reroll') this.#applyReroll(m, hand, action.held);
-        else this.#confirm(m, hand, m.controller === 'autopilot');
-        if (this.phase !== 'ROLLING' || this.#roundId !== roundId) return;
-      }
-      const pending = this.#participants.some((s) => {
-        const m = this.#bySeat.get(s);
-        return m && m.controller !== 'human' && !this.#hands.get(s)?.confirmed;
-      });
-      if (pending) this.#scheduleBots();
-    });
-  }
-
   /** TR-02 */
   #reroll(m: Member, body: Record<string, unknown>): HandleResult {
-    const guard = this.#guard(m, body);
+    const guard = this.guardAction(m, body);
     if (guard) return guard;
     const hand = this.#hands.get(m.seat) as Hand;
     if (hand.confirmed) return fail('INVALID_STATE', '이미 확정했습니다.');
@@ -378,7 +300,7 @@ export class ThreeRollsMatch extends LobbyMatch<
     if (!held) return fail('INVALID_MOVE', '고정할 주사위 5개를 보내 주세요.');
     if (hand.rerollsLeft <= 0) return fail('INVALID_MOVE', '다시 굴릴 수 있는 횟수를 모두 썼습니다.');
     if (threeRolls.freeCount(held) === 0) return fail('INVALID_MOVE', '굴릴 주사위가 없습니다.');
-    this.#giveBack(m, hand);
+    this.#markActed(m, hand);
     this.#applyReroll(m, hand, held);
     return OK;
   }
@@ -397,31 +319,19 @@ export class ThreeRollsMatch extends LobbyMatch<
 
   /** TR-03: 되돌릴 수 없다 */
   #stand(m: Member, body: Record<string, unknown>): HandleResult {
-    const guard = this.#guard(m, body);
+    const guard = this.guardAction(m, body);
     if (guard) return guard;
     const hand = this.#hands.get(m.seat) as Hand;
     if (hand.confirmed) return fail('INVALID_STATE', '이미 확정했습니다.');
-    this.#giveBack(m, hand);
+    this.#markActed(m, hand);
     this.#confirm(m, hand, false);
     return OK;
   }
 
-  #guard(m: Member, body: Record<string, unknown>): HandleResult | null {
-    if (this.phase !== 'ROLLING') return fail('INVALID_STATE', '굴리는 단계가 아닙니다.');
-    if (m.spectator || m.seat < 0 || !this.#participants.includes(m.seat) || m.controller === 'bot')
-      return fail('NOT_YOUR_TURN', '이번 라운드에 참가하지 않았습니다.');
-    if (body.roundId !== this.#roundId) return fail('STALE_TURN', '이미 지난 라운드입니다.');
-    return null;
-  }
-
   /** TR-09: 직접 행동하면 돌려받는다 */
-  #giveBack(m: Member, hand: Hand): void {
+  #markActed(m: Member, hand: Hand): void {
     hand.acted = true;
-    m.consecutiveTimeouts = 0;
-    if (m.controller === 'autopilot') {
-      m.controller = 'human';
-      m.view.autopilot = false;
-    }
+    this.giveBack(m);
   }
 
   #confirm(m: Member, hand: Hand, isAuto: boolean): void {
@@ -430,36 +340,30 @@ export class ThreeRollsMatch extends LobbyMatch<
     hand.isAuto = isAuto;
     this.#syncView(m.seat);
     this.#sendDice(m);
-    if (this.#participants.every((s) => this.#hands.get(s)?.confirmed)) this.#reveal();
+    if (this.participants.every((s) => this.#hands.get(s)?.confirmed)) this.#reveal();
   }
 
   /** TR-03, TR-09: 마감 */
-  #onDeadline(roundId: string): void {
-    if (this.phase !== 'ROLLING' || this.#roundId !== roundId) return;
-    for (const seat of this.#participants) {
-      const m = this.#bySeat.get(seat);
+  protected onDeadline(roundId: string): void {
+    if (this.phase !== 'ROLLING' || this.roundId !== roundId) return;
+    for (const seat of this.participants) {
+      const m = this.bySeat.get(seat);
       const hand = this.#hands.get(seat);
       if (!m || !hand || hand.confirmed) continue;
-      if (!hand.acted && m.controller === 'human') {
-        m.consecutiveTimeouts += 1;
-        if (m.consecutiveTimeouts >= 2) {
-          m.controller = 'autopilot';
-          m.view.autopilot = true;
-        }
-      }
+      if (!hand.acted) this.countTimeout(m);
       this.#confirm(m, hand, true);
-      if (this.phase !== 'ROLLING' || this.#roundId !== roundId) return;
+      if (this.phase !== 'ROLLING' || this.roundId !== roundId) return;
     }
-    if (this.phase === 'ROLLING' && this.#roundId === roundId) this.#reveal();
+    if (this.phase === 'ROLLING' && this.roundId === roundId) this.#reveal();
   }
 
   /** TR-06: 모든 주사위를 한꺼번에 공개한다 */
   #reveal(): void {
     if (this.phase !== 'ROLLING') return;
     this.clearTurnTimers();
-    const entries = this.#participants.flatMap((seat) => {
+    const entries = this.participants.flatMap((seat) => {
       const hand = this.#hands.get(seat);
-      const m = this.#bySeat.get(seat);
+      const m = this.bySeat.get(seat);
       return hand && m ? [{ seat, m, hand, sum: threeRolls.sumOf(hand.dice) }] : [];
     });
     if (entries.length === 0) return;
@@ -492,7 +396,7 @@ export class ThreeRollsMatch extends LobbyMatch<
     this.state.deadline = 0;
     this.setPhase('REVEAL');
     this.io.broadcast('reveal', {
-      roundId: this.#roundId,
+      roundId: this.roundId,
       round: this.#round,
       rolls: sorted.map((e) => ({
         playerId: e.m.id,
@@ -520,14 +424,14 @@ export class ThreeRollsMatch extends LobbyMatch<
         return;
       }
       this.#redos += 1;
-      this.#startRound([...this.#participants], false);
+      this.#startRound([...this.participants], false);
       return;
     }
     for (const m of out) {
       this.#outRound.set(m.seat, this.#round);
       m.view.eliminated = true;
     }
-    const alive = this.#participants.filter((s) => !this.#outRound.has(s));
+    const alive = this.participants.filter((s) => !this.#outRound.has(s));
     if (alive.length <= 1) {
       this.#finish();
       return;
@@ -539,28 +443,28 @@ export class ThreeRollsMatch extends LobbyMatch<
   #finish(): void {
     this.clearTurnTimers();
     this.clearPhaseTimer();
-    const seats = [...this.#bySeat.keys()].sort((a, b) => a - b);
+    const seats = [...this.bySeat.keys()].sort((a, b) => a - b);
     const ranks =
       this.opts.mode === 'single'
         ? threeRolls.rankBySum(seats.map((s) => this.#lastSums.get(s) ?? 0))
         : threeRolls.survivalRanks(seats.map((s) => this.#outRound.get(s) ?? null));
     const rankOf = new Map(seats.map((s, i) => [s, ranks[i] as number]));
-    for (const m of this.#bySeat.values()) m.view.rank = rankOf.get(m.seat) ?? 0;
+    for (const m of this.bySeat.values()) m.view.rank = rankOf.get(m.seat) ?? 0;
     this.state.deadline = 0;
     this.setPhase('GAME_OVER');
     this.io.broadcast('game_over', {
       ranks: seats.flatMap((s) => {
-        const m = this.#bySeat.get(s);
+        const m = this.bySeat.get(s);
         return m ? [{ playerId: m.id, rank: rankOf.get(s) ?? 0 }] : [];
       }),
     });
     this.io.onFinished?.({
-      gameId: this.#gameId,
+      gameId: this.gameId,
       roomCode: this.state.roomCode,
-      startedAt: this.#startedAt,
+      startedAt: this.startedAt,
       endedAt: new Date(this.scheduler.now()),
       options: this.opts,
-      players: [...this.#bySeat.values()].map((p) => ({
+      players: [...this.bySeat.values()].map((p) => ({
         playerId: p.id,
         guestId: p.guestId,
         nickname: p.nickname,
