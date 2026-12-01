@@ -15,6 +15,7 @@ describe('게임 목록', () => {
       'balloon',
       'treasure',
       'yacht',
+      'three-rolls',
       'thief',
       'doubt',
       'bingo',
@@ -24,6 +25,7 @@ describe('게임 목록', () => {
     expect(findGame('treasure')).toMatchObject({ roomType: 'treasure', category: 'party' });
     expect(findGame('balloon')).toMatchObject({ roomType: 'balloon', category: 'party' });
     expect(findGame('updown-bomb')).toMatchObject({ roomType: 'updown_bomb', category: 'party' });
+    expect(findGame('three-rolls')).toMatchObject({ roomType: 'three_rolls', category: 'dice' });
     expect(findGame('runner')).toMatchObject({ roomType: 'runner', category: 'challenge' });
     expect(findGame('tower')).toMatchObject({ roomType: 'tower', category: 'challenge' });
     expect(findGame('bulls-and-cows')?.roomType).toBe('bulls_and_cows');

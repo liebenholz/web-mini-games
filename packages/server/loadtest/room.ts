@@ -17,6 +17,7 @@ import {
   decideOneCard,
   decideReversi,
   decideThief,
+  decideThreeRolls,
   decideTreasure,
   decideUpdown,
   decideYacht,
@@ -48,6 +49,7 @@ export const GAME_TYPES = [
   'bingo',
   'runner',
   'tower',
+  'three_rolls',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -69,6 +71,8 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   // 2026-11-30: 챌린지. 제한 시간 60초(가장 짧게)로 두고, 입력 기록 재계산 비용도 함께 잰다
   runner: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
   tower: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
+  // 2026-12-01: 주사위. 기본 크기는 단판, --big은 서바이벌(라운드가 여러 번이라 같은 방 수에서도 부하가 다르다)
+  three_rolls: { humans: 3, options: { maxPlayers: 4, roundSeconds: 20, fillWithBots: true } },
 };
 
 /**
@@ -81,6 +85,10 @@ export const BIG_SHAPES: Partial<Record<GameType, { humans: number; options: Rec
   treasure: { humans: 6, options: { maxPlayers: 12, fillWithBots: true } },
   runner: { humans: 4, options: { maxPlayers: 8, limitSeconds: 60, fillWithBots: true } },
   tower: { humans: 4, options: { maxPlayers: 8, limitSeconds: 60, fillWithBots: true } },
+  three_rolls: {
+    humans: 4,
+    options: { maxPlayers: 8, mode: 'survival', roundSeconds: 20, fillWithBots: true },
+  },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -120,6 +128,8 @@ class Player {
   #acted = '';
   #busy = false;
   #dice: DieFace[] = [];
+  /** 세 번 굴리기: 서버가 알려 준 내 주사위와 남은 횟수 */
+  #rolls: { roundId: string; dice: number[]; rerollsLeft: number } | null = null;
   #hand: oneCard.Card[] = [];
   #drawn: oneCard.Card | null = null;
   /** 빙고: 내 판 (본인에게만 온다) */
@@ -163,6 +173,12 @@ class Player {
         break;
       case 'your_dice':
         this.#dice = p.dice as DieFace[];
+        if (this.game === 'three_rolls')
+          this.#rolls = {
+            roundId: String(p.roundId),
+            dice: p.dice as number[],
+            rerollsLeft: Number(p.rerollsLeft),
+          };
         break;
       case 'your_hand':
         this.#hand = p.cards as oneCard.Card[];
@@ -266,6 +282,13 @@ class Player {
       if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);
       return { key: `pick:${roundId}`, run: () => decideTreasure(roundId, Math.random()) };
+    }
+    if (this.game === 'three_rolls') {
+      const r = this.#rolls;
+      if (phase !== 'ROLLING' || !me || !me.inRound || me.confirmed || !r || r.roundId !== String(s.roundId))
+        return null;
+      // 주사위가 바뀔 때마다(남은 횟수가 줄 때마다) 한 번씩 움직인다
+      return one(`${r.roundId}:${r.rerollsLeft}`, () => decideThreeRolls(r.roundId, r.dice, r.rerollsLeft));
     }
     const view = s as unknown as { phase: string; currentTurn: string; turnId: string };
     if (!isMyTurn(view, this.myId)) return null;

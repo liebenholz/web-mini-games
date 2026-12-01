@@ -6339,3 +6339,290 @@ button.bg-c {
   font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* ───── 세 번 굴리기 (three-rolls.md 7장, 시안 2026-12-01). 상태 줄·타이머는 보물 찾기(th-*)를 같이 쓴다 ───── */
+.ud-body.tr-body {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.tr-body .ud-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tr-others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.tr-oc {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 8px;
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+  background: var(--bg);
+}
+
+.tr-oc b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tr-oc .st {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tr-oc.done {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.tr-oc.done .st {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.tr-oc.out {
+  opacity: 0.55;
+}
+
+.tr-stage {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 8px 8px 14px;
+  text-align: center;
+}
+
+.tr-dice {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 26px 0 24px;
+}
+
+.tr-die {
+  position: relative;
+  flex: 0 1 52px;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 13px;
+  background: #fff;
+  border: 2px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s;
+}
+
+.tr-die:disabled {
+  cursor: default;
+}
+
+.tr-die svg {
+  width: 66%;
+  height: 66%;
+}
+
+.tr-die .pip {
+  fill: var(--ink);
+}
+
+.tr-die.hold {
+  transform: translateY(-10px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tr-die.dim {
+  opacity: 0.6;
+}
+
+.tr-die .no {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.625rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.tr-die .tg {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.625rem;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.tr-die.mini {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border-width: 1.5px;
+  cursor: default;
+}
+
+.tr-sum {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.tr-sum b {
+  margin-left: 6px;
+  font-size: 2.125rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.tr-left {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.tr-left.ok {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.tr-watch {
+  padding: 32px 8px;
+}
+
+.tr-btns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+}
+
+.tr-btns .btn {
+  height: 52px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.tr-note {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tr-note.danger {
+  background: var(--danger-soft, #fff4f5);
+  color: var(--danger);
+}
+
+.tr-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tr-row {
+  display: grid;
+  grid-template-columns: 24px 28px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.tr-row.first {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tr-row.out {
+  border-color: var(--danger);
+}
+
+.tr-row .n {
+  font-weight: 800;
+  text-align: center;
+}
+
+.tr-row .mid {
+  min-width: 0;
+}
+
+.tr-row .mid b {
+  font-size: 0.875rem;
+}
+
+.tr-row .ds {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tr-row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.tr-row .s {
+  font-weight: 800;
+  font-size: 1.125rem;
+}
+
+@keyframes tr-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+.tr-stage.rolling .tr-die:not(.hold) {
+  animation: tr-shake 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-stage.rolling .tr-die:not(.hold) {
+    animation: none;
+  }
+  .tr-die {
+    transition: none;
+  }
+}

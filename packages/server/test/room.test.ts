@@ -556,6 +556,44 @@ describe('TreasureRoom 통합 (treasure.md)', () => {
   });
 });
 
+describe('ThreeRollsRoom 통합 (three-rolls.md)', () => {
+  it('두 사람이 굴리고 멈추면 공개되고, 그 전에는 남의 주사위가 상태와 메시지에 없다 (TA-05)', async () => {
+    const room = await colyseus.sdk.create('three_rolls', {
+      guestId: newGuest(),
+      nickname: '방장',
+      options: { fillWithBots: false, roundSeconds: 30 },
+    });
+    const host = spy(room);
+    await waitFor(() => host.playerId !== '');
+    const guestSpy = await joinRoom(host.room.roomId, newGuest(), '손님');
+    guestSpy.room.send('set_ready', { ready: true });
+    await sleep(50);
+    host.room.send('start_game', {});
+    const state = host.room.state as { phase: string; roundId: string; hasReveal: boolean };
+    await waitFor(() => state.phase === 'ROLLING');
+    await waitFor(() => has(host, 'your_dice') && has(guestSpy, 'your_dice'));
+    const roundId = state.roundId;
+    // 각자 자기 주사위만 받는다
+    expect(host.messages.filter((m) => m.type === 'your_dice')).toHaveLength(1);
+    host.room.send('reroll', { held: [true, false, false, false, false], roundId });
+    await waitFor(() => host.messages.filter((m) => m.type === 'your_dice').length >= 2);
+    expect(guestSpy.messages.filter((m) => m.type === 'your_dice')).toHaveLength(1);
+    host.room.send('stand', { roundId });
+    await sleep(50);
+    expect(state.phase).toBe('ROLLING');
+    expect(JSON.stringify((guestSpy.room.state as { toJSON(): unknown }).toJSON())).not.toContain('"dice"');
+    for (const m of guestSpy.messages)
+      if (m.type !== 'your_dice') expect(Object.keys(m.payload ?? {})).not.toContain('dice');
+    guestSpy.room.send('stand', { roundId });
+    await waitFor(() => has(host, 'reveal') && has(guestSpy, 'reveal'));
+    expect(host.messages.find((m) => m.type === 'reveal')?.payload).toMatchObject({
+      rolls: expect.any(Array),
+      redo: false,
+    });
+    await waitFor(() => state.hasReveal);
+  });
+});
+
 describe('RunnerRoom 통합 (runner.md)', () => {
   it('같은 시드로 각자 달리고 입력 기록을 보내면 서버가 점수를 정하고 순위와 판 요약이 나온다', async () => {
     const room = await colyseus.sdk.create('runner', {

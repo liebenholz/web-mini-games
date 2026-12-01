@@ -13,6 +13,7 @@ import {
   reversi,
   runner,
   thief,
+  threeRolls,
   tower,
   updown,
   yacht,
@@ -163,6 +164,19 @@ export function decideTreasure(roundId: string, roll: number): Action[] {
   ];
 }
 const treasureCells = 81;
+
+/** 세 번 굴리기: 봇과 같은 전략(룰의 botAction)으로 다시 굴리거나 멈춘다. 한 번에 한 동작만 낸다 */
+export function decideThreeRolls(
+  roundId: string,
+  dice: readonly number[],
+  rerollsLeft: number,
+): Action | null {
+  if (dice.length !== threeRolls.DICE_COUNT) return null;
+  const a = threeRolls.botAction(dice, rerollsLeft);
+  return a.kind === 'stand'
+    ? { type: 'stand', payload: { roundId } }
+    : { type: 'reroll', payload: { held: [...a.held], roundId } };
+}
 
 export interface YachtTurnView extends TurnView {
   readonly dice: ArrayLike<number>;
