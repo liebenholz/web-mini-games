@@ -26,6 +26,9 @@ export * as balloon from './games/balloon/index.js';
 /** 보물 찾기 룰 엔진 (docs/specs/treasure.md): treasure.resolveRound(...) */
 export * as treasure from './games/treasure/index.js';
 
+/** 세 번 굴리기 룰 엔진 (docs/specs/three-rolls.md): threeRolls.applyReroll(...) */
+export * as threeRolls from './games/three-rolls/index.js';
+
 /** 요트 주사위 룰 엔진 (docs/specs/yacht.md): yacht.scoreCategory(...) */
 export * as yacht from './games/yacht/index.js';
 export * from './stats.js';

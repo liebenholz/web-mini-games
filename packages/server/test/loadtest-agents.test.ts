@@ -12,6 +12,7 @@ import {
   decideReversi,
   decideThief,
   decideTreasure,
+  decideThreeRolls,
   decideUpdown,
   decideYacht,
   isMyTurn,
@@ -109,6 +110,16 @@ describe('부하 테스트 가짜 사람 (M6)', () => {
     expect(lock).toEqual({ type: 'lock_pick', payload: { roundId: 'r1' } });
   });
 
+  it('세 번 굴리기: 합계가 낮으면 4 이상을 고정하고 다시 굴리고, 높거나 횟수가 없으면 멈춘다', () => {
+    expect(decideThreeRolls('r1', [6, 2, 5, 1, 2], 2)).toEqual({
+      type: 'reroll',
+      payload: { held: [true, false, true, false, false], roundId: 'r1' },
+    });
+    expect(decideThreeRolls('r1', [6, 6, 5, 3, 2], 2)).toEqual({ type: 'stand', payload: { roundId: 'r1' } });
+    expect(decideThreeRolls('r1', [1, 1, 1, 1, 1], 0)).toEqual({ type: 'stand', payload: { roundId: 'r1' } });
+    expect(decideThreeRolls('r1', [1, 2], 2)).toBeNull();
+  });
+
   it('요트: 처음에는 모두 굴리고, 마지막 굴림 뒤에는 기록한다', () => {
     const empty = new Array<number>(yacht.CATEGORY_COUNT).fill(yacht.EMPTY);
     const first = decideYacht({ ...turn, dice: [], rollNo: 0 }, empty);
@@ -203,6 +214,7 @@ describe('최대 크기 방 (--big)', () => {
       treasure: 12,
       runner: 8,
       tower: 8,
+      three_rolls: 8,
     };
     for (const [game, shape] of Object.entries(BIG_SHAPES)) {
       const max = shape?.options.maxPlayers as number;

@@ -146,6 +146,17 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     status: 'available',
   },
   {
+    id: 'three-rolls',
+    name: '세 번 굴리기',
+    tagline: '주사위를 세 번까지 굴려 합계를 겨뤄요',
+    lead: '제한 시간 안에 주사위 5개를 최대 3번 굴려요. 마음에 드는 눈은 고정하고, 합계가 가장 큰 사람이 이겨요.',
+    players: '2~8명',
+    minutes: '1~2분',
+    category: 'dice',
+    aliases: ['주사위 세 번', '주사위 합계', '세번굴리기', '주사위 굴리기', 'three rolls', 'dice'],
+    status: 'available',
+  },
+  {
     id: 'thief',
     name: '도둑잡기',
     tagline: '조커를 마지막까지 들고 있으면 당첨',
