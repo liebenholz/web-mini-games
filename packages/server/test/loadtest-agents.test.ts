@@ -12,6 +12,7 @@ import {
   decideReversi,
   decideThief,
   decideTreasure,
+  decideLowestUnique,
   decideThreeRolls,
   decideUpdown,
   decideYacht,
@@ -108,6 +109,16 @@ describe('부하 테스트 가짜 사람 (M6)', () => {
     expect(pick?.payload.x).toBeLessThan(9);
     expect(pick?.payload.y).toBeLessThan(9);
     expect(lock).toEqual({ type: 'lock_pick', payload: { roundId: 'r1' } });
+  });
+
+  it('홀로 작은 수: 1~범위 안의 숫자 하나를 확정한다', () => {
+    for (const roll of [0, 0.5, 0.999]) {
+      const a = decideLowestUnique('r1', 6, roll);
+      expect(a.type).toBe('choose');
+      expect(a.payload.roundId).toBe('r1');
+      expect(a.payload.n).toBeGreaterThanOrEqual(1);
+      expect(a.payload.n).toBeLessThanOrEqual(6);
+    }
   });
 
   it('세 번 굴리기: 합계가 낮으면 4 이상을 고정하고 다시 굴리고, 높거나 횟수가 없으면 멈춘다', () => {
@@ -215,6 +226,7 @@ describe('최대 크기 방 (--big)', () => {
       runner: 8,
       tower: 8,
       three_rolls: 8,
+      lowest_unique: 12,
     };
     for (const [game, shape] of Object.entries(BIG_SHAPES)) {
       const max = shape?.options.maxPlayers as number;

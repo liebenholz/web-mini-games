@@ -26,6 +26,9 @@ export * as balloon from './games/balloon/index.js';
 /** 보물 찾기 룰 엔진 (docs/specs/treasure.md): treasure.resolveRound(...) */
 export * as treasure from './games/treasure/index.js';
 
+/** 홀로 작은 수 룰 엔진 (docs/specs/lowest-unique.md): lowestUnique.resolveRound(...) */
+export * as lowestUnique from './games/lowest-unique/index.js';
+
 /** 세 번 굴리기 룰 엔진 (docs/specs/three-rolls.md): threeRolls.applyReroll(...) */
 export * as threeRolls from './games/three-rolls/index.js';
 

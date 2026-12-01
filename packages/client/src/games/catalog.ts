@@ -157,6 +157,17 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     status: 'available',
   },
   {
+    id: 'lowest-unique',
+    name: '홀로 작은 수',
+    tagline: '혼자만 고른 가장 작은 숫자가 이겨요',
+    lead: '모두 동시에 숫자 하나를 몰래 골라요. 다른 사람과 겹치지 않은 숫자 중 가장 작은 숫자를 고른 사람이 라운드 승자!',
+    players: '3~12명',
+    minutes: '2~4분',
+    category: 'number',
+    aliases: ['최저 고유 숫자', '작은 수', '숫자 심리전', '홀로 작은수', 'lowest unique', 'unique'],
+    status: 'available',
+  },
+  {
     id: 'thief',
     name: '도둑잡기',
     tagline: '조커를 마지막까지 들고 있으면 당첨',

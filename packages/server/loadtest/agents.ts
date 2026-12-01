@@ -9,6 +9,7 @@ import {
   bulls,
   doubt,
   gomoku,
+  lowestUnique,
   oneCard,
   reversi,
   runner,
@@ -314,4 +315,9 @@ export function planRun(
     progress.push({ afterMs: wait + t, score: scoreAt(Math.floor(t / start.tickMs)) });
   }
   return { inputs, endTick: result.endTick, finishAfterMs: wait + result.endTick * start.tickMs, progress };
+}
+
+/** 홀로 작은 수: 서버 봇과 같은 분포(룰의 botChoice)로 한 숫자를 고른다 */
+export function decideLowestUnique(roundId: string, range: number, roll: number): Action {
+  return { type: 'choose', payload: { n: lowestUnique.botChoice(range, roll), roundId } };
 }

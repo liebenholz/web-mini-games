@@ -14,6 +14,7 @@ import {
   decideDoubt,
   decideGomoku,
   decideLiars,
+  decideLowestUnique,
   decideOneCard,
   decideReversi,
   decideThief,
@@ -50,6 +51,7 @@ export const GAME_TYPES = [
   'runner',
   'tower',
   'three_rolls',
+  'lowest_unique',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -73,6 +75,8 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   tower: { humans: 3, options: { maxPlayers: 4, limitSeconds: 60, fillWithBots: true } },
   // 2026-12-01: 주사위. 기본 크기는 단판, --big은 서바이벌(라운드가 여러 번이라 같은 방 수에서도 부하가 다르다)
   three_rolls: { humans: 3, options: { maxPlayers: 4, roundSeconds: 20, fillWithBots: true } },
+  // 2026-12-01: 숫자. 3명 이상이어야 시작한다
+  lowest_unique: { humans: 3, options: { maxPlayers: 5, rounds: 3, roundSeconds: 10, fillWithBots: true } },
 };
 
 /**
@@ -89,6 +93,7 @@ export const BIG_SHAPES: Partial<Record<GameType, { humans: number; options: Rec
     humans: 4,
     options: { maxPlayers: 8, mode: 'survival', roundSeconds: 20, fillWithBots: true },
   },
+  lowest_unique: { humans: 6, options: { maxPlayers: 12, rounds: 5, roundSeconds: 10, fillWithBots: true } },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -282,6 +287,11 @@ class Player {
       if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);
       return { key: `pick:${roundId}`, run: () => decideTreasure(roundId, Math.random()) };
+    }
+    if (this.game === 'lowest_unique') {
+      if (phase !== 'CHOOSING' || !me || !me.inRound || me.locked) return null;
+      const roundId = String(s.roundId);
+      return one(`choose:${roundId}`, () => decideLowestUnique(roundId, Number(s.range), Math.random()));
     }
     if (this.game === 'three_rolls') {
       const r = this.#rolls;

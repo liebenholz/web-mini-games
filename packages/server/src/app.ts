@@ -13,6 +13,7 @@ import {
   bulls,
   treasure,
   threeRolls,
+  lowestUnique,
   runner,
   tower,
   doubt,
@@ -32,6 +33,7 @@ import { ReversiRoom } from './games/reversi/ReversiRoom.js';
 import { UpdownRoom } from './games/updown-bomb/UpdownRoom.js';
 import { BalloonRoom } from './games/balloon/BalloonRoom.js';
 import { RunnerRoom } from './games/runner/RunnerRoom.js';
+import { LowestUniqueRoom } from './games/lowest-unique/LowestUniqueRoom.js';
 import { ThreeRollsRoom } from './games/three-rolls/ThreeRollsRoom.js';
 import { TowerRoom } from './games/tower/TowerRoom.js';
 import { TreasureRoom } from './games/treasure/TreasureRoom.js';
@@ -138,6 +140,7 @@ export function createGameServer({
       [balloon.BALLOON_ROOM_TYPE]: defineRoom(BalloonRoom),
       [treasure.TREASURE_ROOM_TYPE]: defineRoom(TreasureRoom),
       [threeRolls.THREE_ROLLS_ROOM_TYPE]: defineRoom(ThreeRollsRoom),
+      [lowestUnique.LOWEST_UNIQUE_ROOM_TYPE]: defineRoom(LowestUniqueRoom),
       [runner.RUNNER_ROOM_TYPE]: defineRoom(RunnerRoom),
       [tower.TOWER_ROOM_TYPE]: defineRoom(TowerRoom),
       [yacht.YACHT_ROOM_TYPE]: defineRoom(YachtRoom),
