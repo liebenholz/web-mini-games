@@ -41,53 +41,62 @@ test('대기실: 옵션 요약과 범위', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('UT-09: 360px에서 키패드로 말하고, 범위 밖은 막히며, 끝나면 당첨·통과와 폭탄 숫자가 나온다', async ({
-  page,
-}) => {
-  await startVsBots(page);
-  // 내 차례가 올 때까지 (봇은 1~2초 × 0.05)
-  const call = page.getByTestId('ud-call');
-  await expect(call).toBeVisible({ timeout: 20_000 });
-  await expect(call).toBeInViewport();
-  const [low] = (await page.getByTestId('ud-range').innerText()).split('~').map((s) => parseInt(s, 10));
-  // 범위 밖(0)은 말하기가 꺼진다
-  if ((low ?? 1) > 0) {
-    await page.locator('[data-key="0"]').click();
-    if ((await page.getByTestId('ud-call').count()) > 0)
-      await expect(page.getByTestId('ud-call')).toBeDisabled();
-  }
-  const log = page.getByTestId('ud-log');
-  const before = (await log.count()) > 0 ? await log.locator('li').count() : 0;
-  if ((await page.getByTestId('ud-call').count()) > 0) {
-    await page.getByRole('button', { name: '지우기' }).click();
-    for (const d of String(low)) await page.locator(`[data-key="${d}"]`).click();
-    await page.getByTestId('ud-call').click();
-    await expect
-      .poll(async () => ((await log.count()) > 0 ? log.locator('li').count() : 0))
-      .toBeGreaterThan(before);
-  }
+/**
+ * 사람이 내 차례에 직접 말하는 두 테스트는 시간에 민감하다. 내 차례 창(30초 × 배율)을 두 번 연속 놓치면 봇이 대신 하고
+ * 말하기 패널이 다시 나오지 않는다 (UD-12). 러너가 몇 초 멈추는 드문 경우(느린 CI, 부하 시험에서 80번에 1번)에는
+ * 테스트가 아니라 환경 문제이므로 두 번까지 다시 시도한다 (2026-12-01)
+ */
+test.describe('직접 말하기 (시간에 민감)', () => {
+  test.describe.configure({ retries: 2 });
 
-  // 그 뒤로는 말하지 않는다: 시간 초과로 대신 말하다 봇이 이어서 해 판이 끝난다 (UD-12)
-  const result = page.getByTestId('result');
-  await expect(result).toBeVisible({ timeout: 120_000 });
-  await expect(result).toContainText(/당첨!|통과!/);
-  // 폭탄 숫자가 공개된다 (UD-22)
-  await expect(result).toContainText(/\d+/);
-  await expect(page.locator('.ud-sum')).toContainText(/\d+번 만에 · 범위 1~100/);
+  test('UT-09: 360px에서 키패드로 말하고, 범위 밖은 막히며, 끝나면 당첨·통과와 폭탄 숫자가 나온다', async ({
+    page,
+  }) => {
+    await startVsBots(page);
+    // 내 차례가 올 때까지 (봇은 1~2초 × 0.05)
+    const call = page.getByTestId('ud-call');
+    await expect(call).toBeVisible({ timeout: 20_000 });
+    await expect(call).toBeInViewport();
+    const [low] = (await page.getByTestId('ud-range').innerText()).split('~').map((s) => parseInt(s, 10));
+    // 범위 밖(0)은 말하기가 꺼진다
+    if ((low ?? 1) > 0) {
+      await page.locator('[data-key="0"]').click();
+      if ((await page.getByTestId('ud-call').count()) > 0)
+        await expect(page.getByTestId('ud-call')).toBeDisabled();
+    }
+    const log = page.getByTestId('ud-log');
+    const before = (await log.count()) > 0 ? await log.locator('li').count() : 0;
+    if ((await page.getByTestId('ud-call').count()) > 0) {
+      await page.getByRole('button', { name: '지우기' }).click();
+      for (const d of String(low)) await page.locator(`[data-key="${d}"]`).click();
+      await page.getByTestId('ud-call').click();
+      await expect
+        .poll(async () => ((await log.count()) > 0 ? log.locator('li').count() : 0))
+        .toBeGreaterThan(before);
+    }
 
-  await page.getByRole('button', { name: '다시 하기' }).click();
-  await expect(page.getByTestId('room-code')).toBeVisible();
-});
+    // 그 뒤로는 말하지 않는다: 시간 초과로 대신 말하다 봇이 이어서 해 판이 끝난다 (UD-12)
+    const result = page.getByTestId('result');
+    await expect(result).toBeVisible({ timeout: 120_000 });
+    await expect(result).toContainText(/당첨!|통과!/);
+    // 폭탄 숫자가 공개된다 (UD-22)
+    await expect(result).toContainText(/\d+/);
+    await expect(page.locator('.ud-sum')).toContainText(/\d+번 만에 · 범위 1~100/);
 
-test('PC: 숫자키와 Enter로 말한다', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await startVsBots(page, '2');
-  await expect(page.getByTestId('ud-call')).toBeVisible({ timeout: 20_000 });
-  const [low] = (await page.getByTestId('ud-range').innerText()).split('~').map((s) => parseInt(s, 10));
-  await page.keyboard.type(String(low));
-  await expect(page.getByTestId('ud-entry')).toHaveText(String(low));
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('ud-log').locator('li').first()).toContainText(String(low));
+    await page.getByRole('button', { name: '다시 하기' }).click();
+    await expect(page.getByTestId('room-code')).toBeVisible();
+  });
+
+  test('PC: 숫자키와 Enter로 말한다', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await startVsBots(page, '2');
+    await expect(page.getByTestId('ud-call')).toBeVisible({ timeout: 20_000 });
+    const [low] = (await page.getByTestId('ud-range').innerText()).split('~').map((s) => parseInt(s, 10));
+    await page.keyboard.type(String(low));
+    await expect(page.getByTestId('ud-entry')).toHaveText(String(low));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('ud-log').locator('li').first()).toContainText(String(low));
+  });
 });
 
 test('12명 방: 360px에서 참가자 칩 6칸×2줄, 범위와 키패드와 말하기가 첫 화면 안에 있다', async ({ page }) => {
