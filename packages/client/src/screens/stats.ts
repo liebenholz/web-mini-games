@@ -308,6 +308,8 @@ const EXTRA_LABELS: Readonly<Record<string, { label: string; kind: 'rate' | 'avg
   avgRounds: { label: '평균 라운드 수', kind: 'avg', unit: '라운드' },
   redoRate: { label: '같은 합계로 다시 한 판', kind: 'rate' },
   avgAutoStands: { label: '시간 초과로 대신 확정(판당)', kind: 'avg', unit: '번' },
+  avgAutoAims: { label: '시간 초과로 대신 정한 선택(판당)', kind: 'avg', unit: '개' },
+  roundCapRate: { label: '라운드 상한까지 가서 공동 승리한 판', kind: 'rate' },
   avgAutoChoices: { label: '시간 초과로 대신 고른 숫자(판당)', kind: 'avg', unit: '개' },
   suddenDeathRate: { label: '서든데스까지 간 판', kind: 'rate' },
   avgTopStreak: { label: '판의 최장 연속 평균', kind: 'avg', unit: '번' },

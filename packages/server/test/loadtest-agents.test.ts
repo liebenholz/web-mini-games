@@ -13,6 +13,7 @@ import {
   decideThief,
   decideTreasure,
   decideLowestUnique,
+  decideDuel,
   decideThreeRolls,
   decideUpdown,
   decideYacht,
@@ -118,6 +119,17 @@ describe('부하 테스트 가짜 사람 (M6)', () => {
       expect(a.payload.roundId).toBe('r1');
       expect(a.payload.n).toBeGreaterThanOrEqual(1);
       expect(a.payload.n).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('사선 결투: 판 안의 칸과 방향을 정하고 바로 확정한다', () => {
+    for (const roll of [0, 0.5, 0.999]) {
+      const [aim, lock] = decideDuel('r1', 9, roll, 1 - roll);
+      expect(aim?.type).toBe('aim');
+      expect(aim?.payload.x).toBeLessThan(9);
+      expect(aim?.payload.y).toBeLessThan(9);
+      expect(aim?.payload.dir).toBeLessThan(8);
+      expect(lock).toEqual({ type: 'lock_aim', payload: { roundId: 'r1' } });
     }
   });
 
@@ -246,6 +258,7 @@ describe('최대 크기 방 (--big)', () => {
       three_rolls: 8,
       lowest_unique: 12,
       highlow: 8,
+      duel: 8,
     };
     for (const [game, shape] of Object.entries(BIG_SHAPES)) {
       const max = shape?.options.maxPlayers as number;

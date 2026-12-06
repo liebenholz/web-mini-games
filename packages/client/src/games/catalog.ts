@@ -201,6 +201,17 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     status: 'available',
   },
   {
+    id: 'duel',
+    name: '사선 결투',
+    tagline: '몰래 정한 칸과 방향으로 사선을 쏴요',
+    lead: '모두 동시에 판 위의 칸 하나와 방향 하나를 몰래 골라요. 공개하면 사선 위에 서 있던 사람이 탈락하고, 마지막까지 남은 사람이 이겨요!',
+    players: '2~8명',
+    minutes: '3~6분',
+    category: 'board',
+    aliases: ['결투', '사선', '사격', '레이저', '방향 맞히기', 'duel', 'line of fire'],
+    status: 'available',
+  },
+  {
     id: 'highlow',
     name: '높낮이 맞히기',
     tagline: '다음 카드가 높을지 낮을지 길게 이어 맞혀요',

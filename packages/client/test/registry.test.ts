@@ -20,6 +20,7 @@ describe('게임 목록', () => {
       'thief',
       'doubt',
       'bingo',
+      'duel',
       'highlow',
       'runner',
       'tower',
@@ -29,6 +30,7 @@ describe('게임 목록', () => {
     expect(findGame('updown-bomb')).toMatchObject({ roomType: 'updown_bomb', category: 'party' });
     expect(findGame('lowest-unique')).toMatchObject({ roomType: 'lowest_unique', category: 'number' });
     expect(findGame('three-rolls')).toMatchObject({ roomType: 'three_rolls', category: 'dice' });
+    expect(findGame('duel')).toMatchObject({ roomType: 'duel', category: 'board' });
     expect(findGame('highlow')).toMatchObject({ roomType: 'highlow', category: 'challenge' });
     expect(findGame('runner')).toMatchObject({ roomType: 'runner', category: 'challenge' });
     expect(findGame('tower')).toMatchObject({ roomType: 'tower', category: 'challenge' });

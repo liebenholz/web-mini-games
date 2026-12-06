@@ -630,6 +630,44 @@ describe('LowestUniqueRoom 통합 (lowest-unique.md)', () => {
   });
 });
 
+describe('DuelRoom 통합 (duel.md)', () => {
+  it('세 사람이 확정하면 공개되고, 그 전에는 남의 칸·방향이 상태와 메시지에 없다 (DA-06)', async () => {
+    const room = await colyseus.sdk.create('duel', {
+      guestId: newGuest(),
+      nickname: '방장',
+      options: { fillWithBots: false, roundSeconds: 30 },
+    });
+    const host = spy(room);
+    await waitFor(() => host.playerId !== '');
+    const g1 = await joinRoom(host.room.roomId, newGuest(), '손님1');
+    const g2 = await joinRoom(host.room.roomId, newGuest(), '손님2');
+    g1.room.send('set_ready', { ready: true });
+    g2.room.send('set_ready', { ready: true });
+    await sleep(50);
+    host.room.send('start_game', {});
+    const state = host.room.state as { phase: string; roundId: string; hasReveal: boolean };
+    await waitFor(() => state.phase === 'CHOOSING');
+    const roundId = state.roundId;
+    host.room.send('aim', { x: 2, y: 2, dir: 3, roundId });
+    host.room.send('lock_aim', { roundId });
+    await waitFor(() => has(host, 'your_aim'));
+    expect(has(g1, 'your_aim')).toBe(false);
+    await sleep(50);
+    for (const m of g1.messages) expect(Object.keys(m.payload ?? {})).not.toContain('dir');
+    expect(JSON.stringify((g1.room.state as { toJSON(): unknown }).toJSON())).not.toContain('"aims":[{');
+    g1.room.send('aim', { x: 5, y: 5, dir: 0, roundId });
+    g1.room.send('lock_aim', { roundId });
+    g2.room.send('aim', { x: 7, y: 0, dir: 4, roundId });
+    g2.room.send('lock_aim', { roundId });
+    await waitFor(() => has(host, 'reveal') && has(g1, 'reveal'));
+    expect(host.messages.find((m) => m.type === 'reveal')?.payload).toMatchObject({
+      voided: false,
+      eliminated: [g1.playerId],
+    });
+    await waitFor(() => state.hasReveal);
+  });
+});
+
 describe('RunnerRoom 통합 (runner.md)', () => {
   it('같은 시드로 각자 달리고 입력 기록을 보내면 서버가 점수를 정하고 순위와 판 요약이 나온다', async () => {
     const room = await colyseus.sdk.create('runner', {

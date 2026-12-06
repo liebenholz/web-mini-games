@@ -11,6 +11,7 @@ import {
   gomoku,
   highlow,
   lowestUnique,
+  duel,
   oneCard,
   reversi,
   runner,
@@ -326,4 +327,13 @@ export function planRun(
 /** 홀로 작은 수: 서버 봇과 같은 분포(룰의 botChoice)로 한 숫자를 고른다 */
 export function decideLowestUnique(roundId: string, range: number, roll: number): Action {
   return { type: 'choose', payload: { n: lowestUnique.botChoice(range, roll), roundId } };
+}
+
+/** 사선 결투: 서버 봇과 같은 분포(룰의 botAim)로 칸과 방향을 정하고 바로 확정한다 */
+export function decideDuel(roundId: string, size: number, rollCell: number, rollDir: number): Action[] {
+  const a = duel.botAim(size, rollCell, rollDir);
+  return [
+    { type: 'aim', payload: { x: a.x, y: a.y, dir: a.dir, roundId } },
+    { type: 'lock_aim', payload: { roundId } },
+  ];
 }
