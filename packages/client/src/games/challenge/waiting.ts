@@ -8,11 +8,16 @@ export interface ChallengeWaitingConfig {
   readonly gameId: string;
   readonly maxPlayers: number;
   readonly limitLabel: string;
+  /** 제한 시간 선택지 (기본 60/90/120초) */
+  readonly limitChoices?: readonly number[];
+  /** 라운드 수 선택지. 없으면 라운드 칸을 보여 주지 않는다 (한 판 = 한 번) */
+  readonly roundChoices?: readonly number[];
+  readonly roundsLabel?: string;
 }
 
 /** "최대 4명 · 제한 90초" */
-export function optionsSummary(o: ChallengeOptionsView): string {
-  return `최대 ${o.maxPlayers}명 · 제한 ${o.limitSeconds}초`;
+export function optionsSummary(o: ChallengeOptionsView, showRounds = false): string {
+  return `최대 ${o.maxPlayers}명 · 제한 ${o.limitSeconds}초${showRounds ? ` · ${o.rounds}라운드` : ''}`;
 }
 
 /** 챌린지 대기실 (runner.md 3장). 공통 대기실에 옵션(최대 인원, 제한 시간)만 넘긴다 */
@@ -39,12 +44,23 @@ export function renderChallengeWaiting(
     gameId: cfg.gameId,
     maxSeats: o.maxPlayers,
     optionsId: `${cfg.gameId}-options`,
-    summary: optionsSummary(o),
+    summary: optionsSummary(o, Boolean(cfg.roundChoices)),
     optionControls: [
       segmented('최대 인원', choices, o.maxPlayers, isHost, (v) => setOptions({ maxPlayers: v })),
-      segmented(cfg.limitLabel, challenge.CHALLENGE_LIMIT_SECONDS, o.limitSeconds, isHost, (v) =>
-        setOptions({ limitSeconds: v }),
+      segmented(
+        cfg.limitLabel,
+        cfg.limitChoices ?? challenge.CHALLENGE_LIMIT_SECONDS,
+        o.limitSeconds,
+        isHost,
+        (v) => setOptions({ limitSeconds: v }),
       ),
+      ...(cfg.roundChoices
+        ? [
+            segmented(cfg.roundsLabel ?? '라운드 수', cfg.roundChoices, o.rounds, isHost, (v) =>
+              setOptions({ rounds: v }),
+            ),
+          ]
+        : []),
       toggle('빈자리 봇으로 채우기', o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
       toggle('비공개 방', o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
     ],

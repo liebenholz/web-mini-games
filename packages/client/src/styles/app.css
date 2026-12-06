@@ -6838,3 +6838,237 @@ button.bg-c {
   background: #fff6e0;
   color: #8a5a00;
 }
+
+/* ───── 높낮이 맞히기 (highlow.md 7장, 시안 2026-12-06). 막대(ch-bar)·결과(ch-res)는 챌린지 공통을 같이 쓴다 ───── */
+.hl {
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 0 24px;
+}
+
+.hl .bar2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.hl-tm {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  margin: 8px 16px 0;
+  overflow: hidden;
+}
+
+.hl-tm i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transform-origin: left;
+}
+
+.hl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 16px 0;
+}
+
+.hl-st {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.hl-st small {
+  display: block;
+  font-size: 0.625rem;
+  color: var(--ink-3);
+}
+
+.hl-st b {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.hl-st.hot b {
+  color: var(--accent);
+}
+
+.hl-cards {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0 8px;
+  min-height: 150px;
+}
+
+.hl-card {
+  width: 64px;
+  height: 92px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  font-weight: 800;
+  font-size: 1.625rem;
+  position: relative;
+  color: var(--ink);
+}
+
+.hl-card i {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-style: normal;
+  font-size: 0.75rem;
+}
+
+.hl-card .s {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.hl-card.past {
+  opacity: 0.45;
+  width: 52px;
+  height: 76px;
+  font-size: 1.25rem;
+}
+
+.hl-card.cur {
+  width: 80px;
+  height: 114px;
+  font-size: 2.25rem;
+  border-color: var(--accent);
+  box-shadow: 0 10px 18px -10px rgba(106, 77, 244, 0.6);
+}
+
+.hl-card.red {
+  color: var(--danger);
+}
+
+.hl-card.back {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent-soft),
+    var(--accent-soft) 6px,
+    #fff 6px,
+    #fff 12px
+  );
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hl-card.back span {
+  font-size: 1.25rem;
+}
+
+@keyframes hl-flip {
+  0% {
+    transform: rotateY(90deg);
+  }
+  100% {
+    transform: rotateY(0);
+  }
+}
+
+.hl-card.flip {
+  animation: hl-flip 0.25s;
+}
+
+.hl-fb {
+  height: 30px;
+  margin-top: 4px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.hl-fb.ok {
+  color: var(--success);
+}
+
+.hl-fb.no {
+  color: var(--danger);
+}
+
+.hl-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 6px 16px 0;
+}
+
+.hl-btns .btn {
+  height: 64px;
+  border-radius: 16px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  gap: 0;
+  align-content: center;
+  touch-action: manipulation;
+}
+
+.hl-btns .btn small {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.hl-btns .btn.up {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hl-btns .btn:disabled {
+  opacity: 0.5;
+}
+
+.hl-play .ch-bars,
+.hl-play .ch-note {
+  margin: 12px 16px 0;
+}
+
+.hl-count {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 18px 0 8px;
+}
+
+.hl-count b {
+  font-size: 4rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.hl-count small {
+  color: var(--ink-3);
+}
+
+.hl .ch-res {
+  padding: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-card.flip {
+    animation: none;
+  }
+}

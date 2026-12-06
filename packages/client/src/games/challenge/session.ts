@@ -12,6 +12,11 @@ export interface ChallengePlayerView {
   readonly spectator: boolean;
   readonly seat: number;
   readonly score: number;
+  /** 순위 비교의 보조 값 (높낮이 맞히기의 총 정답 수). 쓰지 않는 게임은 0 */
+  readonly detail: number;
+  /** 여러 라운드: 지난 라운드까지의 누적 (라운드가 끝나면 그 라운드가 더해진다) */
+  readonly total: number;
+  readonly totalDetail: number;
   readonly finished: boolean;
   /** 게임마다 정한 끝난 이유 | time | no_record (끝나기 전에는 빈 문자열) */
   readonly reason: string;
@@ -21,7 +26,8 @@ export interface ChallengePlayerView {
 
 export interface ChallengeOptionsView {
   readonly maxPlayers: number;
-  readonly limitSeconds: challenge.ChallengeLimitSeconds;
+  readonly limitSeconds: number;
+  readonly rounds: number;
   readonly fillWithBots: boolean;
   readonly isPrivate: boolean;
 }
@@ -32,6 +38,8 @@ export interface ChallengeView {
   readonly hostId: string;
   readonly options: ChallengeOptionsView;
   readonly players: readonly ChallengePlayerView[];
+  /** 지금 라운드 (1부터) */
+  readonly round: number;
   readonly seed: number;
   readonly startAt: number;
   readonly limitTicks: number;
