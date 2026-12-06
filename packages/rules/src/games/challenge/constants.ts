@@ -8,7 +8,10 @@ export const TICK_RATE = 60;
 export const TICK_MS = 1000 / TICK_RATE;
 
 export const CHALLENGE_LIMIT_SECONDS = [60, 90, 120] as const;
-export type ChallengeLimitSeconds = (typeof CHALLENGE_LIMIT_SECONDS)[number];
+/** 게임마다 고르는 제한 시간이 다르다 (러너·탑 쌓기 60/90/120, 높낮이 맞히기 30/45/60). 검증은 게임이 넘긴 선택지로 한다 */
+export type ChallengeLimitSeconds = number;
+/** 라운드 수 선택지의 기본 (한 판 = 한 번 진행). 여러 라운드를 하는 게임은 선택지를 따로 넘긴다 */
+export const CHALLENGE_ROUNDS_DEFAULT = [1] as const;
 /** 챌린지 게임은 8명까지 (2026-11-30, 이전 6명). 기본 인원 4명은 그대로 */
 export const CHALLENGE_MAX_PLAYERS = 8;
 

@@ -1,4 +1,4 @@
-import { bingo, bulls, gomoku, reversi, runner, thief, tower, yacht } from '@wmg/rules';
+import { highlow, bingo, bulls, gomoku, reversi, runner, thief, tower, yacht } from '@wmg/rules';
 import { describe, expect, it } from 'vitest';
 import {
   decideBalloon,
@@ -216,6 +216,24 @@ describe('탑 쌓기 가짜 사람 (tower.md TA-11)', () => {
   });
 });
 
+describe('높낮이 맞히기 가짜 사람 (highlow.md)', () => {
+  const start = { seed: 4242, startAt: 5000, serverNow: 1000, limitTicks: 30 * 60, tickMs: 1000 / 60 };
+
+  it('입력 기록은 서버가 다시 돌렸을 때 계획한 끝나는 틱과 같고, 진행 표시는 최장 연속이다', () => {
+    let a = 5;
+    const rand = () => {
+      a = (Math.imul(a, 1664525) + 1013904223) >>> 0;
+      return a / 4294967296;
+    };
+    const plan = planRun(start, 0.6, rand, 'highlow');
+    expect(highlow.validateInputs(plan.inputs, start.limitTicks)).toBe(true);
+    const again = highlow.simulate(new highlow.HighlowCourse(start.seed), plan.inputs, start.limitTicks);
+    expect(again.endTick).toBe(plan.endTick);
+    expect(plan.progress.length).toBeGreaterThan(0);
+    for (const p of plan.progress) expect(p.score).toBeLessThanOrEqual(again.score);
+  });
+});
+
 describe('최대 크기 방 (--big)', () => {
   it('사람 수가 정원 안이고, 정원은 룰의 최대 인원을 넘지 않는다', async () => {
     const { BIG_SHAPES } = await import('../loadtest/room.js');
@@ -227,6 +245,7 @@ describe('최대 크기 방 (--big)', () => {
       tower: 8,
       three_rolls: 8,
       lowest_unique: 12,
+      highlow: 8,
     };
     for (const [game, shape] of Object.entries(BIG_SHAPES)) {
       const max = shape?.options.maxPlayers as number;

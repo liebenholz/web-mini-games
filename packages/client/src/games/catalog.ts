@@ -201,6 +201,17 @@ export const CATALOG: readonly GameCatalogEntry[] = [
     status: 'available',
   },
   {
+    id: 'highlow',
+    name: '높낮이 맞히기',
+    tagline: '다음 카드가 높을지 낮을지 길게 이어 맞혀요',
+    lead: '모두 같은 순서의 카드를 각자 풀어요. 다음 카드가 높은지 낮은지 맞히고, 가장 길게 이어 맞힌 사람이 이겨요!',
+    players: '2~8명',
+    minutes: '1~5분',
+    category: 'challenge',
+    aliases: ['높낮이', '하이로우', '카드 맞히기', '다음 카드', '연속 맞히기', 'highlow', 'higher lower'],
+    status: 'available',
+  },
+  {
     id: 'runner',
     name: '장애물 달리기',
     tagline: '장애물을 뛰어넘어 가장 멀리 달려요',

@@ -4,18 +4,36 @@
  * 게임마다 다른 것은 끝난 이유(reason) 문자열뿐이다: 러너 crash, 탑 쌓기 miss. time과 no_record는 공통이다.
  */
 import { MIN_PLAYERS } from '../../room.js';
-import { CHALLENGE_LIMIT_SECONDS, type ChallengeLimitSeconds } from './constants.js';
+import {
+  CHALLENGE_LIMIT_SECONDS,
+  CHALLENGE_ROUNDS_DEFAULT,
+  type ChallengeLimitSeconds,
+} from './constants.js';
 
 export interface ChallengeRoomOptions {
   readonly maxPlayers: number;
   readonly limitSeconds: ChallengeLimitSeconds;
+  /** 라운드 수. 러너·탑 쌓기는 1 고정 (다른 값은 거부) */
+  readonly rounds: number;
   readonly fillWithBots: boolean;
   readonly isPrivate: boolean;
 }
 
+/** 게임이 받는 옵션 선택지 */
+export interface ChallengeOptionChoices {
+  readonly limitSeconds: readonly number[];
+  readonly rounds: readonly number[];
+}
+
+export const DEFAULT_CHALLENGE_CHOICES: ChallengeOptionChoices = {
+  limitSeconds: CHALLENGE_LIMIT_SECONDS,
+  rounds: CHALLENGE_ROUNDS_DEFAULT,
+};
+
 export const DEFAULT_CHALLENGE_OPTIONS: ChallengeRoomOptions = Object.freeze({
   maxPlayers: 4,
   limitSeconds: 90,
+  rounds: 1,
   fillWithBots: true,
   isPrivate: true,
 });
@@ -38,6 +56,7 @@ export function parseChallengeOptions(
   input: unknown,
   base: ChallengeRoomOptions,
   maxPlayersLimit: number,
+  choices: ChallengeOptionChoices = DEFAULT_CHALLENGE_CHOICES,
 ): ChallengeOptionsResult {
   if (input === undefined || input === null) return { ok: true, options: base };
   if (typeof input !== 'object' || Array.isArray(input))
@@ -51,9 +70,14 @@ export function parseChallengeOptions(
     next[field] = value;
   }
   if ('limitSeconds' in raw) {
-    if (!CHALLENGE_LIMIT_SECONDS.some((t) => t === raw.limitSeconds))
+    if (!choices.limitSeconds.some((t) => t === raw.limitSeconds))
       return { ok: false, code: 'INVALID_OPTIONS', field: 'limitSeconds' };
     next.limitSeconds = raw.limitSeconds as ChallengeLimitSeconds;
+  }
+  if ('rounds' in raw) {
+    if (!choices.rounds.some((r) => r === raw.rounds))
+      return { ok: false, code: 'INVALID_OPTIONS', field: 'rounds' };
+    next.rounds = raw.rounds as number;
   }
   if ('maxPlayers' in raw) {
     const v = raw.maxPlayers;
@@ -64,7 +88,8 @@ export function parseChallengeOptions(
   return { ok: true, options: Object.freeze(next) };
 }
 
-export type ChallengePhase = 'WAITING' | 'STARTING' | 'RUNNING' | 'GAME_OVER';
+/** ROUND_RESULT: 여러 라운드 게임에서 라운드가 끝나고 다음 라운드가 시작될 때까지 (결과 3초 + 카운트다운) */
+export type ChallengePhase = 'WAITING' | 'STARTING' | 'RUNNING' | 'ROUND_RESULT' | 'GAME_OVER';
 export type ReplaceReason = 'left' | 'disconnected' | 'returned';
 
 export interface ChallengeClientMessages {
@@ -86,9 +111,22 @@ export type ChallengeClientMessageType = keyof ChallengeClientMessages;
 export interface ChallengeRanking {
   readonly playerId: string;
   readonly score: number;
+  /** 순위 비교의 보조 값 (높낮이 맞히기의 총 정답 수). 쓰지 않는 게임은 0 */
+  readonly detail: number;
   readonly rank: number;
   /** 게임마다 정한 끝난 이유 | time | no_record */
   readonly reason: string;
+}
+
+/** 라운드가 끝났을 때 한 사람의 라운드 결과와 누적 */
+export interface ChallengeRoundEntry {
+  readonly playerId: string;
+  readonly score: number;
+  readonly detail: number;
+  readonly rank: number;
+  readonly reason: string;
+  readonly total: number;
+  readonly totalDetail: number;
 }
 
 export interface ChallengeServerMessages {
@@ -104,9 +142,23 @@ export interface ChallengeServerMessages {
     readonly serverNow: number;
     readonly limitTicks: number;
     readonly tickMs: number;
+    /** 지금 라운드 번호(1부터)와 전체 라운드 수 */
+    readonly round: number;
+    readonly rounds: number;
   };
   progress: { readonly playerId: string; readonly score: number };
-  run_end: { readonly playerId: string; readonly score: number; readonly reason: string };
+  run_end: {
+    readonly playerId: string;
+    readonly score: number;
+    readonly detail: number;
+    readonly reason: string;
+  };
+  /** 여러 라운드: 라운드가 끝났다. 라운드 순위와 누적 (다음 라운드는 새 run_start로 온다) */
+  round_end: {
+    readonly round: number;
+    readonly rounds: number;
+    readonly ranking: readonly ChallengeRoundEntry[];
+  };
   player_replaced: { readonly playerId: string; readonly nickname: string; readonly reason: ReplaceReason };
   game_over: { readonly ranking: readonly ChallengeRanking[] };
   error: { readonly code: string; readonly message: string };

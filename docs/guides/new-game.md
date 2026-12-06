@@ -140,6 +140,10 @@
 
 게임이 정하는 끝난 이유(`crash`, `miss` …)는 문자열이고 `time`(제한 시간까지)과 `no_record`(기록 없음)는 공통이다. 나머지 등록(카탈로그, 레지스트리, 카테고리 아이콘)은 4장과 같다.
 
+### 여러 라운드를 하는 챌린지 게임 (높낮이 맞히기)
+
+`ChallengeGame.optionChoices`로 제한 시간·라운드 수 선택지를 넘기면(없으면 60/90/120초, 1라운드) `ChallengeMatch`가 라운드를 반복한다: 라운드가 끝나면 `ROUND_RESULT` 단계에서 `round_end`(라운드 순위와 누적)를 알리고, 결과 시간 뒤 새 시드로 `run_start`를 다시 보낸다. 순위는 점수, 같으면 `detail`(보조 값, 예: 총 정답 수)이다. 게임은 `simulate`가 `score`와 `detail`을 돌려주기만 하면 된다. 입력 값 인코딩은 게임이 정한다(높낮이: 틱 × 2 + 선택).
+
 ## 4-2. 동시 행동 게임 (모두가 같은 라운드에 몰래 행동하고 한꺼번에 공개하는 게임)
 
 보물 찾기, 세 번 굴리기, 홀로 작은 수가 이 틀이다. `class <Id>Match extends SimultaneousMatch`를 쓰면 좌석 배정(`seatPlayers`), 라운드 열기(`openRound`: 참가자·roundId·마감), 마감 단발 타이머와 봇 틱(`armRound`), 행동 검증(`guardAction`), 시간 초과·autopilot(`countTimeout`, `giveBack`), 대기실 공통 훅을 `server/src/framework/game/SimultaneousMatch.ts`가 맡는다. 게임은 아래만 구현한다.

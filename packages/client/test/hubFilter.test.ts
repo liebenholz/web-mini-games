@@ -51,7 +51,7 @@ describe('메인 화면 검색·필터 (순수 계산)', () => {
     const c = categoryCounts(CATALOG);
     expect(c['']).toBe(CATALOG.length);
     expect(c.party).toBe(3);
-    expect(c.challenge).toBe(2);
+    expect(c.challenge).toBe(3);
     expect(c.board + c.card + c.dice + c.number + c.party + c.challenge).toBe(CATALOG.length);
   });
 });

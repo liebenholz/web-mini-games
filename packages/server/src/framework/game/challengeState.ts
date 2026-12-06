@@ -18,6 +18,11 @@ export const ChallengePlayerState = schema(
     /** -1 대기실, 0부터 게임 중 좌석 */
     seat: t.int8().default(-1),
     score: t.int32().default(0),
+    /** 순위 비교의 보조 값 (높낮이 맞히기의 총 정답 수). 쓰지 않는 게임은 0 */
+    detail: t.int32().default(0),
+    /** 여러 라운드: 지난 라운드까지의 누적 (이번 라운드가 끝나면 더해진다) */
+    total: t.int32().default(0),
+    totalDetail: t.int32().default(0),
     finished: t.boolean().default(false),
     /** 끝난 이유: crash | time | no_record (끝나기 전에는 빈 문자열) */
     reason: t.string().default(''),
@@ -33,6 +38,7 @@ export const ChallengeOptionsState = schema(
   {
     maxPlayers: t.uint8().default(4),
     limitSeconds: t.uint8().default(90),
+    rounds: t.uint8().default(1),
     fillWithBots: t.boolean().default(true),
     isPrivate: t.boolean().default(true),
   },
@@ -47,6 +53,8 @@ export const ChallengeState = schema(
     hostId: t.string().default(''),
     options: t.ref(ChallengeOptionsState).default(() => new ChallengeOptionsState()),
     players: t.map(ChallengePlayerState),
+    /** 지금 라운드 (1부터, 시작 전에는 0) */
+    round: t.uint8().default(0),
     seed: t.uint32().default(0),
     startAt: t.float64().default(0),
     limitTicks: t.uint16().default(0),

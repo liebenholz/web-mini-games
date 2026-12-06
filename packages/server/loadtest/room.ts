@@ -52,6 +52,7 @@ export const GAME_TYPES = [
   'tower',
   'three_rolls',
   'lowest_unique',
+  'highlow',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -77,6 +78,8 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   three_rolls: { humans: 3, options: { maxPlayers: 4, roundSeconds: 20, fillWithBots: true } },
   // 2026-12-01: 숫자. 3명 이상이어야 시작한다
   lowest_unique: { humans: 3, options: { maxPlayers: 5, rounds: 3, roundSeconds: 10, fillWithBots: true } },
+  // 2026-12-06: 챌린지 + 여러 라운드. 제한 30초(가장 짧게)
+  highlow: { humans: 3, options: { maxPlayers: 4, limitSeconds: 30, rounds: 1, fillWithBots: true } },
 };
 
 /**
@@ -94,6 +97,7 @@ export const BIG_SHAPES: Partial<Record<GameType, { humans: number; options: Rec
     options: { maxPlayers: 8, mode: 'survival', roundSeconds: 20, fillWithBots: true },
   },
   lowest_unique: { humans: 6, options: { maxPlayers: 12, rounds: 5, roundSeconds: 10, fillWithBots: true } },
+  highlow: { humans: 4, options: { maxPlayers: 8, limitSeconds: 30, rounds: 3, fillWithBots: true } },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -142,7 +146,7 @@ class Player {
   /** 풍선: 이번 차례에 불 횟수 */
   #pumpWant = 1;
   #pumpTurn = '';
-  #runPlanned = false;
+  #plannedSeed = -1;
   #timers: ReturnType<typeof setTimeout>[] = [];
   over = false;
 
@@ -196,7 +200,7 @@ class Player {
         if (p.playerId === this.myId) this.send('call_one_card', { windowId: p.windowId });
         break;
       case 'run_start':
-        if (this.game === 'runner' || this.game === 'tower') this.#startRun(p);
+        if (this.game === 'runner' || this.game === 'tower' || this.game === 'highlow') this.#startRun(p);
         break;
       case 'game_over':
         this.over = true;
@@ -215,8 +219,9 @@ class Player {
 
   /** 장애물 달리기: 입력 기록을 만들어 두고, 진행 표시와 finish를 시간에 맞춰 보낸다 (재접속하면 run_start가 또 오므로 한 번만) */
   #startRun(p: Record<string, unknown>): void {
-    if (this.#runPlanned) return;
-    this.#runPlanned = true;
+    // 같은 라운드의 run_start가 또 오면(재접속) 무시하고, 새 라운드(새 시드)면 다시 계획한다
+    if (this.#plannedSeed === Number(p.seed)) return;
+    this.#plannedSeed = Number(p.seed);
     const plan = planRun(
       {
         seed: Number(p.seed),
@@ -282,7 +287,7 @@ class Player {
         ? { key: 'auto_pairs', run: () => [{ type: 'auto_pairs', payload: {} }] }
         : null;
     // 장애물 달리기는 run_start를 받을 때 한 번에 계획한다 (#startRun)
-    if (this.game === 'runner' || this.game === 'tower') return null;
+    if (this.game === 'runner' || this.game === 'tower' || this.game === 'highlow') return null;
     if (this.game === 'treasure') {
       if (phase !== 'PICKING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);

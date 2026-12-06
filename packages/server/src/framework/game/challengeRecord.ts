@@ -26,6 +26,16 @@ export function toChallengeSummary(gameType: string, record: ChallengeRecord): G
       scores: players.map((p) => p.score),
       reasons: players.map((p) => p.reason),
       inputs: players.map((p) => [...p.inputs]),
+      // 여러 라운드(높낮이 맞히기): 라운드별 시드·입력·점수와 보조 값(총 정답 수)으로 판을 다시 돌릴 수 있다
+      ...(record.rounds > 1
+        ? {
+            rounds: record.rounds,
+            seeds: [...record.seeds],
+            roundInputs: players.map((p) => p.roundInputs.map((r) => [...r])),
+            roundScores: players.map((p) => [...p.roundScores]),
+          }
+        : {}),
+      details: players.map((p) => p.detail),
       mismatches: record.mismatches,
       hasBot: players.some((p) => p.isBot),
     },

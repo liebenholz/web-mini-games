@@ -310,6 +310,7 @@ const EXTRA_LABELS: Readonly<Record<string, { label: string; kind: 'rate' | 'avg
   avgAutoStands: { label: '시간 초과로 대신 확정(판당)', kind: 'avg', unit: '번' },
   avgAutoChoices: { label: '시간 초과로 대신 고른 숫자(판당)', kind: 'avg', unit: '개' },
   suddenDeathRate: { label: '서든데스까지 간 판', kind: 'rate' },
+  avgTopStreak: { label: '판의 최장 연속 평균', kind: 'avg', unit: '번' },
   avgTopFloors: { label: '판의 최고 층 수 평균', kind: 'avg', unit: '층' },
   capRate: { label: '제한 시간까지 달린 사람이 있는 판', kind: 'rate' },
   avgNoRecord: { label: '기록을 못 받은 사람(판당)', kind: 'avg', unit: '명' },

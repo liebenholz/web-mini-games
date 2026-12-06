@@ -9,6 +9,7 @@ import {
   bulls,
   doubt,
   gomoku,
+  highlow,
   lowestUnique,
   oneCard,
   reversi,
@@ -276,7 +277,7 @@ export interface RunPlan {
 }
 
 /** 챌린지 게임 이름 (방 종류) */
-export type ChallengeGameType = 'runner' | 'tower';
+export type ChallengeGameType = 'runner' | 'tower' | 'highlow';
 
 /**
  * run_start를 받은 가짜 사람의 달리기 계획. 서버 봇과 같은 룰(러너 botRun, 탑 쌓기 towerBot)로 입력을 만들고,
@@ -297,7 +298,12 @@ export function planRun(
   let inputs: readonly number[];
   let result: { endTick: number };
   let scoreAt: (tick: number) => number;
-  if (game === 'tower') {
+  if (game === 'highlow') {
+    const run = highlow.highlowBot(new highlow.HighlowCourse(start.seed), start.limitTicks, skill, rand);
+    inputs = run.inputs;
+    result = run.result;
+    scoreAt = run.bestAt;
+  } else if (game === 'tower') {
     const run = tower.towerBot(new tower.TowerCourse(start.seed), start.limitTicks, skill, rand);
     inputs = run.inputs;
     result = run.result;
