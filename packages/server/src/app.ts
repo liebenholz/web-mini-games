@@ -15,6 +15,7 @@ import {
   threeRolls,
   highlow,
   lowestUnique,
+  duel,
   runner,
   tower,
   doubt,
@@ -35,6 +36,7 @@ import { UpdownRoom } from './games/updown-bomb/UpdownRoom.js';
 import { BalloonRoom } from './games/balloon/BalloonRoom.js';
 import { RunnerRoom } from './games/runner/RunnerRoom.js';
 import { HighlowRoom } from './games/highlow/HighlowRoom.js';
+import { DuelRoom } from './games/duel/DuelRoom.js';
 import { LowestUniqueRoom } from './games/lowest-unique/LowestUniqueRoom.js';
 import { ThreeRollsRoom } from './games/three-rolls/ThreeRollsRoom.js';
 import { TowerRoom } from './games/tower/TowerRoom.js';
@@ -143,6 +145,7 @@ export function createGameServer({
       [treasure.TREASURE_ROOM_TYPE]: defineRoom(TreasureRoom),
       [threeRolls.THREE_ROLLS_ROOM_TYPE]: defineRoom(ThreeRollsRoom),
       [lowestUnique.LOWEST_UNIQUE_ROOM_TYPE]: defineRoom(LowestUniqueRoom),
+      [duel.DUEL_ROOM_TYPE]: defineRoom(DuelRoom),
       [highlow.HIGHLOW_ROOM_TYPE]: defineRoom(HighlowRoom),
       [runner.RUNNER_ROOM_TYPE]: defineRoom(RunnerRoom),
       [tower.TOWER_ROOM_TYPE]: defineRoom(TowerRoom),

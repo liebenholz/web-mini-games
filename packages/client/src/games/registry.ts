@@ -6,6 +6,7 @@ import {
   threeRolls,
   highlow,
   lowestUnique,
+  duel,
   doubt,
   bingo,
   yacht,
@@ -27,6 +28,7 @@ import { reversiRules } from './reversi/rules.js';
 import { updownRules } from './updown-bomb/rules.js';
 import { balloonRules } from './balloon/rules.js';
 import { highlowRules } from './highlow/rules.js';
+import { duelRules } from './duel/rules.js';
 import { lowestUniqueRules } from './lowest-unique/rules.js';
 import { threeRollsRules } from './three-rolls/rules.js';
 import { treasureRules } from './treasure/rules.js';
@@ -98,6 +100,11 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
     roomType: highlow.HIGHLOW_ROOM_TYPE,
     rules: highlowRules,
     loadFlow: () => import('./highlow/flow.js').then((m) => asFlow(m.highlowFlow)),
+  },
+  duel: {
+    roomType: duel.DUEL_ROOM_TYPE,
+    rules: duelRules,
+    loadFlow: () => import('./duel/flow.js').then((m) => asFlow(m.duelFlow)),
   },
   'lowest-unique': {
     roomType: lowestUnique.LOWEST_UNIQUE_ROOM_TYPE,

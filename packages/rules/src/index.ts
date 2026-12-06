@@ -32,6 +32,9 @@ export * as highlow from './games/highlow/index.js';
 /** 홀로 작은 수 룰 엔진 (docs/specs/lowest-unique.md): lowestUnique.resolveRound(...) */
 export * as lowestUnique from './games/lowest-unique/index.js';
 
+/** 사선 결투 룰 엔진 (docs/specs/duel.md): duel.resolveRound(...) */
+export * as duel from './games/duel/index.js';
+
 /** 세 번 굴리기 룰 엔진 (docs/specs/three-rolls.md): threeRolls.applyReroll(...) */
 export * as threeRolls from './games/three-rolls/index.js';
 

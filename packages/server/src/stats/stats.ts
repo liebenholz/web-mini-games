@@ -125,6 +125,11 @@ export function finalizeMetrics(raw: RawGameMetrics): GameMetrics {
       extra.suddenDeathRate = rate(raw.forcedGames);
       extra.avgAutoChoices = avg(raw.autoMoves, n);
       break;
+    case 'duel':
+      extra.avgRounds = avg(raw.movesSum, n);
+      extra.roundCapRate = rate(raw.forcedGames);
+      extra.avgAutoAims = avg(raw.autoMoves, n);
+      break;
     case 'three_rolls':
       extra.avgRounds = avg(raw.movesSum, n);
       extra.redoRate = rate(raw.forcedGames);

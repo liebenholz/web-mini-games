@@ -15,6 +15,7 @@ import {
   decideGomoku,
   decideLiars,
   decideLowestUnique,
+  decideDuel,
   decideOneCard,
   decideReversi,
   decideThief,
@@ -53,6 +54,7 @@ export const GAME_TYPES = [
   'three_rolls',
   'lowest_unique',
   'highlow',
+  'duel',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -80,6 +82,8 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   lowest_unique: { humans: 3, options: { maxPlayers: 5, rounds: 3, roundSeconds: 10, fillWithBots: true } },
   // 2026-12-06: 챌린지 + 여러 라운드. 제한 30초(가장 짧게)
   highlow: { humans: 3, options: { maxPlayers: 4, limitSeconds: 30, rounds: 1, fillWithBots: true } },
+  // 2026-12-06: 보드. 라운드 시간 20초(가장 짧게), 상한 8
+  duel: { humans: 3, options: { maxPlayers: 4, roundSeconds: 20, maxRounds: 8, fillWithBots: true } },
 };
 
 /**
@@ -98,6 +102,10 @@ export const BIG_SHAPES: Partial<Record<GameType, { humans: number; options: Rec
   },
   lowest_unique: { humans: 6, options: { maxPlayers: 12, rounds: 5, roundSeconds: 10, fillWithBots: true } },
   highlow: { humans: 4, options: { maxPlayers: 8, limitSeconds: 30, rounds: 3, fillWithBots: true } },
+  duel: {
+    humans: 4,
+    options: { maxPlayers: 8, boardSize: 11, roundSeconds: 20, maxRounds: 8, fillWithBots: true },
+  },
 };
 
 /** 부하용 게스트 ID 접두어. 끝난 뒤 이 접두어로 DB 기록을 지운다 */
@@ -297,6 +305,12 @@ class Player {
       if (phase !== 'CHOOSING' || !me || !me.inRound || me.locked) return null;
       const roundId = String(s.roundId);
       return one(`choose:${roundId}`, () => decideLowestUnique(roundId, Number(s.range), Math.random()));
+    }
+    if (this.game === 'duel') {
+      if (phase !== 'CHOOSING' || !me || !me.inRound || me.locked) return null;
+      const roundId = String(s.roundId);
+      const size = Number((s.options as { boardSize: number }).boardSize);
+      return { key: `aim:${roundId}`, run: () => decideDuel(roundId, size, Math.random(), Math.random()) };
     }
     if (this.game === 'three_rolls') {
       const r = this.#rolls;
