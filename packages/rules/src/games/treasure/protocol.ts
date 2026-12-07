@@ -3,6 +3,7 @@
  * 공통 대기실 메시지(set_ready … leave_room)는 다른 게임과 같은 이름과 형태를 쓴다.
  */
 import { MIN_PLAYERS } from '../../room.js';
+import { isTreasureMode, type TreasureMode } from './game.js';
 
 /** 서버 방 종류 (ADR 0002). 주소 이름은 treasure */
 export const TREASURE_ROOM_TYPE = 'treasure';
@@ -15,6 +16,8 @@ export type TreasurePickSeconds = (typeof TREASURE_PICK_SECONDS)[number];
 export interface TreasureRoomOptions {
   readonly maxPlayers: number;
   readonly pickSeconds: TreasurePickSeconds;
+  /** BH-30: 판 방식 (기본 free) */
+  readonly mode: TreasureMode;
   readonly fillWithBots: boolean;
   readonly isPrivate: boolean;
 }
@@ -22,6 +25,7 @@ export interface TreasureRoomOptions {
 export const DEFAULT_TREASURE_OPTIONS: TreasureRoomOptions = Object.freeze({
   maxPlayers: 6,
   pickSeconds: 15,
+  mode: 'free',
   fillWithBots: true,
   isPrivate: true,
 });
@@ -56,6 +60,10 @@ export function parseTreasureOptions(
     if (!TREASURE_PICK_SECONDS.some((t) => t === raw.pickSeconds))
       return { ok: false, code: 'INVALID_OPTIONS', field: 'pickSeconds' };
     next.pickSeconds = raw.pickSeconds as TreasurePickSeconds;
+  }
+  if ('mode' in raw) {
+    if (!isTreasureMode(raw.mode)) return { ok: false, code: 'INVALID_OPTIONS', field: 'mode' };
+    next.mode = raw.mode;
   }
   if ('maxPlayers' in raw) {
     const v = raw.maxPlayers;
@@ -99,6 +107,8 @@ export interface TreasureServerMessages {
     readonly deadline: number;
     readonly serverNow: number;
     readonly replay: number;
+    /** BH-30: 이 판의 방식 */
+    readonly mode: TreasureMode;
   };
   /** 본인에게만: 서버가 받아 둔 내 선택 (BH-21) */
   your_pick: { readonly roundId: string; readonly x: number; readonly y: number; readonly locked: boolean };

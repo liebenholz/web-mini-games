@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>보물 찾기 · 자유 위치 시안</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --surface-2: #efedf8;
+        --line: #e6e3f1;
+        --line-strong: #d3cfe5;
+        --ink: #1d1b2c;
+        --ink-2: #4d4a63;
+        --ink-3: #66637d;
+        --accent: #6a4df4;
+        --accent-soft: #f2efff;
+        --danger: #c8303f;
+        --success: #11795f;
+        --p5-bg: #fff1bf;
+        --p5-fg: #775600;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        color: var(--ink);
+        background: #f6f5fb;
+        display: flex;
+        justify-content: center;
+      }
+      .phone {
+        width: 360px;
+        min-height: 780px;
+        background: var(--bg);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 800;
+      }
+      .top small {
+        color: var(--ink-3);
+        font-weight: 600;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--accent-soft);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 62%;
+        background: var(--accent);
+      }
+      .hint {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+      .board-wrap {
+        position: relative;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 8px;
+      }
+      .board {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        background: var(--surface-2);
+        touch-action: none;
+        cursor: crosshair;
+        overflow: hidden;
+      }
+      .board.guide {
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 11.111% 11.111%;
+      }
+      .board.locked {
+        cursor: default;
+        opacity: 0.95;
+      }
+      .pt {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        border: 3px solid var(--accent);
+        box-shadow: 0 0 0 4px rgba(106, 77, 244, 0.18);
+        pointer-events: none;
+      }
+      .pt.locked {
+        background: var(--accent);
+        border-color: #fff;
+        box-shadow: 0 0 0 3px var(--accent);
+      }
+      .pt::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 4px;
+        height: 4px;
+        margin: -2px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .pt.locked::after {
+        background: #fff;
+      }
+      .mag {
+        position: absolute;
+        width: 88px;
+        height: 88px;
+        margin: -132px 0 0 -44px;
+        border-radius: 50%;
+        border: 3px solid var(--accent);
+        background: var(--bg);
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(29, 27, 44, 0.25);
+        pointer-events: none;
+        display: none;
+      }
+      .mag.on {
+        display: block;
+      }
+      .mag .in {
+        position: absolute;
+        inset: 0;
+        background-color: var(--surface-2);
+        background-image:
+          linear-gradient(var(--line-strong) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
+        background-size: 10px 10px;
+      }
+      .mag::before,
+      .mag::after {
+        content: '';
+        position: absolute;
+        background: var(--accent);
+        z-index: 2;
+      }
+      .mag::before {
+        left: 50%;
+        top: 14px;
+        bottom: 14px;
+        width: 1px;
+      }
+      .mag::after {
+        top: 50%;
+        left: 14px;
+        right: 14px;
+        height: 1px;
+      }
+      .mag b {
+        position: absolute;
+        bottom: 6px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 0.625rem;
+        color: var(--ink-2);
+        z-index: 3;
+        background: rgba(255, 255, 255, 0.8);
+      }
+      .edge {
+        position: absolute;
+        font-size: 0.6875rem;
+        color: var(--ink-3);
+        font-weight: 600;
+      }
+      .read {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--accent-soft);
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .read span {
+        font-variant-numeric: tabular-nums;
+      }
+      .btn {
+        min-height: 52px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 1.0625rem;
+        font-weight: 800;
+      }
+      .btn:disabled {
+        background: var(--surface-2);
+        color: var(--ink-3);
+      }
+      .btn.ghost {
+        background: var(--surface-2);
+        color: var(--ink);
+        min-height: 40px;
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        border-radius: 999px;
+        background: var(--surface-2);
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+      .chip.ok {
+        background: #dcf4ea;
+        color: var(--success);
+      }
+      .gem {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        margin: -15px 0 0 -15px;
+        border-radius: 8px;
+        background: var(--p5-bg);
+        color: var(--p5-fg);
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        box-shadow: 0 0 0 3px var(--p5-fg);
+        transform: rotate(45deg);
+      }
+      .gem span {
+        transform: rotate(-45deg);
+      }
+      .dot {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 0.6875rem;
+        font-weight: 800;
+        border: 2px solid #fff;
+      }
+      .dot.win {
+        box-shadow: 0 0 0 3px var(--danger);
+      }
+      svg.l {
+        position: absolute;
+        inset: 8px;
+        width: calc(100% - 16px);
+        height: auto;
+        aspect-ratio: 1;
+        pointer-events: none;
+      }
+      .rank {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 6px 12px;
+        font-size: 0.875rem;
+      }
+      .rank div {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .rank div:last-child {
+        border: 0;
+      }
+      .rank .w {
+        color: var(--danger);
+        font-weight: 800;
+      }
+      .tools {
+        display: flex;
+        gap: 6px;
+      }
+      .tools .btn {
+        flex: 1;
+      }
+      .memo {
+        font-size: 0.75rem;
+        color: var(--ink-3);
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <div class="top"><span>보물 찾기</span><small id="round">1 / 1판 · 6명</small></div>
+      <div class="bar"><i></i></div>
+      <div class="chips" id="chips"></div>
+      <div class="hint" id="hint">판을 눌러 점을 놓고, 손가락을 떼기 전에 끌어서 맞추세요.</div>
+
+      <div class="board-wrap" id="wrap">
+        <div class="board guide" id="board"></div>
+        <div class="mag" id="mag">
+          <div class="in"></div>
+          <b id="magb"></b>
+        </div>
+      </div>
+
+      <div class="read"><span id="coord">점을 놓아 주세요</span><span id="dist"></span></div>
+      <button class="btn" id="ok" disabled>확정</button>
+      <div class="tools">
+        <button class="btn ghost" id="g">안내선 끄기</button>
+        <button class="btn ghost" id="demo">공개 화면 보기</button>
+        <button class="btn ghost" id="reset">다시</button>
+      </div>
+      <div class="memo">
+        키보드: 방향키 10 이동 · Shift+방향키 1 · Enter 확정. 안내선은 보기용이고 판정에는 쓰지 않습니다. 좌표
+        0~1000, 거리는 한 변 9칸 기준으로 환산해 표시.
+      </div>
+    </div>
+
+    <script>
+      const board = document.getElementById('board'),
+        mag = document.getElementById('mag'),
+        magb = document.getElementById('magb');
+      const coord = document.getElementById('coord'),
+        ok = document.getElementById('ok'),
+        hint = document.getElementById('hint');
+      let pt = null,
+        locked = false,
+        el = null;
+      const players = [
+        ['나', '#6a4df4', null],
+        ['민', '#0e8a6b', [220, 300]],
+        ['서', '#c8303f', [780, 180]],
+        ['지', '#b86a00', [610, 700]],
+        ['하', '#2563c9', [300, 820]],
+        ['도', '#7a3fa0', [900, 560]],
+      ];
+      const chips = document.getElementById('chips');
+      players.forEach((p, i) => {
+        const c = document.createElement('span');
+        c.className = 'chip' + (i && i % 2 ? ' ok' : '');
+        c.textContent = p[0] + (i && i % 2 ? ' ✓' : '');
+        chips.appendChild(c);
+      });
+      function clamp(v) {
+        return Math.max(0, Math.min(1000, Math.round(v)));
+      }
+      function draw() {
+        board.querySelectorAll('.pt').forEach((n) => n.remove());
+        if (!pt) {
+          coord.textContent = '점을 놓아 주세요';
+          return;
+        }
+        el = document.createElement('div');
+        el.className = 'pt' + (locked ? ' locked' : '');
+        el.style.left = pt[0] / 10 + '%';
+        el.style.top = pt[1] / 10 + '%';
+        board.appendChild(el);
+        coord.textContent = '가로 ' + pt[0] + ' · 세로 ' + pt[1];
+        ok.disabled = locked;
+      }
+      function place(e) {
+        if (locked) return;
+        const r = board.getBoundingClientRect();
+        pt = [clamp(((e.clientX - r.left) / r.width) * 1000), clamp(((e.clientY - r.top) / r.height) * 1000)];
+        draw();
+        const w = document.getElementById('wrap').getBoundingClientRect();
+        mag.style.left = r.left - w.left + (pt[0] / 1000) * r.width + 'px';
+        mag.style.top = r.top - w.top + (pt[1] / 1000) * r.height + 'px';
+        mag.classList.add('on');
+        magb.textContent = pt[0] + ', ' + pt[1];
+      }
+      let down = false;
+      board.addEventListener('pointerdown', (e) => {
+        down = true;
+        board.setPointerCapture(e.pointerId);
+        place(e);
+      });
+      board.addEventListener('pointermove', (e) => {
+        if (down) place(e);
+      });
+      board.addEventListener('pointerup', () => {
+        down = false;
+        mag.classList.remove('on');
+      });
+      ok.onclick = () => {
+        locked = true;
+        board.classList.add('locked');
+        hint.textContent = '확정했어요. 다른 사람을 기다리는 중…';
+        draw();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (locked) return;
+        const s = e.shiftKey ? 1 : 10;
+        const d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+        if (d) {
+          pt = pt || [500, 500];
+          pt = [clamp(pt[0] + d[0]), clamp(pt[1] + d[1])];
+          draw();
+          e.preventDefault();
+        }
+        if (e.key === 'Enter' && pt) ok.click();
+      });
+      document.getElementById('g').onclick = (e) => {
+        board.classList.toggle('guide');
+        e.target.textContent = board.classList.contains('guide') ? '안내선 끄기' : '안내선 켜기';
+      };
+      document.getElementById('reset').onclick = () => {
+        location.reload();
+      };
+      document.getElementById('demo').onclick = () => {
+        if (!pt) pt = [430, 470];
+        locked = true;
+        board.classList.add('locked');
+        mag.classList.remove('on');
+        board.innerHTML = '';
+        const T = [520, 440];
+        const all = players.map((p, i) => ({ n: p[0], c: p[1], pos: i ? p[2] : pt }));
+        all.forEach((a) => (a.d = Math.hypot(a.pos[0] - T[0], a.pos[1] - T[1])));
+        const best = Math.min(...all.map((a) => a.d));
+        const ns = 'http://www.w3.org/2000/svg',
+          svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 1000 1000');
+        svg.setAttribute('class', 'l');
+        all.forEach((a) => {
+          const l = document.createElementNS(ns, 'line');
+          l.setAttribute('x1', a.pos[0]);
+          l.setAttribute('y1', a.pos[1]);
+          l.setAttribute('x2', T[0]);
+          l.setAttribute('y2', T[1]);
+          l.setAttribute('stroke', a.c);
+          l.setAttribute('stroke-width', '4');
+          l.setAttribute('stroke-dasharray', '12 10');
+          l.setAttribute('opacity', a.d === best ? '1' : '.45');
+          svg.appendChild(l);
+        });
+        board.appendChild(svg);
+        const g = document.createElement('div');
+        g.className = 'gem';
+        g.style.left = T[0] / 10 + '%';
+        g.style.top = T[1] / 10 + '%';
+        g.innerHTML = '<span>◆</span>';
+        board.appendChild(g);
+        all.forEach((a) => {
+          const d = document.createElement('div');
+          d.className = 'dot' + (a.d === best ? ' win' : '');
+          d.style.background = a.c;
+          d.style.left = a.pos[0] / 10 + '%';
+          d.style.top = a.pos[1] / 10 + '%';
+          d.textContent = a.n;
+          board.appendChild(d);
+        });
+        const sorted = [...all].sort((a, b) => a.d - b.d);
+        hint.textContent = sorted[0].n + ' 님이 보물에 가장 가까워요!';
+        coord.textContent = '보물 ' + T[0] + ', ' + T[1];
+        document.getElementById('dist').textContent = '';
+        ok.style.display = 'none';
+        const r = document.createElement('div');
+        r.className = 'rank';
+        sorted.forEach((a, i) => {
+          const row = document.createElement('div');
+          row.innerHTML =
+            '<span>' +
+            (i + 1) +
+            '. ' +
+            a.n +
+            '</span><span class="' +
+            (i ? '' : 'w') +
+            '">' +
+            ((a.d / 1000) * 9).toFixed(1) +
+            '칸</span>';
+          r.appendChild(row);
+        });
+        document.querySelector('.phone').insertBefore(r, document.querySelector('.tools'));
+      };
+    </script>
+  </body>
+</html>
