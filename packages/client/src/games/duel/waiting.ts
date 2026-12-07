@@ -8,9 +8,12 @@ const PLAYER_CHOICES = Array.from(
   (_, i) => duel.DUEL_MIN_PLAYERS + i,
 );
 
-/** "최대 4명 · 9×9 · 30초" */
+const BODY_NAMES: Record<duel.DuelBody, string> = { 25: '작게', 40: '보통', 60: '크게' };
+
+/** "최대 4명 · 자유 위치 · 몸 보통 · 30초" / "최대 4명 · 9×9 · 30초" */
 export function optionsSummary(o: DuelOptionsView): string {
-  return `최대 ${o.maxPlayers}명 · ${o.boardSize}×${o.boardSize} · ${o.roundSeconds}초`;
+  const where = o.mode === 'free' ? `자유 위치 · 몸 ${BODY_NAMES[o.body]}` : `${o.boardSize}×${o.boardSize}`;
+  return `최대 ${o.maxPlayers}명 · ${where} · ${o.roundSeconds}초`;
 }
 
 /** 사선 결투 대기실 (duel.md 3장). 공통 대기실에 옵션(판 크기, 시간, 라운드 상한, 최대 인원)만 넘긴다 */
@@ -37,13 +40,30 @@ export function renderDuelWaiting(
     summary: optionsSummary(o),
     optionControls: [
       segmented(
-        '판 크기',
-        duel.DUEL_BOARD_SIZES,
-        o.boardSize,
+        '판 방식 · 자유 위치는 판 위 아무 곳에 서요',
+        duel.DUEL_MODES,
+        o.mode,
         isHost,
-        (v) => setOptions({ boardSize: v }),
-        (v) => `${v}×${v}`,
+        (v) => setOptions({ mode: v }),
+        (v) => (v === 'free' ? '자유 위치' : '칸'),
       ),
+      o.mode === 'free'
+        ? segmented(
+            '몸 크기 · 클수록 사선에 잘 맞아요',
+            duel.DUEL_BODIES,
+            o.body,
+            isHost,
+            (v) => setOptions({ body: v }),
+            (v) => BODY_NAMES[v],
+          )
+        : segmented(
+            '판 크기',
+            duel.DUEL_BOARD_SIZES,
+            o.boardSize,
+            isHost,
+            (v) => setOptions({ boardSize: v }),
+            (v) => `${v}×${v}`,
+          ),
       segmented('라운드 시간(초)', duel.DUEL_ROUND_SECONDS, o.roundSeconds, isHost, (v) =>
         setOptions({ roundSeconds: v }),
       ),

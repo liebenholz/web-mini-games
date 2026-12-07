@@ -7445,3 +7445,97 @@ button.bg-c {
   position: absolute;
   inset: 0;
 }
+
+/* ───── 사선 결투 자유 위치·방향 모드 (duel.md 13장, 시안 2026-12-07) ───── */
+.du-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.du-tab {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.du-tab.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.du-tab:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.du-free-wrap {
+  position: relative;
+}
+
+.du-free {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background-color: var(--surface-2);
+  /* 안내선은 보기용: 9×9 눈금 (판정에는 쓰지 않는다) */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 11.111% 11.111%;
+  touch-action: none;
+  cursor: crosshair;
+  /* 가장자리의 몸과 고리가 잘리지 않게 넘침을 허용한다 */
+  overflow: visible;
+  user-select: none;
+}
+
+.du-free.off {
+  cursor: default;
+}
+
+.du-free:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--focus) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.du-fsvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.du-mag {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -150%);
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.du-mag.below {
+  transform: translate(-50%, 60%);
+}
+
+.du-mag[hidden] {
+  display: none;
+}
+
+.du-ray.free {
+  stroke-width: 5;
+}

@@ -635,7 +635,7 @@ describe('DuelRoom 통합 (duel.md)', () => {
     const room = await colyseus.sdk.create('duel', {
       guestId: newGuest(),
       nickname: '방장',
-      options: { fillWithBots: false, roundSeconds: 30 },
+      options: { fillWithBots: false, roundSeconds: 30, mode: 'grid' },
     });
     const host = spy(room);
     await waitFor(() => host.playerId !== '');

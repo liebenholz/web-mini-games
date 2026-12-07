@@ -2,7 +2,15 @@
  * 사선 결투 방 옵션과 메시지 타입 (docs/specs/duel.md 3장, 5장).
  * 공통 대기실 메시지(set_ready … leave_room)는 다른 게임과 같은 이름과 형태를 쓴다.
  */
-import { DUEL_BOARD_SIZES, DUEL_MIN_PLAYERS, type DuelBoardSize } from './game.js';
+import {
+  DUEL_BOARD_SIZES,
+  DUEL_BODIES,
+  DUEL_MIN_PLAYERS,
+  DUEL_MODES,
+  type DuelBody,
+  type DuelBoardSize,
+  type DuelMode,
+} from './game.js';
 
 /** 서버 방 종류 (ADR 0002). 주소 이름은 duel */
 export const DUEL_ROOM_TYPE = 'duel';
@@ -16,6 +24,10 @@ export const DUEL_MAX_ROUNDS = [8, 12, 20] as const;
 export type DuelMaxRounds = (typeof DUEL_MAX_ROUNDS)[number];
 
 export interface DuelRoomOptions {
+  /** DU-30: 자유 위치(free, 기본) / 칸(grid) */
+  readonly mode: DuelMode;
+  /** DU-36: 몸 반지름 (자유 모드에서만 쓴다) */
+  readonly body: DuelBody;
   readonly maxPlayers: number;
   readonly boardSize: DuelBoardSize;
   readonly roundSeconds: DuelRoundSeconds;
@@ -25,6 +37,8 @@ export interface DuelRoomOptions {
 }
 
 export const DEFAULT_DUEL_OPTIONS: DuelRoomOptions = Object.freeze({
+  mode: 'free',
+  body: 40,
   maxPlayers: 4,
   boardSize: 9,
   roundSeconds: 30,
@@ -43,6 +57,8 @@ export type DuelOptionsResult =
 
 const BOOLEAN_FIELDS = ['fillWithBots', 'isPrivate'] as const;
 const CHOICE_FIELDS = [
+  ['mode', DUEL_MODES],
+  ['body', DUEL_BODIES],
   ['boardSize', DUEL_BOARD_SIZES],
   ['roundSeconds', DUEL_ROUND_SECONDS],
   ['maxRounds', DUEL_MAX_ROUNDS],
@@ -91,7 +107,16 @@ export interface DuelClientMessages {
   rematch: Record<string, never>;
   leave_room: Record<string, never>;
   /** DU-02: 확정 전에는 몇 번이든 바꿀 수 있다 */
-  aim: { readonly x: number; readonly y: number; readonly dir: number; readonly roundId: string };
+  aim: {
+    readonly x: number;
+    readonly y: number;
+    /** 칸 모드: 방향 0~7 */
+    readonly dir?: number;
+    /** 자유 모드: 겨냥점 (DU-31) */
+    readonly tx?: number;
+    readonly ty?: number;
+    readonly roundId: string;
+  };
   /** DU-02: 확정하면 잠긴다 */
   lock_aim: { readonly roundId: string };
 }
@@ -101,7 +126,11 @@ export interface RevealedAim {
   readonly playerId: string;
   readonly x: number;
   readonly y: number;
+  /** 칸 모드의 방향 (자유 모드는 -1) */
   readonly dir: number;
+  /** 자유 모드의 겨냥점 (칸 모드는 -1) */
+  readonly tx: number;
+  readonly ty: number;
   /** 시간 초과로 서버가 채워 확정했다 (DU-08) */
   readonly isAuto: boolean;
   /** 이번 판정에서 맞았다 (무효 라운드면 모두 false) */
@@ -114,6 +143,9 @@ export interface DuelServerMessages {
     readonly roundId: string;
     readonly round: number;
     readonly participants: readonly string[];
+    readonly mode: DuelMode;
+    /** 자유 모드의 몸 반지름 */
+    readonly body: number;
     readonly deadline: number;
     readonly serverNow: number;
   };
@@ -123,6 +155,8 @@ export interface DuelServerMessages {
     readonly x: number;
     readonly y: number;
     readonly dir: number;
+    readonly tx: number;
+    readonly ty: number;
     readonly locked: boolean;
   };
   aim_locked: { readonly playerId: string };
@@ -131,6 +165,8 @@ export interface DuelServerMessages {
     readonly round: number;
     readonly aims: readonly RevealedAim[];
     readonly eliminated: readonly string[];
+    /** 누가 누구를 맞혔는가 (연출용, 무효 라운드에서도 보낸다) */
+    readonly hits: readonly { readonly by: string; readonly target: string }[];
     readonly voided: boolean;
   };
   player_replaced: { readonly playerId: string; readonly nickname: string; readonly reason: ReplaceReason };

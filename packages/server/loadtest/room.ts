@@ -83,7 +83,11 @@ export const ROOM_SHAPES: Record<GameType, { humans: number; options: Record<str
   // 2026-12-06: 챌린지 + 여러 라운드. 제한 30초(가장 짧게)
   highlow: { humans: 3, options: { maxPlayers: 4, limitSeconds: 30, rounds: 1, fillWithBots: true } },
   // 2026-12-06: 보드. 라운드 시간 20초(가장 짧게), 상한 8
-  duel: { humans: 3, options: { maxPlayers: 4, roundSeconds: 20, maxRounds: 8, fillWithBots: true } },
+  // 부하 시험 에이전트는 칸 모드 aim(x, y, dir)을 보낸다. 기본이 자유 위치로 바뀌어도 칸 모드로 고정한다
+  duel: {
+    humans: 3,
+    options: { mode: 'grid', maxPlayers: 4, roundSeconds: 20, maxRounds: 8, fillWithBots: true },
+  },
 };
 
 /**

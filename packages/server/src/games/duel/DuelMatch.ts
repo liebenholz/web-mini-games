@@ -11,7 +11,7 @@ import { SimultaneousMatch, type SimultaneousMember } from '../../framework/game
 import type { Rng } from '../../framework/rng.js';
 import type { Scheduler } from '../../framework/scheduler.js';
 import type { Timing } from '../liars-dice/LiarsDiceMatch.js';
-import { DuelAimState, DuelPlayerState, DuelState } from './state.js';
+import { DuelAimState, DuelHitState, DuelPlayerState, DuelState } from './state.js';
 
 export type { HandleResult, JoinResult } from '../../framework/game/LobbyMatch.js';
 
@@ -64,10 +64,19 @@ export interface DuelDeps {
 
 type Member = SimultaneousMember<DuelPlayerState>;
 
-interface Pick extends duel.Aim {
+/** 칸 모드는 x·y·dir(tx·ty는 -1), 자유 모드는 x·y·tx·ty(dir은 -1) */
+interface Pick {
+  x: number;
+  y: number;
+  dir: number;
+  tx: number;
+  ty: number;
   locked: boolean;
   isAuto: boolean;
 }
+
+/** 확정 전 선택의 값 부분 */
+type AimValue = Pick;
 
 /**
  * 사선 결투 한 방의 진행 (docs/specs/duel.md). 대기실·좌석·이탈·리매치는 LobbyMatch(ADR 0003)가,
@@ -114,6 +123,8 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
   protected writeOptions(): void {
     const o = this.state.options;
     const v = this.opts;
+    o.mode = v.mode;
+    o.body = v.body;
     o.maxPlayers = v.maxPlayers;
     o.boardSize = v.boardSize;
     o.roundSeconds = v.roundSeconds;
@@ -140,6 +151,8 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
       x: p?.x ?? -1,
       y: p?.y ?? -1,
       dir: p?.dir ?? -1,
+      tx: p?.tx ?? -1,
+      ty: p?.ty ?? -1,
       locked: p?.locked ?? false,
     });
   }
@@ -180,9 +193,18 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
 
   /** DU-11: 봇(과 봇이 이어받은 자리)은 지연 뒤 합법 선택을 하고 확정한다 */
   protected botAct(m: Member): void {
+    this.#lock(m, this.#randomAim(), m.controller === 'autopilot');
+  }
+
+  /** DU-11, DU-39: 모드에 맞는 무작위 합법 선택 (봇과 시간 초과 채우기) */
+  #randomAim(): AimValue {
     const roll = () => this.rng.int(ROLL_SCALE) / ROLL_SCALE;
+    if (this.opts.mode === 'free') {
+      const a = duel.botFreeAim(roll(), roll(), roll(), roll());
+      return { x: a.x, y: a.y, dir: -1, tx: a.tx, ty: a.ty, locked: false, isAuto: false };
+    }
     const a = duel.botAim(this.opts.boardSize, roll(), roll());
-    this.#lock(m, a, m.controller === 'autopilot');
+    return { x: a.x, y: a.y, dir: a.dir, tx: -1, ty: -1, locked: false, isAuto: false };
   }
 
   // ───────────────────────── 진행 ─────────────────────────
@@ -211,12 +233,15 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
     this.state.round = this.#roundNo;
     this.state.hasReveal = false;
     this.state.reveal.aims.clear();
+    this.state.reveal.hits.clear();
     this.state.reveal.voided = false;
     this.setPhase('CHOOSING');
     this.io.broadcast('round_start', {
       roundId: this.roundId,
       round: this.#roundNo,
       participants: this.participantIds(),
+      mode: this.opts.mode,
+      body: this.opts.body,
       deadline,
       serverNow: this.scheduler.now(),
     });
@@ -229,11 +254,33 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
     const guard = this.guardAction(m, body);
     if (guard) return guard;
     if (this.#picks.get(m.seat)?.locked) return fail('INVALID_STATE', '이미 확정했습니다.');
-    const { x, y, dir } = body;
-    if (!duel.isValidCell(x, y, this.opts.boardSize) || !duel.isValidDir(dir))
-      return fail('INVALID_MOVE', '판 안의 칸과 방향을 골라 주세요.');
+    const { x, y, dir, tx, ty } = body;
+    let pick: Pick;
+    if (this.opts.mode === 'free') {
+      // DU-31, DU-32: 자유 모드는 x·y·tx·ty (칸 모드의 dir은 보내지 않는다)
+      if (dir !== undefined || !duel.isValidFreeAim(x, y, tx, ty))
+        return fail('INVALID_MOVE', '판 안의 위치와 방향을 골라 주세요.');
+      pick = {
+        x: x as number,
+        y: y as number,
+        dir: -1,
+        tx: tx as number,
+        ty: ty as number,
+        locked: false,
+        isAuto: false,
+      };
+    } else {
+      if (
+        tx !== undefined ||
+        ty !== undefined ||
+        !duel.isValidCell(x, y, this.opts.boardSize) ||
+        !duel.isValidDir(dir)
+      )
+        return fail('INVALID_MOVE', '판 안의 칸과 방향을 골라 주세요.');
+      pick = { x: x as number, y: y as number, dir, tx: -1, ty: -1, locked: false, isAuto: false };
+    }
     this.giveBack(m);
-    this.#picks.set(m.seat, { x: x as number, y: y as number, dir, locked: false, isAuto: false });
+    this.#picks.set(m.seat, pick);
     this.#sendAim(m);
     return OK;
   }
@@ -250,9 +297,9 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
     return OK;
   }
 
-  #lock(m: Member, a: duel.Aim, isAuto: boolean): void {
+  #lock(m: Member, a: AimValue, isAuto: boolean): void {
     if (this.#picks.get(m.seat)?.locked) return;
-    this.#picks.set(m.seat, { x: a.x, y: a.y, dir: a.dir, locked: true, isAuto });
+    this.#picks.set(m.seat, { x: a.x, y: a.y, dir: a.dir, tx: a.tx, ty: a.ty, locked: true, isAuto });
     m.view.locked = true;
     this.#sendAim(m);
     this.io.broadcast('aim_locked', { playerId: m.id });
@@ -267,14 +314,7 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
       if (!m || this.#picks.get(seat)?.locked) continue;
       this.countTimeout(m);
       const draft = this.#picks.get(seat);
-      const a =
-        draft ??
-        duel.botAim(
-          this.opts.boardSize,
-          this.rng.int(ROLL_SCALE) / ROLL_SCALE,
-          this.rng.int(ROLL_SCALE) / ROLL_SCALE,
-        );
-      this.#lock(m, a, true);
+      this.#lock(m, draft ?? this.#randomAim(), true);
       if (this.phase !== 'CHOOSING' || this.roundId !== roundId) return;
     }
     if (this.phase === 'CHOOSING' && this.roundId === roundId) this.#reveal();
@@ -291,10 +331,21 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
       return p && m ? [{ seat, m, p }] : [];
     });
     if (rows.length === 0) return;
-    const result = duel.resolveRound(
-      rows.map((r) => ({ x: r.p.x, y: r.p.y, dir: r.p.dir })),
-      this.opts.boardSize,
-    );
+    const result =
+      this.opts.mode === 'free'
+        ? duel.resolveFreeRound(
+            rows.map((r) => ({ x: r.p.x, y: r.p.y, tx: r.p.tx, ty: r.p.ty })),
+            this.opts.body,
+          )
+        : duel.resolveRound(
+            rows.map((r) => ({ x: r.p.x, y: r.p.y, dir: r.p.dir })),
+            this.opts.boardSize,
+          );
+    const hits = result.pairs.flatMap((pr) => {
+      const by = rows[pr.by]?.m.id;
+      const target = rows[pr.target]?.m.id;
+      return by && target ? [{ by, target }] : [];
+    });
     if (result.voided) this.#voidRounds += 1;
     this.#autoAims += rows.filter((r) => r.p.isAuto).length;
     const eliminated: string[] = [];
@@ -312,11 +363,15 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
           x: r.p.x,
           y: r.p.y,
           dir: r.p.dir,
+          tx: r.p.tx,
+          ty: r.p.ty,
           isAuto: r.p.isAuto,
           hit: result.hit[i] ?? false,
         }),
       ),
     );
+    this.state.reveal.hits.clear();
+    for (const hp of hits) this.state.reveal.hits.push(new DuelHitState(hp));
     this.state.reveal.voided = result.voided;
     this.state.hasReveal = true;
     this.state.deadline = 0;
@@ -329,10 +384,13 @@ export class DuelMatch extends SimultaneousMatch<Options, DuelPlayerState, DuelS
         x: r.p.x,
         y: r.p.y,
         dir: r.p.dir,
+        tx: r.p.tx,
+        ty: r.p.ty,
         isAuto: r.p.isAuto,
         hit: result.hit[i] ?? false,
       })),
       eliminated,
+      hits,
       voided: result.voided,
     });
     this.state.phaseEndsAt = this.scheduler.now() + this.timing.revealMs;

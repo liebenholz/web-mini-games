@@ -33,6 +33,10 @@ export type DuelPlayerState = SchemaType<typeof DuelPlayerState>;
 
 export const DuelOptionsState = schema(
   {
+    /** DU-30: free / grid */
+    mode: t.string().default('free'),
+    /** DU-36: 몸 반지름 (자유 모드) */
+    body: t.uint8().default(40),
     maxPlayers: t.uint8().default(4),
     boardSize: t.uint8().default(9),
     roundSeconds: t.uint8().default(30),
@@ -48,9 +52,14 @@ export type DuelOptionsState = SchemaType<typeof DuelOptionsState>;
 export const DuelAimState = schema(
   {
     playerId: t.string(),
-    x: t.uint8(),
-    y: t.uint8(),
-    dir: t.uint8(),
+    /** 칸 모드는 0~10, 자유 모드는 0~1000 (범위는 모드가 정한다) */
+    x: t.uint16(),
+    y: t.uint16(),
+    /** 칸 모드의 방향 (자유 모드는 -1) */
+    dir: t.int8(),
+    /** 자유 모드의 겨냥점 (칸 모드는 -1) */
+    tx: t.int16(),
+    ty: t.int16(),
     isAuto: t.boolean().default(false),
     hit: t.boolean().default(false),
   },
@@ -58,10 +67,21 @@ export const DuelAimState = schema(
 );
 export type DuelAimState = SchemaType<typeof DuelAimState>;
 
+/** 누가 누구를 맞혔는가 (연출용) */
+export const DuelHitState = schema(
+  {
+    by: t.string(),
+    target: t.string(),
+  },
+  'DuelHitState',
+);
+export type DuelHitState = SchemaType<typeof DuelHitState>;
+
 /** 공개된 한 라운드. REVEAL 전에는 비어 있다 */
 export const DuelRevealState = schema(
   {
     aims: t.array(DuelAimState),
+    hits: t.array(DuelHitState),
     voided: t.boolean().default(false),
   },
   'DuelRevealState',

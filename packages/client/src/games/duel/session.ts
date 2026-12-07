@@ -21,6 +21,8 @@ export interface DuelPlayerView {
 }
 
 export interface DuelOptionsView {
+  readonly mode: duel.DuelMode;
+  readonly body: duel.DuelBody;
   readonly maxPlayers: number;
   readonly boardSize: duel.DuelBoardSize;
   readonly roundSeconds: duel.DuelRoundSeconds;
@@ -33,13 +35,19 @@ export interface RevealedAimView {
   readonly playerId: string;
   readonly x: number;
   readonly y: number;
+  /** 칸 모드의 방향 (자유 모드는 -1) */
   readonly dir: number;
+  /** 자유 모드의 겨냥점 (칸 모드는 -1) */
+  readonly tx: number;
+  readonly ty: number;
   readonly isAuto: boolean;
   readonly hit: boolean;
 }
 
 export interface DuelRevealView {
   readonly aims: readonly RevealedAimView[];
+  /** 누가 누구를 맞혔는가 (연출용) */
+  readonly hits: readonly { readonly by: string; readonly target: string }[];
   readonly voided: boolean;
 }
 
@@ -59,12 +67,14 @@ export interface DuelView {
   readonly forced: boolean;
 }
 
-/** 서버가 받아 둔 내 선택 (본인에게만 온다). 아직 안 골랐으면 x·y·dir이 -1 */
+/** 서버가 받아 둔 내 선택 (본인에게만 온다). 아직 안 골랐으면 -1. 칸 모드는 x·y·dir, 자유 모드는 x·y·tx·ty */
 export interface MyAim {
   readonly roundId: string;
   readonly x: number;
   readonly y: number;
   readonly dir: number;
+  readonly tx: number;
+  readonly ty: number;
   readonly locked: boolean;
 }
 
@@ -84,7 +94,11 @@ function readView(state: SchemaLike): DuelView {
   return {
     ...raw,
     players: Object.values(raw.players ?? {}),
-    reveal: { aims: raw.reveal?.aims ?? [], voided: raw.reveal?.voided ?? false },
+    reveal: {
+      aims: raw.reveal?.aims ?? [],
+      hits: raw.reveal?.hits ?? [],
+      voided: raw.reveal?.voided ?? false,
+    },
   };
 }
 
@@ -131,6 +145,8 @@ export class DuelSession extends RoomSession<DuelView, DuelSnapshot> {
         x: Number(p.x),
         y: Number(p.y),
         dir: Number(p.dir),
+        tx: Number(p.tx ?? -1),
+        ty: Number(p.ty ?? -1),
         locked: Boolean(p.locked),
       },
     });

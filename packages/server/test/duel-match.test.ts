@@ -32,7 +32,7 @@ function started(n: number, options: Partial<duel.DuelRoomOptions> = {}, seed = 
   const scheduler = new VirtualScheduler();
   const match = new DuelMatch(
     'DUELXX',
-    { ...duel.DEFAULT_DUEL_OPTIONS, fillWithBots: false, ...options },
+    { ...duel.DEFAULT_DUEL_OPTIONS, mode: 'grid', fillWithBots: false, ...options },
     { io, scheduler, rng: createSeededRng(seed), timing: FAST_TIMING },
   );
   const ids = Array.from({ length: n }, (_, i) => {
@@ -252,7 +252,7 @@ describe('사선 결투 방: 시간 초과와 봇 (DU-08, DU-11, DA-05, DA-07)',
       const size = ([7, 9, 11] as const)[i % 3] as 7 | 9 | 11;
       const match = new DuelMatch(
         'DUELXX',
-        { ...duel.DEFAULT_DUEL_OPTIONS, maxPlayers: 2 + (i % 7), boardSize: size },
+        { ...duel.DEFAULT_DUEL_OPTIONS, mode: 'grid', maxPlayers: 2 + (i % 7), boardSize: size },
         { io, scheduler, rng: createSeededRng(i + 1), timing: FAST_TIMING },
       );
       const host = match.join('guest-human-host000', '사람');
@@ -281,7 +281,11 @@ describe('사선 결투 방: 이탈과 복귀 (DU-08, 6장)', () => {
     g.io.sent.length = 0;
     g.match.resendPrivate(g.ids[0]!);
     expect(g.io.sent).toEqual([
-      { to: g.ids[0], type: 'your_aim', payload: { roundId: rid(g), x: 2, y: 2, dir: 3, locked: false } },
+      {
+        to: g.ids[0],
+        type: 'your_aim',
+        payload: { roundId: rid(g), x: 2, y: 2, dir: 3, tx: -1, ty: -1, locked: false },
+      },
     ]);
   });
 
@@ -292,5 +296,174 @@ describe('사선 결투 방: 이탈과 복귀 (DU-08, 6장)', () => {
       g.scheduler.advance(1_000);
     expect(g.match.state.players.get(g.ids[2]!)?.replaced).toBe(true);
     expect(g.match.state.players.get(g.ids[2]!)?.locked).toBe(true);
+  });
+});
+
+// ───────────────────────── 자유 위치·방향 모드 (duel.md 13장, DA-20~DA-27) ─────────────────────────
+
+type F = { x: number; y: number; tx: number; ty: number };
+const fAim = (g: G, id: string, a: F | Record<string, unknown>) =>
+  g.match.handle(id, 'aim', { ...a, roundId: rid(g) });
+function fPlay(g: G, aims: (F | undefined)[]) {
+  g.ids.forEach((id, i) => {
+    const a = aims[i];
+    if (!a) return;
+    expect(fAim(g, id, a)).toEqual({ ok: true });
+    expect(lock(g, id)).toEqual({ ok: true });
+  });
+}
+const freeStarted = (n: number, options: Partial<duel.DuelRoomOptions> = {}, seed = 5) =>
+  started(n, { mode: 'free', ...options }, seed);
+
+// 명세 13-3 예시: A가 B를 맞히고 C는 맞지 않는다
+const FABC: F[] = [
+  { x: 200, y: 200, tx: 500, ty: 500 },
+  { x: 600, y: 630, tx: 600, ty: 100 },
+  { x: 900, y: 100, tx: 900, ty: 900 },
+];
+
+describe('사선 결투 방: 자유 모드 (DU-30~DU-39)', () => {
+  it('기본 옵션은 자유 위치, 몸 보통(40)이고 round_start와 상태가 모드·몸을 싣는다 (DU-30, DU-36)', () => {
+    expect(duel.DEFAULT_DUEL_OPTIONS).toMatchObject({ mode: 'free', body: 40 });
+    const g = freeStarted(3, { body: 60 });
+    expect(g.io.last('round_start')).toMatchObject({ mode: 'free', body: 60 });
+    expect(g.match.state.options.mode).toBe('free');
+    expect(g.match.state.options.body).toBe(60);
+  });
+
+  it('DA-22: 판 밖·소수·MIN_AIM 미만·칸 모드 dir 혼용은 INVALID_MOVE, 합법 값은 받는다 (DU-31, DU-32)', () => {
+    const g = freeStarted(3);
+    const a = g.ids[0]!;
+    for (const bad of [
+      { x: 1001, y: 0, tx: 500, ty: 500 },
+      { x: 0, y: -1, tx: 500, ty: 500 },
+      { x: 10.5, y: 10, tx: 500, ty: 500 },
+      { x: 500, y: 500, tx: 560, ty: 560 }, // 거리 약 85 < 100
+      { x: 500, y: 500, tx: 500, ty: 500 },
+      { x: 500, y: 500, tx: 1001, ty: 500 },
+      { x: 500, y: 500, tx: '600', ty: 500 },
+      { x: 500, y: 500, dir: 2 }, // 칸 모드 필드
+      { x: 500, y: 500, tx: 700, ty: 500, dir: 2 },
+    ])
+      expect(fAim(g, a, bad)).toMatchObject({ code: 'INVALID_MOVE' });
+    expect(fAim(g, a, { x: 500, y: 500, tx: 600, ty: 500 })).toEqual({ ok: true }); // 거리 정확히 100
+    expect(fAim(g, a, { x: 0, y: 1000, tx: 1000, ty: 0 })).toEqual({ ok: true });
+  });
+
+  it('칸 모드 방에 자유 필드를 보내면 INVALID_MOVE (DU-31)', () => {
+    const g = started(3);
+    expect(
+      g.match.handle(g.ids[0]!, 'aim', { x: 2, y: 2, dir: 3, tx: 500, ty: 500, roundId: rid(g) }),
+    ).toMatchObject({
+      code: 'INVALID_MOVE',
+    });
+  });
+
+  it('DA-25: 동시 판정 — 맞은 사람이 탈락하고 hits에 누가 누구를 맞혔는지 실린다 (DU-38)', () => {
+    const g = freeStarted(3);
+    fPlay(g, FABC);
+    expect(phaseOf(g.match)).toBe('REVEAL');
+    expect(g.io.last('reveal')).toMatchObject({
+      voided: false,
+      eliminated: [g.ids[1]],
+      hits: [{ by: g.ids[0], target: g.ids[1] }],
+    });
+    const aims = g.io.last('reveal')!.aims as (F & { dir: number; playerId: string })[];
+    expect(aims[0]).toMatchObject({ x: 200, y: 200, tx: 500, ty: 500, dir: -1 });
+    expect(g.match.state.reveal.hits.length).toBe(1);
+    g.scheduler.advance(FAST_TIMING.revealMs);
+    expect(g.match.state.round).toBe(2);
+    expect(view(g, 1).outRound).toBe(1);
+  });
+
+  it('DA-25 DU-07: 서로 맞혀 전원이 탈락해야 하면 무효 라운드', () => {
+    const g = freeStarted(2);
+    fPlay(g, [
+      { x: 100, y: 500, tx: 900, ty: 500 },
+      { x: 900, y: 500, tx: 100, ty: 500 },
+    ]);
+    expect(g.io.last('reveal')).toMatchObject({ voided: true, eliminated: [] });
+    expect(view(g, 0).outRound).toBe(0);
+  });
+
+  it('DA-21 DU-35: 몸이 겹친 사람끼리는 서로 맞히지 않는다 (같은 점 포함)', () => {
+    const g = freeStarted(3);
+    fPlay(g, [
+      { x: 500, y: 500, tx: 900, ty: 500 },
+      { x: 520, y: 500, tx: 100, ty: 500 }, // 몸이 겹친 거리 20: 서로의 사선이 지나도 맞지 않는다
+      { x: 900, y: 900, tx: 900, ty: 500 },
+    ]);
+    expect(g.io.last('reveal')).toMatchObject({ voided: false, eliminated: [] });
+    g.scheduler.advance(FAST_TIMING.revealMs);
+    // 같은 점에 선 둘이 각자 다른 사람의 사선에는 맞는다 (DU-35)
+    fPlay(g, [
+      { x: 500, y: 500, tx: 900, ty: 500 },
+      { x: 500, y: 500, tx: 500, ty: 100 },
+      { x: 800, y: 500, tx: 800, ty: 900 },
+    ]);
+    expect(g.io.last('reveal')).toMatchObject({ eliminated: [g.ids[2]] });
+  });
+
+  it('DA-24 DU-37: 시간 초과 때 고른 점은 유지하고 겨냥이 없으면 합법 값으로 채운다', () => {
+    const g = freeStarted(4);
+    expect(fAim(g, g.ids[0]!, FABC[0]!)).toEqual({ ok: true });
+    g.scheduler.advance(30_000);
+    expect(phaseOf(g.match)).toBe('REVEAL');
+    const aims = g.io.last('reveal')!.aims as (F & { playerId: string; isAuto: boolean })[];
+    expect(aims).toHaveLength(4);
+    expect(aims.every((a) => a.isAuto)).toBe(true);
+    expect(aims.find((a) => a.playerId === g.ids[0])).toMatchObject(FABC[0]!);
+    for (const a of aims) expect(duel.isValidFreeAim(a.x, a.y, a.tx, a.ty)).toBe(true);
+  });
+
+  it('DA-26: 확정 전에는 본인에게만 your_aim이 가고 다른 사람의 점·겨냥점이 상태·메시지에 없다', () => {
+    const g = freeStarted(3);
+    fPlay(g, [FABC[0], undefined, undefined]);
+    const mine = g.io.sent.filter((s) => s.type === 'your_aim');
+    expect(mine.every((s) => s.to === g.ids[0])).toBe(true);
+    expect(mine.at(-1)?.payload).toMatchObject({ x: 200, y: 200, tx: 500, ty: 500, dir: -1, locked: true });
+    for (const b of g.io.broadcasts) {
+      for (const k of ['x', 'y', 'tx', 'ty', 'aims']) expect(Object.keys(b.payload)).not.toContain(k);
+    }
+    const json = JSON.stringify((g.match.state as { toJSON(): unknown }).toJSON());
+    expect(json).not.toContain('"tx"');
+    expect(json).not.toContain('"x"');
+  });
+
+  it('DA-24 DA-07: 봇만으로 자유 모드 200판이 모두 끝나고 합법 선택만 한다 (2~8명, 몸 3종)', () => {
+    for (let i = 0; i < 200; i += 1) {
+      const io = new FakeIO();
+      const scheduler = new VirtualScheduler();
+      const body = duel.DUEL_BODIES[i % 3] as duel.DuelBody;
+      const match = new DuelMatch(
+        'DUELXX',
+        { ...duel.DEFAULT_DUEL_OPTIONS, mode: 'free', body, maxPlayers: 2 + (i % 7) },
+        { io, scheduler, rng: createSeededRng(i + 1), timing: FAST_TIMING },
+      );
+      const host = match.join('guest-human-host000', '사람');
+      if (!host.ok) throw new Error(host.code);
+      while (match.state.players.size < match.state.options.maxPlayers)
+        if (!match.handle(host.playerId, 'add_bot', {}).ok) break;
+      expect(match.handle(host.playerId, 'start_game', {})).toEqual({ ok: true });
+      scheduler.advance(FAST_TIMING.startCountdownMs);
+      for (let t = 0; t < 900 && phaseOf(match) !== 'GAME_OVER'; t += 1) scheduler.advance(5_000);
+      expect(phaseOf(match)).toBe('GAME_OVER');
+      expect(io.records).toHaveLength(1);
+      for (const b of io.broadcasts)
+        if (b.type === 'reveal')
+          for (const a of b.payload.aims as F[]) expect(duel.isValidFreeAim(a.x, a.y, a.tx, a.ty)).toBe(true);
+    }
+  });
+
+  it('판 요약에 mode가 들어간다', () => {
+    const g = freeStarted(2, { maxRounds: 8 });
+    for (let r = 0; r < 8 && phaseOf(g.match) !== 'GAME_OVER'; r += 1) {
+      fPlay(g, [
+        { x: 100, y: 100, tx: 100, ty: 400 },
+        { x: 900, y: 900, tx: 900, ty: 600 },
+      ]);
+      g.scheduler.advance(FAST_TIMING.revealMs);
+    }
+    expect(toDuelSummary(g.io.records[0]!).summary).toMatchObject({ mode: 'free', forced: true });
   });
 });

@@ -24,18 +24,36 @@ interface Draft {
   roundId: string;
   x: number | null;
   y: number | null;
+  /** 칸 모드의 방향 */
   dir: number | null;
+  /** 자유 모드의 겨냥점 */
+  tx: number | null;
+  ty: number | null;
 }
+
+type Cur = Omit<Draft, 'roundId'>;
+const NONE: Cur = { x: null, y: null, dir: null, tx: null, ty: null };
+const FREE = duel.DUEL_FREE_MAX;
+/** 자유 모드 키보드: 이동 한 번 = 10 (Shift는 1), 방향 돌리기 한 번 = 5° (Shift는 1°) */
+const KEY_STEP = 10;
+const KEY_TURN_DEG = 5;
+const DEFAULT_AIM_LEN = 250;
 
 /**
  * 사선 결투 게임 화면 (duel.md 7장, 시안 2026-12-06). 참가자 칩은 세 번 굴리기(tr-oc), 타이머는 보물 찾기(th-*)를 같이 쓴다.
  * 키보드: 방향키로 칸 이동, Q/E로 방향 돌리기, Space(또는 Enter)로 확정
+ * 자유 위치 모드 (duel.md 13장, 시안 2026-12-07): 위치를 놓고(끌어서 맞춤) 조준 고리를 끌어 방향을 정한다.
+ * 방향키 10(Shift 1), Q/E 5°(Shift 1°), Enter로 위치 놓기, Space로 확정
  */
 export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: () => void): () => void {
   let snap: DuelSnapshot = session.snapshot;
   /** 고르는 중인 칸과 방향 (확정 전). 라운드가 바뀌면 지운다 */
   let draft: Draft | null = null;
   let raf = 0;
+  /** 자유 모드: 지금 입력 단계(위치 / 방향) */
+  let step: 'pos' | 'aim' = 'pos';
+  /** 판을 누르고 있는 중이면 서버 상태가 와도 다시 그리지 않는다 (끌기가 끊기지 않게) */
+  let dragging = false;
 
   const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
   exit.addEventListener('click', () => {
@@ -57,16 +75,39 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
   const seatOf = (id: string) => snap.view.players.find((p) => p.id === id)?.seat ?? 0;
   const initial = (id: string) => (id === snap.me ? '나' : ([...nameOf(id)][0] ?? ''));
   const size = () => snap.view.options.boardSize;
+  const isFree = () => snap.view.options.mode === 'free';
+  const bodyR = () => snap.view.options.body;
   const roundText = () => `${snap.view.round} / ${snap.view.options.maxRounds}라운드`;
   const alivePlayers = () => seated().filter((p) => p.outRound === 0);
 
   /** 지금 화면에 보이는 내 선택: 누르는 중인 값, 없으면 서버가 받아 둔 값 (재접속 뒤) */
-  function current(): { x: number | null; y: number | null; dir: number | null } {
+  function current(): Cur {
     if (draft && draft.roundId === snap.view.roundId) return draft;
     const a = snap.myAim;
     if (a && a.roundId === snap.view.roundId && a.x >= 0)
-      return { x: a.x, y: a.y, dir: a.dir >= 0 ? a.dir : null };
-    return { x: null, y: null, dir: null };
+      return {
+        x: a.x,
+        y: a.y,
+        dir: a.dir >= 0 ? a.dir : null,
+        tx: a.tx >= 0 ? a.tx : null,
+        ty: a.ty >= 0 ? a.ty : null,
+      };
+    return NONE;
+  }
+
+  /** 자유 모드에서 위치와 방향이 모두 정해졌는가 */
+  function isReady(c: Cur): boolean {
+    return isFree()
+      ? c.x !== null && c.y !== null && c.tx !== null && c.ty !== null
+      : c.x !== null && c.y !== null && c.dir !== null;
+  }
+
+  /** 서버에 알릴 aim 본문 (모드에 맞는 필드만) */
+  function aimBody(c: Cur, roundId: string): duel.DuelClientMessages['aim'] | null {
+    if (c.x === null || c.y === null) return null;
+    if (isFree())
+      return c.tx === null || c.ty === null ? null : { x: c.x, y: c.y, tx: c.tx, ty: c.ty, roundId };
+    return c.dir === null ? null : { x: c.x, y: c.y, dir: c.dir, roundId };
   }
 
   const myLocked = () => Boolean(snap.myAim?.locked && snap.myAim.roundId === snap.view.roundId);
@@ -81,22 +122,58 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     );
   }
 
-  function edit(next: Partial<Omit<Draft, 'roundId'>>): void {
+  function edit(next: Partial<Cur>): void {
     if (!canAct()) return;
-    const c = current();
-    draft = { roundId: snap.view.roundId, x: c.x, y: c.y, dir: c.dir, ...next };
-    // DU-02: 칸과 방향이 모두 정해지면 서버에도 알린다 (확정 전에는 몇 번이든 바꿀 수 있다)
-    if (draft.x !== null && draft.y !== null && draft.dir !== null)
-      session.send('aim', { x: draft.x, y: draft.y, dir: draft.dir, roundId: draft.roundId });
+    draft = { roundId: snap.view.roundId, ...current(), ...next };
+    // DU-02: 위치와 방향이 모두 정해지면 서버에도 알린다 (확정 전에는 몇 번이든 바꿀 수 있다)
+    const body = aimBody(draft, draft.roundId);
+    if (body) session.send('aim', body);
     paint();
   }
 
   function confirmAim(): void {
     if (!canAct()) return;
-    const c = current();
-    if (c.x === null || c.y === null || c.dir === null) return;
-    session.send('aim', { x: c.x, y: c.y, dir: c.dir, roundId: snap.view.roundId });
+    const body = aimBody(current(), snap.view.roundId);
+    if (!body) return;
+    session.send('aim', body);
     session.send('lock_aim', { roundId: snap.view.roundId });
+  }
+
+  /** 자유 모드: 점 (x, y)에서 판 가운데 쪽으로 DEFAULT_AIM_LEN 떨어진 겨냥점 (처음 놓을 때의 기본 방향) */
+  function defaultAim(x: number, y: number): { tx: number; ty: number } {
+    let dx = FREE / 2 - x;
+    let dy = FREE / 2 - y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) {
+      dx = 1;
+      dy = 0;
+    } else {
+      dx /= len;
+      dy /= len;
+    }
+    return duel.fixFreeAim(x, y, x + dx * DEFAULT_AIM_LEN, y + dy * DEFAULT_AIM_LEN);
+  }
+
+  /** 자유 모드: 겨냥 방향을 deg도 돌린다 (길이는 유지, 판 밖이면 줄인다) */
+  function rotatedAim(c: Cur, deg: number): { tx: number; ty: number } {
+    const x = c.x ?? FREE / 2;
+    const y = c.y ?? FREE / 2;
+    const dx = (c.tx ?? x + DEFAULT_AIM_LEN) - x;
+    const dy = (c.ty ?? y) - y;
+    const ang = Math.atan2(dy, dx) + (deg * Math.PI) / 180;
+    const base = Math.max(Math.hypot(dx, dy), DEFAULT_AIM_LEN);
+    for (let len = base; len > duel.DUEL_MIN_AIM; len -= 10) {
+      const tx = Math.round(x + Math.cos(ang) * len);
+      const ty = Math.round(y + Math.sin(ang) * len);
+      if (tx >= 0 && ty >= 0 && tx <= FREE && ty <= FREE && duel.isValidFreeAim(x, y, tx, ty))
+        return { tx, ty };
+    }
+    return duel.fixFreeAim(
+      x,
+      y,
+      x + Math.cos(ang) * (duel.DUEL_MIN_AIM + 1),
+      y + Math.sin(ang) * (duel.DUEL_MIN_AIM + 1),
+    );
   }
 
   function onKey(e: KeyboardEvent): void {
@@ -104,6 +181,43 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     if (e.metaKey || e.ctrlKey || e.altKey || !canAct()) return;
     const onButton = e.target instanceof HTMLButtonElement;
     const c = current();
+    if (isFree()) {
+      const stepBy = e.shiftKey ? 1 : KEY_STEP;
+      const moveFree = (dx: number, dy: number) => {
+        const x = c.x === null ? FREE / 2 : Math.min(FREE, Math.max(0, c.x + dx * stepBy));
+        const y = c.y === null ? FREE / 2 : Math.min(FREE, Math.max(0, c.y + dy * stepBy));
+        // 겨냥점도 같이 옮겨 방향을 유지한다
+        const aim =
+          c.tx === null || c.ty === null || c.x === null || c.y === null
+            ? defaultAim(x, y)
+            : duel.fixFreeAim(x, y, c.tx + (x - c.x), c.ty + (y - c.y));
+        edit({ x, y, ...aim });
+        e.preventDefault();
+      };
+      const turnFree = (sign: number) => {
+        if (c.x === null || c.y === null) return;
+        step = 'aim';
+        edit(rotatedAim(c, sign * (e.shiftKey ? 1 : KEY_TURN_DEG)));
+        e.preventDefault();
+      };
+      if (e.key === 'ArrowLeft') moveFree(-1, 0);
+      else if (e.key === 'ArrowRight') moveFree(1, 0);
+      else if (e.key === 'ArrowUp') moveFree(0, -1);
+      else if (e.key === 'ArrowDown') moveFree(0, 1);
+      else if (e.key === 'q' || e.key === 'Q') turnFree(-1);
+      else if (e.key === 'e' || e.key === 'E') turnFree(1);
+      else if (!onButton && e.key === 'Enter') {
+        if (c.x !== null) {
+          step = 'aim';
+          paint();
+        }
+        e.preventDefault();
+      } else if (!onButton && e.key === ' ') {
+        confirmAim();
+        e.preventDefault();
+      }
+      return;
+    }
     const n = size();
     const move = (dx: number, dy: number) => {
       const x = c.x === null ? Math.floor(n / 2) : Math.min(n - 1, Math.max(0, c.x + dx));
@@ -259,7 +373,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         { class: 'btn lu-confirm', type: 'button', disabled: true, 'data-testid': 'du-locked' },
         `확정했어요 · 기다리는 중 (${done}/${alive.length})`,
       );
-    const ready = c.x !== null && c.y !== null && c.dir !== null;
+    const ready = isReady(c);
     const btn = h(
       'button',
       {
@@ -269,9 +383,13 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         'data-testid': 'du-confirm',
       },
       ready
-        ? `(${(c.x ?? 0) + 1}, ${(c.y ?? 0) + 1}) ${ARROWS[c.dir ?? 0]} 방향으로 확정`
+        ? isFree()
+          ? '이 위치와 방향으로 확정'
+          : `(${(c.x ?? 0) + 1}, ${(c.y ?? 0) + 1}) ${ARROWS[c.dir ?? 0]} 방향으로 확정`
         : c.x === null
-          ? '칸을 눌러 주세요'
+          ? isFree()
+            ? '판을 눌러 위치를 정해 주세요'
+            : '칸을 눌러 주세요'
           : '방향을 골라 주세요',
     );
     btn.addEventListener('click', confirmAim);
@@ -291,11 +409,28 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
           { class: 'lu-note none', role: 'status', 'data-testid': 'du-watch' },
           m && m.outRound > 0 ? '탈락했어요 · 남은 사람의 선택을 지켜봐요' : '지켜보는 중',
         ),
-        gridView('watch'),
+        isFree() ? freeBoardView('watch') : gridView('watch'),
         h('p', { class: 'du-hint' }, '공개 때 모든 사선이 보여요'),
       );
     }
     const locked = myLocked() || Boolean(m?.locked);
+    if (isFree())
+      return h(
+        'div',
+        { class: 'du-stage' },
+        freeTabsView(),
+        freeBoardView('pick'),
+        h(
+          'p',
+          { class: 'du-hint', 'data-testid': 'du-hint' },
+          locked
+            ? '확정했어요 · 다른 사람을 기다려요'
+            : step === 'pos'
+              ? '판을 눌러 서 있을 곳을 정하세요 · 손가락을 떼기 전에 끌어서 맞출 수 있어요'
+              : '고리를 끌어 쏠 방향을 정하세요 · 띠가 내 사선이에요. 닿는 사람은 탈락해요',
+        ),
+        confirmView(),
+      );
     return h(
       'div',
       { class: 'du-stage' },
@@ -314,6 +449,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
 
   /** 공개: 모든 사선이 순서대로 그어지고 맞은 사람에 ✕ */
   function revealView(): HTMLElement {
+    if (isFree()) return freeBoardView('reveal');
     const v = snap.view;
     const n = size();
     const aims = v.reveal.aims;
@@ -368,6 +504,257 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       overlay.append(line);
     });
     return h('div', { class: 'du-board', 'data-testid': 'du-board' }, grid, overlay);
+  }
+
+  // ───── 자유 위치 모드 (duel.md 13장) ─────
+
+  function sv<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    parent?: Element,
+  ): SVGElementTagNameMap[K] {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const k of Object.keys(attrs)) e.setAttribute(k, String(attrs[k]));
+    parent?.append(e);
+    return e;
+  }
+
+  const toneOf = (id: string) => (seatOf(id) % 6) + 1;
+  /** 몸 원에 적는 글자: 나, 이름 끝 숫자(봇 1 → 1), 없으면 첫 글자 */
+  const tokenLabel = (id: string) => (id === snap.me ? '나' : (nameOf(id).match(/\d+$/)?.[0] ?? initial(id)));
+
+  /** "① 위치 / ② 방향" 단계 단추 */
+  function freeTabsView(): HTMLElement {
+    const c = current();
+    const enabled = canAct();
+    const mk = (id: 'pos' | 'aim', label: string, disabled: boolean) => {
+      const b = h(
+        'button',
+        {
+          class: `du-tab${step === id ? ' on' : ''}`,
+          type: 'button',
+          disabled: !enabled || disabled,
+          'aria-pressed': String(step === id),
+          'data-testid': `du-tab-${id}`,
+        },
+        label,
+      );
+      b.addEventListener('click', () => {
+        step = id;
+        paint();
+      });
+      return b;
+    };
+    return h(
+      'div',
+      { class: 'du-tabs', role: 'group', 'aria-label': '입력 단계' },
+      mk('pos', '① 위치', false),
+      mk('aim', '② 방향', c.x === null),
+    );
+  }
+
+  /** 자유 판. pick: 내 위치·방향을 놓는다 / watch: 탈락·관전 / reveal: 모든 사선 공개 */
+  function freeBoardView(kind: 'pick' | 'watch' | 'reveal'): HTMLElement {
+    const R = bodyR();
+    const enabled = kind === 'pick' && canAct();
+    const locked = myLocked() || Boolean(me()?.locked);
+    const board = h('div', {
+      class: `du-free${enabled ? '' : ' off'}`,
+      role: 'group',
+      tabindex: enabled ? '0' : null,
+      'data-testid': 'du-free',
+      'aria-label':
+        '사선 결투 판. 눌러서 위치를 놓고 끌어서 맞춘 뒤 고리를 끌어 방향을 정해요. 방향키로 10씩, Shift와 방향키로 1씩 움직이고 Q·E로 방향을 돌려요. Enter로 위치를 놓고 Space로 확정해요',
+    });
+    const svgEl = sv('svg', { class: 'du-fsvg', viewBox: `0 0 ${FREE} ${FREE}`, 'aria-hidden': 'true' });
+    board.append(svgEl);
+    const wrap = h('div', { class: 'du-free-wrap' }, board);
+
+    /** 몸 원 (이름 첫 글자) */
+    const bodyDot = (x: number, y: number, label: string, fill: string, text: string, parent: Element) => {
+      sv('circle', { cx: x, cy: y, r: R, fill, stroke: '#fff', 'stroke-width': 6 }, parent);
+      const t = sv(
+        'text',
+        { x, y: y + 13, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: text },
+        parent,
+      );
+      t.textContent = label;
+    };
+
+    if (kind === 'reveal') {
+      const aims = snap.view.reveal.aims;
+      aims.forEach((a, i) => {
+        const end = duel.freeRayEnd({ x: a.x, y: a.y, tx: a.tx, ty: a.ty });
+        const color = `var(--p${toneOf(a.playerId)}-fg)`;
+        sv(
+          'line',
+          { x1: a.x, y1: a.y, x2: end.x, y2: end.y, stroke: color, 'stroke-width': R * 2, opacity: 0.16 },
+          svgEl,
+        );
+        const line = sv(
+          'line',
+          {
+            x1: a.x,
+            y1: a.y,
+            x2: end.x,
+            y2: end.y,
+            stroke: color,
+            'stroke-width': 5,
+            pathLength: 1,
+            class: 'du-ray free',
+          },
+          svgEl,
+        );
+        line.style.animationDelay = `${i * 0.25}s`;
+      });
+      for (const a of aims) {
+        const tone = toneOf(a.playerId);
+        bodyDot(a.x, a.y, tokenLabel(a.playerId), `var(--p${tone}-bg)`, `var(--p${tone}-fg)`, svgEl);
+        if (a.hit) {
+          const x = sv(
+            'text',
+            {
+              x: a.x,
+              y: a.y - R - 12,
+              'text-anchor': 'middle',
+              'font-size': 64,
+              'font-weight': 900,
+              fill: 'var(--danger)',
+              'data-testid': 'du-x',
+            },
+            svgEl,
+          );
+          x.textContent = '✕';
+        }
+      }
+      return wrap;
+    }
+
+    const mag = h('div', { class: 'du-mag', 'aria-hidden': 'true', 'data-testid': 'du-mag' });
+    mag.hidden = true;
+    wrap.append(mag);
+
+    /** 끌고 있는 동안의 값 (놓을 때 edit으로 한 번만 보낸다) */
+    let live: Cur = { ...current() };
+    let active: 'pos' | 'aim' | null = null;
+
+    const render = () => {
+      svgEl.replaceChildren();
+      const c = dragging ? live : current();
+      if (kind === 'watch' || c.x === null || c.y === null) return;
+      const me0 = { x: c.x, y: c.y };
+      if (c.tx !== null && c.ty !== null) {
+        const end = duel.freeRayEnd({ x: me0.x, y: me0.y, tx: c.tx, ty: c.ty });
+        sv(
+          'line',
+          {
+            x1: me0.x,
+            y1: me0.y,
+            x2: end.x,
+            y2: end.y,
+            stroke: 'var(--accent)',
+            'stroke-width': R * 2,
+            opacity: 0.16,
+          },
+          svgEl,
+        );
+        sv(
+          'line',
+          {
+            x1: me0.x,
+            y1: me0.y,
+            x2: end.x,
+            y2: end.y,
+            stroke: 'var(--accent)',
+            'stroke-width': 4,
+            'stroke-dasharray': locked ? 'none' : '14 12',
+            'data-testid': 'du-band',
+          },
+          svgEl,
+        );
+      }
+      bodyDot(me0.x, me0.y, '나', 'var(--accent)', '#fff', svgEl);
+      if (c.tx !== null && c.ty !== null) {
+        sv(
+          'circle',
+          {
+            cx: c.tx,
+            cy: c.ty,
+            r: locked ? 18 : 34,
+            fill: '#fff',
+            stroke: 'var(--accent)',
+            'stroke-width': 8,
+            'data-testid': 'du-handle',
+          },
+          svgEl,
+        );
+        if (!locked) sv('circle', { cx: c.tx, cy: c.ty, r: 10, fill: 'var(--accent)' }, svgEl);
+      }
+    };
+    render();
+    if (!enabled) return wrap;
+
+    const toPoint = (e: PointerEvent) => {
+      const r = board.getBoundingClientRect();
+      const clamp = (v: number) => Math.min(FREE, Math.max(0, Math.round(v)));
+      return {
+        x: clamp(((e.clientX - r.left) / r.width) * FREE),
+        y: clamp(((e.clientY - r.top) / r.height) * FREE),
+      };
+    };
+    const showMag = (label: string, p: { x: number; y: number }) => {
+      mag.hidden = false;
+      mag.textContent = label;
+      mag.style.left = `${p.x / 10}%`;
+      mag.style.top = `${p.y / 10}%`;
+      // 위쪽이 모자라면 점 아래에 띄운다
+      mag.classList.toggle('below', p.y < 150);
+    };
+    const move = (e: PointerEvent) => {
+      const p = toPoint(e);
+      if (active === 'pos') {
+        live = { ...live, x: p.x, y: p.y, tx: null, ty: null };
+        showMag(`위치 ${p.x}, ${p.y}`, p);
+      } else if (active === 'aim' && live.x !== null && live.y !== null) {
+        const a = duel.fixFreeAim(live.x, live.y, p.x, p.y);
+        live = { ...live, tx: a.tx, ty: a.ty };
+        showMag(`겨냥 ${a.tx}, ${a.ty}`, { x: a.tx, y: a.ty });
+      }
+      render();
+    };
+    board.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      live = { ...current() };
+      // 위치 단계이거나 아직 위치가 없으면 위치를, 방향 단계면 고리를 놓는다
+      active = step === 'pos' || live.x === null ? 'pos' : 'aim';
+      dragging = true;
+      board.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (dragging) move(e);
+    });
+    const finish = () => {
+      const was = active;
+      dragging = false;
+      active = null;
+      mag.hidden = true;
+      if (was === 'pos' && live.x !== null && live.y !== null) {
+        // 놓은 자리에서 판 가운데 쪽을 기본 방향으로 하고 방향 단계로 넘어간다
+        step = 'aim';
+        edit({ x: live.x, y: live.y, ...defaultAim(live.x, live.y) });
+      } else if (was === 'aim' && live.tx !== null && live.ty !== null) {
+        edit({ tx: live.tx, ty: live.ty });
+      } else paint();
+    };
+    board.addEventListener('pointerup', finish);
+    board.addEventListener('pointercancel', () => {
+      dragging = false;
+      active = null;
+      mag.hidden = true;
+      paint();
+    });
+    return wrap;
   }
 
   function noteView(): HTMLElement | null {
@@ -516,7 +903,12 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
 
   const off = session.subscribe((s) => {
     snap = s;
-    if (draft && draft.roundId !== s.view.roundId) draft = null;
+    if (draft && draft.roundId !== s.view.roundId) {
+      draft = null;
+      step = 'pos';
+    }
+    if (dragging && s.view.phase === 'CHOOSING') return;
+    dragging = false;
     paint();
   });
 
