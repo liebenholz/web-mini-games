@@ -13,6 +13,7 @@ export function toDuelSummary(record: DuelRecord): GameSummaryRecord {
     endReason: record.forced ? 'round_cap' : 'last_standing',
     summary: {
       playerCount: record.players.length,
+      mode: record.options.mode,
       boardSize: record.options.boardSize,
       // moveCount: 치른 라운드 수 (무효 포함)
       moveCount: record.rounds,

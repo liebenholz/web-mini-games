@@ -62,9 +62,17 @@ export function rayCells(x: number, y: number, dir: number, size: number): Cell[
   return cells;
 }
 
+/** 누가 누구를 맞혔는가 (aims의 인덱스). 연출용이며 무효 라운드에서도 계산해 둔다 */
+export interface DuelHitPair {
+  readonly by: number;
+  readonly target: number;
+}
+
 export interface DuelRoundResult {
   /** 각자의 사선 (aims와 같은 순서) */
   readonly rays: readonly (readonly Cell[])[];
+  /** 누가 누구를 맞혔는가 */
+  readonly pairs: readonly DuelHitPair[];
   /** 이번 판정에서 맞은 사람 (aims와 같은 순서). 무효 라운드면 모두 false */
   readonly hit: readonly boolean[];
   /** DU-07: 전원이 맞아야 했던 무효 라운드 */
@@ -82,8 +90,13 @@ export function resolveRound(aims: readonly Aim[], size: number): DuelRoundResul
   const hit = aims.map((a, i) =>
     rays.some((cells, j) => j !== i && cells.some((c) => c.x === a.x && c.y === a.y)),
   );
+  const pairs = aims.flatMap((a, i) =>
+    rays.flatMap((cells, j) =>
+      j !== i && cells.some((c) => c.x === a.x && c.y === a.y) ? [{ by: j, target: i }] : [],
+    ),
+  );
   const voided = aims.length > 0 && hit.every(Boolean);
-  return { rays, hit: voided ? hit.map(() => false) : hit, voided };
+  return { rays, pairs, hit: voided ? hit.map(() => false) : hit, voided };
 }
 
 /**
@@ -116,4 +129,127 @@ export function botAim(size: number, rollCell: number, rollDir: number): Aim {
     dirs = DUEL_DIRS.map((_, d) => d).filter((d) => rayLength(x, y, d, size) === best);
   }
   return { x, y, dir: dirs[Math.floor(clamp(rollDir) * dirs.length)] ?? 0 };
+}
+
+// ───────────────────────── 자유 위치·방향 모드 (docs/specs/duel.md 13장, DU-30~DU-39) ─────────────────────────
+
+/** DU-30: 판 방식 */
+export const DUEL_MODES = ['free', 'grid'] as const;
+export type DuelMode = (typeof DUEL_MODES)[number];
+
+export function isDuelMode(v: unknown): v is DuelMode {
+  return (DUEL_MODES as readonly unknown[]).includes(v);
+}
+
+/** DU-31: 자유 모드의 판은 0~1000 정수 좌표 (양 끝 포함) */
+export const DUEL_FREE_MAX = 1000;
+
+/** DU-32: 겨냥점은 서 있는 점에서 이만큼 이상 떨어져야 한다 */
+export const DUEL_MIN_AIM = 100;
+
+/** DU-36: 몸 반지름 선택지 (작게 / 보통 / 크게) */
+export const DUEL_BODIES = [25, 40, 60] as const;
+export type DuelBody = (typeof DUEL_BODIES)[number];
+export const DUEL_DEFAULT_BODY: DuelBody = 40;
+
+/** 자유 모드의 선택: 서 있는 점 (x, y)와 겨냥점 (tx, ty) */
+export interface FreeAim {
+  readonly x: number;
+  readonly y: number;
+  readonly tx: number;
+  readonly ty: number;
+}
+
+/** DU-31: 판 안의 점인가 (정수, 0~1000) */
+export function isValidFreePoint(x: unknown, y: unknown): boolean {
+  return isInt(x) && isInt(y) && x >= 0 && y >= 0 && x <= DUEL_FREE_MAX && y <= DUEL_FREE_MAX;
+}
+
+/** DU-31, DU-32: 서 있는 점과 겨냥점이 판 안이고, 겨냥점이 MIN_AIM 이상 떨어져 있는가 */
+export function isValidFreeAim(x: unknown, y: unknown, tx: unknown, ty: unknown): boolean {
+  if (!isValidFreePoint(x, y) || !isValidFreePoint(tx, ty)) return false;
+  const dx = (tx as number) - (x as number);
+  const dy = (ty as number) - (y as number);
+  return dx * dx + dy * dy >= DUEL_MIN_AIM * DUEL_MIN_AIM;
+}
+
+/**
+ * DU-34, DU-35: shooter의 사선(반직선)에 target의 몸(반지름 body)이 닿는가. 모두 정수 연산이다.
+ * ① 앞쪽 (d·v > 0) ② 폭 안 ((d×v)² ≤ R²·(d·d)) ③ 몸이 겹치지 않음 (v·v > R²)
+ */
+export function freeHits(shooter: FreeAim, target: { x: number; y: number }, body: number): boolean {
+  const dx = shooter.tx - shooter.x;
+  const dy = shooter.ty - shooter.y;
+  const vx = target.x - shooter.x;
+  const vy = target.y - shooter.y;
+  const dd = dx * dx + dy * dy;
+  if (dd === 0) return false;
+  const cross = dx * vy - dy * vx;
+  return dx * vx + dy * vy > 0 && cross * cross <= body * body * dd && vx * vx + vy * vy > body * body;
+}
+
+/** DU-38: 자유 모드 동시 판정. 전원이 맞게 되면 무효 라운드 (DU-07) */
+export function resolveFreeRound(aims: readonly FreeAim[], body: number): DuelRoundResult {
+  const pairs = aims.flatMap((a, i) =>
+    aims.flatMap((b, j) => (j !== i && freeHits(b, a, body) ? [{ by: j, target: i }] : [])),
+  );
+  const hit = aims.map((_, i) => pairs.some((p) => p.target === i));
+  const voided = aims.length > 0 && hit.every(Boolean);
+  return { rays: aims.map(() => []), pairs, hit: voided ? hit.map(() => false) : hit, voided };
+}
+
+/** 사선이 판 끝과 만나는 점 (그리기용, 실수). 판정에는 쓰지 않는다 */
+export function freeRayEnd(a: FreeAim): { x: number; y: number } {
+  const dx = a.tx - a.x;
+  const dy = a.ty - a.y;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return { x: a.x, y: a.y };
+  const ux = dx / len;
+  const uy = dy / len;
+  let t = Number.POSITIVE_INFINITY;
+  if (ux > 0) t = Math.min(t, (DUEL_FREE_MAX - a.x) / ux);
+  if (ux < 0) t = Math.min(t, -a.x / ux);
+  if (uy > 0) t = Math.min(t, (DUEL_FREE_MAX - a.y) / uy);
+  if (uy < 0) t = Math.min(t, -a.y / uy);
+  return { x: a.x + ux * t, y: a.y + uy * t };
+}
+
+/** 클라이언트 입력용: 겨냥점이 너무 가까우면 같은 방향으로 MIN_AIM까지 밀어 판 안으로 넣는다 */
+export function fixFreeAim(x: number, y: number, tx: number, ty: number): { tx: number; ty: number } {
+  const clamp = (v: number) => Math.min(DUEL_FREE_MAX, Math.max(0, Math.round(v)));
+  let ax = clamp(tx);
+  let ay = clamp(ty);
+  if (isValidFreeAim(x, y, ax, ay)) return { tx: ax, ty: ay };
+  let dx = tx - x;
+  let dy = ty - y;
+  if (dx === 0 && dy === 0) {
+    dx = DUEL_FREE_MAX / 2 - x;
+    dy = DUEL_FREE_MAX / 2 - y;
+    if (dx === 0 && dy === 0) dx = 1;
+  }
+  const len = Math.hypot(dx, dy);
+  // 반올림으로 MIN_AIM 아래로 떨어지지 않게 조금 더 민다
+  const k = (DUEL_MIN_AIM + 1) / len;
+  ax = clamp(x + dx * k);
+  ay = clamp(y + dy * k);
+  if (isValidFreeAim(x, y, ax, ay)) return { tx: ax, ty: ay };
+  // 가장자리라서 그 방향으로는 못 두면 판 가운데 쪽으로
+  const cx = DUEL_FREE_MAX / 2 - x;
+  const cy = DUEL_FREE_MAX / 2 - y;
+  const cl = Math.hypot(cx, cy) || 1;
+  const m = (DUEL_MIN_AIM + 2) / cl;
+  return { tx: clamp(x + cx * m), ty: clamp(y + cy * m) };
+}
+
+/**
+ * DU-39: 봇의 선택. 서 있는 점은 판 안 무작위, 겨냥점은 판 안 무작위이면서 MIN_AIM 이상 떨어진 점.
+ * 롤은 서버 난수 (0 이상 1 미만). 상대의 선택은 모른다.
+ */
+export function botFreeAim(rollX: number, rollY: number, rollTx: number, rollTy: number): FreeAim {
+  const clamp = (r: number) => Math.min(0.999999, Math.max(0, r));
+  const pt = (r: number) => Math.floor(clamp(r) * (DUEL_FREE_MAX + 1));
+  const x = pt(rollX);
+  const y = pt(rollY);
+  const { tx, ty } = fixFreeAim(x, y, pt(rollTx), pt(rollTy));
+  return { x, y, tx, ty };
 }
