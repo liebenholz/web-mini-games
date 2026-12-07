@@ -20,6 +20,7 @@ export interface TreasurePlayerView {
 export interface TreasureOptionsView {
   readonly maxPlayers: number;
   readonly pickSeconds: treasure.TreasurePickSeconds;
+  readonly mode: treasure.TreasureMode;
   readonly fillWithBots: boolean;
   readonly isPrivate: boolean;
 }

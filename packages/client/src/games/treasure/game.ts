@@ -41,7 +41,8 @@ function gemSvg(className: string): SVGElement {
 }
 
 const label = (x: number, y: number) => treasure.cellLabel({ x, y });
-const km = (distSq: number) => treasure.distanceLabel(distSq);
+const FREE = treasure.FREE_MAX;
+const clampFree = (v: number) => Math.min(FREE, Math.max(0, Math.round(v)));
 
 /**
  * 보물 찾기 게임 화면 (treasure.md 8장, 시안 2026-11-28). 업다운·풍선과 같은 틀(참가자 칩, 파티 공통 결과).
@@ -58,6 +59,13 @@ export function mountTreasureGame(
   /** 서버 응답 전에 바로 보이게 하는 내가 방금 누른 칸 */
   let local: { roundId: string; x: number; y: number } | null = null;
   let raf = 0;
+  /** 자유 모드: 판을 누른 채 끄는 중이면 서버 상태가 와도 화면을 다시 그리지 않는다 (끌기가 끊긴다) */
+  let dragging = false;
+
+  const isFree = () => snap.view.options.mode === 'free';
+  const km = (distSq: number) => treasure.distanceLabel(distSq, snap.view.options.mode);
+  /** 위치 이름: 칸 모드는 "E4", 자유 모드는 이름이 없다 */
+  const spotName = (x: number, y: number) => (isFree() ? '' : label(x, y));
 
   const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
   exit.addEventListener('click', () => {
@@ -117,10 +125,14 @@ export function mountTreasureGame(
     };
     const d = steps[e.key];
     if (d) {
-      const start = cursor ?? myCell() ?? { x: 4, y: 4 };
+      const free = isFree();
+      // BH-31: 자유 모드는 방향키 10, Shift+방향키 1 (13-3)
+      const unit = free ? (e.shiftKey ? 1 : 10) : 1;
+      const start = cursor ?? myCell() ?? (free ? { x: FREE / 2, y: FREE / 2 } : { x: 4, y: 4 });
+      const max = free ? FREE : N - 1;
       cursor = {
-        x: Math.min(N - 1, Math.max(0, start.x + d[0])),
-        y: Math.min(N - 1, Math.max(0, start.y + d[1])),
+        x: Math.min(max, Math.max(0, start.x + d[0] * unit)),
+        y: Math.min(max, Math.max(0, start.y + d[1] * unit)),
       };
       paint();
       e.preventDefault();
@@ -175,6 +187,7 @@ export function mountTreasureGame(
 
   /** 9×9 판. 선택 단계에서는 내 선택만, 공개 때는 보물과 모든 선택 */
   function boardView(reveal: boolean): HTMLElement {
+    if (isFree()) return freeBoardView(reveal);
     const v = snap.view;
     const mine = myCell();
     const near = new Set(v.reveal.near.split(',').filter(Boolean));
@@ -238,13 +251,129 @@ export function mountTreasureGame(
   }
 
   /**
+   * 자유 위치 판 (13-3). 눌러서 점을 놓고, 떼기 전에 끌어서 맞춘다. 끄는 동안 점 위(가까우면 아래)에
+   * 확대 말풍선이 좌표를 보여 준다. 서버에는 손가락을 뗄 때 한 번만 보낸다
+   */
+  function freeBoardView(reveal: boolean): HTMLElement {
+    const v = snap.view;
+    const mine = myCell();
+    const enabled = !reveal && canPick();
+    const near = new Set(v.reveal.near.split(',').filter(Boolean));
+    const board = h('div', {
+      class: `th-free${enabled ? '' : ' off'}`,
+      role: 'group',
+      tabindex: enabled ? '0' : null,
+      'data-testid': 'th-free',
+      'aria-label':
+        '보물 찾기 판. 눌러서 점을 놓고 끌어서 맞춰요. 방향키로 10씩, Shift와 방향키로 1씩 움직이고 Enter로 놓아요',
+    });
+    const at = (x: number, y: number) => `left:${x / 10}%;top:${y / 10}%`;
+    const pt = h('span', { class: 'th-pt', 'aria-hidden': 'true', 'data-testid': 'th-pt' });
+    const setPt = (x: number, y: number, kind: 'sel' | 'locked' | 'cursor') => {
+      pt.hidden = false;
+      pt.className = `th-pt${kind === 'sel' ? '' : ` ${kind}`}`;
+      pt.style.left = `${x / 10}%`;
+      pt.style.top = `${y / 10}%`;
+    };
+    pt.hidden = true;
+    if (!reveal) {
+      if (mine) setPt(mine.x, mine.y, mine.locked ? 'locked' : 'sel');
+      else if (cursor) setPt(cursor.x, cursor.y, 'cursor');
+      if (mine && !mine.locked && cursor && (cursor.x !== mine.x || cursor.y !== mine.y)) {
+        // 방향키로 옮기는 중: 놓기 전 위치를 점선 원으로
+        setPt(cursor.x, cursor.y, 'cursor');
+      }
+      board.append(pt);
+    }
+    const wrap = h('div', { class: 'th-free-wrap' }, board);
+    if (reveal) {
+      board.append(distanceLines(near));
+      board.append(
+        h(
+          'span',
+          { class: 'th-gem', style: at(v.reveal.treasureX, v.reveal.treasureY), 'aria-label': '보물' },
+          gemSvg('gem'),
+        ),
+      );
+      for (const p of v.reveal.picks) {
+        const seat = v.players.find((q) => q.id === p.playerId)?.seat ?? 0;
+        board.append(
+          h(
+            'span',
+            {
+              class: `avatar fdot tone-${(seat % 6) + 1}${near.has(p.playerId) ? ' near' : ''}`,
+              style: at(p.x, p.y),
+              'aria-hidden': 'true',
+            },
+            p.playerId === snap.me ? '나' : ([...nameOf(p.playerId)][0] ?? ''),
+          ),
+        );
+      }
+      return h('div', { class: 'th-board' }, wrap);
+    }
+    if (!enabled) return h('div', { class: 'th-board' }, wrap);
+
+    const mag = h('div', { class: 'th-mag', 'aria-hidden': 'true' }, h('b', {}));
+    mag.hidden = true;
+    wrap.append(mag);
+    let preview: { x: number; y: number } | null = null;
+    const toPoint = (e: PointerEvent) => {
+      const r = board.getBoundingClientRect();
+      return {
+        x: clampFree(((e.clientX - r.left) / r.width) * FREE),
+        y: clampFree(((e.clientY - r.top) / r.height) * FREE),
+      };
+    };
+    const showMag = (p: { x: number; y: number }) => {
+      const bw = board.getBoundingClientRect();
+      const ww = wrap.getBoundingClientRect();
+      mag.hidden = false;
+      mag.style.left = `${bw.left - ww.left + (p.x / FREE) * bw.width}px`;
+      // 위쪽이 모자라면 점 아래에 띄운다
+      const py = bw.top - ww.top + (p.y / FREE) * bw.height;
+      mag.style.top = `${p.y < 270 ? py + 36 : py - 128}px`;
+      mag.style.backgroundPosition = `${-(p.x * 0.02) % 10}px ${-(p.y * 0.02) % 10}px`;
+      const lab = mag.querySelector('b');
+      if (lab) lab.textContent = `${p.x}, ${p.y}`;
+    };
+    const move = (e: PointerEvent) => {
+      preview = toPoint(e);
+      setPt(preview.x, preview.y, 'sel');
+      showMag(preview);
+    };
+    board.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      dragging = true;
+      board.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (dragging) move(e);
+    });
+    board.addEventListener('pointerup', () => {
+      dragging = false;
+      mag.hidden = true;
+      if (preview) pickCell(preview.x, preview.y);
+      else paint();
+    });
+    board.addEventListener('pointercancel', () => {
+      dragging = false;
+      mag.hidden = true;
+      paint();
+    });
+    return h('div', { class: 'th-board' }, wrap);
+  }
+
+  /**
    * 공개: 모든 선택에서 보물까지 점선을 잇고 직선 거리(칸)를 적는다 (2026-11-29).
    * 칸 중심은 (열 + 0.5) / 9 위치다. 가장 가까운 사람의 선은 굵은 빨강
    */
   function distanceLines(near: ReadonlySet<string>): HTMLElement {
     const v = snap.view;
-    const tx = v.reveal.treasureX + 0.5;
-    const ty = v.reveal.treasureY + 0.5;
+    // 칸 모드는 칸 중심 (열 + 0.5), 자유 모드는 좌표 ÷ 1000, 둘 다 판 한 변을 N으로 본 값
+    const pos = (v0: number) => (isFree() ? (v0 / FREE) * N : v0 + 0.5);
+    const tx = pos(v.reveal.treasureX);
+    const ty = pos(v.reveal.treasureY);
     const lines = svgEl(
       'svg',
       { class: 'th-lines', viewBox: `0 0 ${N} ${N}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
@@ -253,8 +382,8 @@ export function mountTreasureGame(
         return svgEl('line', {
           class: `th-line${near.has(p.playerId) ? ' near' : ''}`,
           style: near.has(p.playerId) ? '' : `color:var(--p${(seat % 6) + 1}-fg)`,
-          x1: String(p.x + 0.5),
-          y1: String(p.y + 0.5),
+          x1: String(pos(p.x)),
+          y1: String(pos(p.y)),
           x2: String(tx),
           y2: String(ty),
         });
@@ -265,8 +394,8 @@ export function mountTreasureGame(
       const seat = v.players.find((q) => q.id === p.playerId)?.seat ?? 0;
       // 보물 쪽에서 선의 62% 지점에 거리를 적는다 (보물 칸 근처에서 겹치는 것을 줄인다)
       const f = p.distSq === 0 ? 0 : 0.62;
-      const lx = tx + (p.x + 0.5 - tx) * f;
-      const ly = ty + (p.y + 0.5 - ty) * f + (p.distSq === 0 ? 0.55 : 0);
+      const lx = tx + (pos(p.x) - tx) * f;
+      const ly = ty + (pos(p.y) - ty) * f + (p.distSq === 0 ? 0.55 : 0);
       wrap.append(
         h(
           'span',
@@ -327,7 +456,13 @@ export function mountTreasureGame(
     const btn = h(
       'button',
       { class: 'btn btn-primary th-confirm', type: 'button', disabled: !mine, 'data-testid': 'th-confirm' },
-      mine ? `${label(mine.x, mine.y)}로 확정` : '칸을 골라 주세요',
+      mine
+        ? isFree()
+          ? '이 위치로 확정'
+          : `${label(mine.x, mine.y)}로 확정`
+        : isFree()
+          ? '판을 눌러 점을 놓아 주세요'
+          : '칸을 골라 주세요',
     );
     btn.addEventListener('click', lockPick);
     return btn;
@@ -355,7 +490,11 @@ export function mountTreasureGame(
           isNear && p.distSq === (v.reveal.picks[0]?.distSq ?? -1)
             ? h('span', { class: 'tag' }, '가장 가까워요')
             : null,
-          h('span', { class: 'd' }, `${label(p.x, p.y)} · ${km(p.distSq)}칸`),
+          h(
+            'span',
+            { class: 'd' },
+            `${spotName(p.x, p.y) ? `${spotName(p.x, p.y)} · ` : ''}${km(p.distSq)}칸`,
+          ),
         );
       }),
     );
@@ -408,7 +547,7 @@ export function mountTreasureGame(
     const mine = me();
     const played = Boolean(mine && mine.seat >= 0);
     const hit = v.loserId === snap.me;
-    const spot = label(v.reveal.treasureX, v.reveal.treasureY);
+    const spot = spotName(v.reveal.treasureX, v.reveal.treasureY);
     const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
     again.addEventListener('click', () => session.send('rematch', {}));
     const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
@@ -423,7 +562,7 @@ export function mountTreasureGame(
           h(
             'p',
             { class: 's' },
-            `보물 ${spot}에 가장 가까이 골랐어요${maxPick ? ` (${km(maxPick.distSq)}칸)` : ''}${v.tieBreak ? ' · 같은 거리라 무작위로 정해졌어요' : ''}`,
+            `보물${spot ? ` ${spot}` : ''}에 가장 가까이 골랐어요${maxPick ? ` (${km(maxPick.distSq)}칸)` : ''}${v.tieBreak ? ' · 같은 거리라 무작위로 정해졌어요' : ''}`,
           ),
         )
       : h(
@@ -435,7 +574,7 @@ export function mountTreasureGame(
             'p',
             { class: 's' },
             h('b', {}, loser?.nickname ?? ''),
-            ` 님이 보물에 가장 가까이 골랐어요 · 보물 ${spot}${v.tieBreak ? ' · 무작위로 정해졌어요' : ''}`,
+            ` 님이 보물에 가장 가까이 골랐어요${spot ? ` · 보물 ${spot}` : ''}${v.tieBreak ? ' · 무작위로 정해졌어요' : ''}`,
           ),
         );
     return h(
@@ -491,6 +630,9 @@ export function mountTreasureGame(
 
   const off = session.subscribe((s) => {
     snap = s;
+    // 끄는 중에는 다시 그리지 않는다. 손가락을 떼면 pickCell/paint가 따라온다
+    if (dragging && s.view.phase === 'PICKING') return;
+    dragging = false;
     if (local && local.roundId !== s.view.roundId) local = null;
     if (s.view.phase !== 'PICKING') cursor = null;
     paint();

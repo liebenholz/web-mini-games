@@ -9,6 +9,33 @@ export const GRID_CELLS = GRID_SIZE * GRID_SIZE;
 /** BH-07: 동점 재대결은 최대 이만큼 */
 export const MAX_REPLAYS = 5;
 
+/** BH-30: 판 방식. free = 판 위 아무 곳(0~1000 정수 좌표), grid = 9×9 칸 */
+export const TREASURE_MODES = ['free', 'grid'] as const;
+export type TreasureMode = (typeof TREASURE_MODES)[number];
+/** BH-31: 자유 모드 좌표는 0~FREE_MAX 정수 (가장자리 포함) */
+export const FREE_MAX = 1000;
+/** BH-33: 자유 모드 판 한 변을 칸 몇 개로 환산해 보여 줄지 */
+export const FREE_SPAN_CELLS = GRID_SIZE;
+
+export function isTreasureMode(v: unknown): v is TreasureMode {
+  return TREASURE_MODES.some((m) => m === v);
+}
+
+/** BH-31, BH-35: 모드에 맞는 판 안의 점인지 (정수만) */
+export function inBoard(mode: TreasureMode, x: unknown, y: unknown): boolean {
+  if (mode === 'grid') return inGrid(x, y);
+  return (
+    typeof x === 'number' &&
+    typeof y === 'number' &&
+    Number.isInteger(x) &&
+    Number.isInteger(y) &&
+    x >= 0 &&
+    y >= 0 &&
+    x <= FREE_MAX &&
+    y <= FREE_MAX
+  );
+}
+
 export interface Cell {
   readonly x: number;
   readonly y: number;
@@ -69,7 +96,11 @@ export function resolveRound(treasure: Cell, picks: readonly Pick[]): RoundResul
   return { ranked, minSq, near: ranked.filter((r) => r.distSq === minSq).map((r) => r.seat) };
 }
 
-/** 화면에 보이는 거리: 칸 중심 사이의 직선거리를 소수 첫째 자리까지 ("2.2") */
-export function distanceLabel(distSq: number): string {
-  return Math.sqrt(distSq).toFixed(1);
+/**
+ * 화면에 보이는 거리를 소수 첫째 자리까지 ("2.2"). 칸 모드는 칸 중심 사이의 직선거리,
+ * 자유 모드(BH-33)는 한 변을 9칸으로 본 환산값이다
+ */
+export function distanceLabel(distSq: number, mode: TreasureMode = 'grid'): string {
+  const d = Math.sqrt(distSq);
+  return (mode === 'free' ? (d / FREE_MAX) * FREE_SPAN_CELLS : d).toFixed(1);
 }

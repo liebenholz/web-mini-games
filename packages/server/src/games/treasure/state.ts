@@ -31,6 +31,8 @@ export const TreasureOptionsState = schema(
   {
     maxPlayers: t.uint8().default(6),
     pickSeconds: t.uint8().default(15),
+    /** BH-30: free | grid */
+    mode: t.string().default('free'),
     fillWithBots: t.boolean().default(true),
     isPrivate: t.boolean().default(true),
   },
@@ -42,9 +44,10 @@ export type TreasureOptionsState = SchemaType<typeof TreasureOptionsState>;
 export const TreasurePickState = schema(
   {
     playerId: t.string(),
-    x: t.uint8(),
-    y: t.uint8(),
-    distSq: t.uint8(),
+    // 자유 모드는 0~1000 좌표, 거리²는 최대 2,000,000
+    x: t.uint16(),
+    y: t.uint16(),
+    distSq: t.uint32(),
     isAuto: t.boolean().default(false),
   },
   'TreasurePickState',
@@ -54,8 +57,8 @@ export type TreasurePickState = SchemaType<typeof TreasurePickState>;
 /** 공개된 한 단계 (보물과 모든 선택). REVEAL 전에는 비어 있다 */
 export const TreasureRevealState = schema(
   {
-    treasureX: t.uint8().default(0),
-    treasureY: t.uint8().default(0),
+    treasureX: t.uint16().default(0),
+    treasureY: t.uint16().default(0),
     picks: t.array(TreasurePickState),
     /** 가장 가까운 사람들의 playerId를 쉼표로 이은 값 */
     near: t.string().default(''),

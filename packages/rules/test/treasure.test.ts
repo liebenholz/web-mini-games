@@ -134,6 +134,7 @@ describe('보물 찾기 옵션 (4장)', () => {
     expect(DEFAULT_TREASURE_OPTIONS).toEqual({
       maxPlayers: 6,
       pickSeconds: 15,
+      mode: 'free',
       fillWithBots: true,
       isPrivate: true,
     });
@@ -178,5 +179,61 @@ describe('거리 표시와 가운데 칸 (2026-11-29)', () => {
       if (r.near.length === 1 && r.near[0] === 0) centerWins += 1;
     }
     expect(centerWins / games).toBeGreaterThan(0.25); // 균등하면 0.2
+  });
+});
+
+describe('보물 찾기 자유 위치 모드 (BH-30~BH-37, HT-10~12)', () => {
+  const { inBoard, randomPoint, distanceLabel, FREE_MAX } = treasure;
+
+  it('BH-31: 자유 모드는 0~1000 정수만 유효 (경계 포함, 소수·판 밖 거부)', () => {
+    expect(inBoard('free', 0, 0)).toBe(true);
+    expect(inBoard('free', FREE_MAX, FREE_MAX)).toBe(true);
+    for (const [x, y] of [
+      [-1, 0],
+      [0, 1001],
+      [10.5, 3],
+      ['5', 1],
+      [Number.NaN, 1],
+    ] as const)
+      expect(inBoard('free', x, y)).toBe(false);
+    // 칸 모드는 9×9 그대로: 자유 모드 좌표는 거부
+    expect(inBoard('grid', 500, 500)).toBe(false);
+    expect(inBoard('grid', 8, 8)).toBe(true);
+  });
+
+  it('BH-33: 거리² 정수 비교와 칸 환산 (한 변 9칸)', () => {
+    expect(distanceSq({ x: 0, y: 0 }, { x: 300, y: 400 })).toBe(250000);
+    expect(distanceLabel(250000, 'free')).toBe('4.5');
+    expect(distanceLabel(0, 'free')).toBe('0.0');
+    expect(distanceLabel(2, 'grid')).toBe('1.4');
+  });
+
+  it('BH-34: 거리²가 같을 때만 동점 (같은 점 두 사람)', () => {
+    const t = { x: 500, y: 500 };
+    const r = resolveRound(t, [
+      { seat: 0, x: 510, y: 500 },
+      { seat: 1, x: 500, y: 510 },
+      { seat: 2, x: 505, y: 500 },
+    ]);
+    expect(r.near).toEqual([2]);
+    const tie = resolveRound(t, [
+      { seat: 0, x: 510, y: 500 },
+      { seat: 1, x: 500, y: 490 },
+    ]);
+    expect(tie.near).toEqual([0, 1]);
+  });
+
+  it('BH-37: 무작위 점은 0~1000 안에서 고르게 (경계값)', () => {
+    expect(randomPoint(0, 0)).toEqual({ x: 0, y: 0 });
+    expect(randomPoint(0.9999999, 0.9999999)).toEqual({ x: 1000, y: 1000 });
+    expect(randomPoint(0.5, 0.25)).toEqual({ x: 500, y: 250 });
+  });
+
+  it('BH-30: mode 옵션 기본 free, grid/free만 허용', () => {
+    expect(DEFAULT_TREASURE_OPTIONS.mode).toBe('free');
+    const ok = parseTreasureOptions({ mode: 'grid' });
+    expect(ok.ok && ok.options.mode).toBe('grid');
+    const bad = parseTreasureOptions({ mode: 'hex' });
+    expect(bad).toEqual({ ok: false, code: 'INVALID_OPTIONS', field: 'mode' });
   });
 });

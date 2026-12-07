@@ -7280,3 +7280,168 @@ button.bg-c {
   z-index: 2;
   box-shadow: 0 6px 16px -8px rgba(40, 30, 90, 0.45);
 }
+
+/* ───── 보물 찾기 자유 위치 모드 (treasure.md 13장, 시안 2026-12-07) ───── */
+.th-free-wrap {
+  position: relative;
+}
+
+.th-free {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background-color: var(--surface-2);
+  /* 안내선은 보기용: 9×9 눈금 (판정에는 쓰지 않는다) */
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 11.111% 11.111%;
+  touch-action: none;
+  cursor: crosshair;
+  /* 가장자리의 점과 보물이 잘리지 않게 넘침을 허용한다 */
+  overflow: visible;
+  user-select: none;
+}
+
+.th-free.off {
+  cursor: default;
+}
+
+.th-free:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--focus) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.th-pt {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px rgba(106, 77, 244, 0.18);
+  pointer-events: none;
+}
+
+.th-pt::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.th-pt.locked {
+  background: var(--accent);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.th-pt.locked::after {
+  background: #fff;
+}
+
+.th-pt.cursor {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.th-pt[hidden] {
+  display: none;
+}
+
+.th-mag {
+  position: absolute;
+  z-index: 3;
+  width: 88px;
+  height: 88px;
+  margin-left: -44px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(var(--line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
+  background-size: 10px 10px;
+  box-shadow: 0 6px 18px rgba(29, 27, 44, 0.25);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.th-mag[hidden] {
+  display: none;
+}
+
+.th-mag::before,
+.th-mag::after {
+  content: '';
+  position: absolute;
+  background: var(--accent);
+}
+
+.th-mag::before {
+  left: 50%;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+}
+
+.th-mag::after {
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+}
+
+.th-mag b {
+  position: absolute;
+  z-index: 1;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.625rem;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.th-free .th-gem {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--p5-bg);
+  box-shadow: 0 0 0 3px var(--p5-fg);
+  color: var(--p5-fg);
+}
+
+.th-free .th-gem svg {
+  width: 70%;
+}
+
+.th-free .avatar.fdot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  font-size: 0.6875rem;
+  border: 2px solid #fff;
+}
+
+.th-free .avatar.fdot.near {
+  box-shadow: 0 0 0 3px var(--danger);
+}
+
+.th-free .th-lines-wrap {
+  position: absolute;
+  inset: 0;
+}

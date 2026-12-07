@@ -38,7 +38,7 @@ function setup(options: Partial<treasure.TreasureRoomOptions> = {}, seed = 7) {
   const scheduler = new VirtualScheduler();
   const match = new TreasureMatch(
     'TREASU',
-    { ...treasure.DEFAULT_TREASURE_OPTIONS, fillWithBots: false, ...options },
+    { ...treasure.DEFAULT_TREASURE_OPTIONS, mode: 'grid', fillWithBots: false, ...options },
     { io, scheduler, rng: createSeededRng(seed), timing: FAST_TIMING },
   );
   return { io, scheduler, match };
@@ -309,5 +309,86 @@ describe('보물 찾기 방: 12명, 리매치, 옵션', () => {
     expect(g.match.phase).toBe('WAITING');
     expect([g.match.state.hasReveal, g.match.state.loserId, g.match.state.replay]).toEqual([false, '', 0]);
     expect([...g.match.state.players.values()].every((p) => !p.locked && !p.inRound)).toBe(true);
+  });
+});
+
+describe('보물 찾기 방: 자유 위치 모드 (BH-30~BH-37, HT-10, HT-11, HT-13)', () => {
+  it('HT-11: 0~1000 정수만 받고, 소수·판 밖·문자열은 INVALID_MOVE', () => {
+    const g = started(3, { mode: 'free' });
+    const a = g.ids[0]!;
+    expect(pick(g.match, a, 1000, 0)).toEqual({ ok: true });
+    expect(pick(g.match, a, 0, 1000)).toEqual({ ok: true });
+    for (const [x, y] of [
+      [-1, 5],
+      [5, 1001],
+      [10.5, 3],
+    ] as const)
+      expect(pick(g.match, a, x, y)).toMatchObject({ code: 'INVALID_MOVE' });
+    expect(g.match.handle(a, 'pick', { x: '5', y: 5, roundId: rid(g.match) })).toMatchObject({
+      code: 'INVALID_MOVE',
+    });
+  });
+
+  it('칸 모드에서는 자유 좌표(500)가 INVALID_MOVE', () => {
+    const g = started(3, { mode: 'grid' });
+    expect(pick(g.match, g.ids[0]!, 500, 500)).toMatchObject({ code: 'INVALID_MOVE' });
+  });
+
+  it('HT-10: 보물은 0~1000 안에서 판 전체에 퍼지고, round_start에 mode가 실린다', () => {
+    const xs: number[] = [];
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const g = started(2, { mode: 'free' }, seed);
+      expect(g.io.last('round_start')).toMatchObject({ mode: 'free' });
+      choose(g.match, g.ids[0]!, 0, 0);
+      choose(g.match, g.ids[1]!, 1000, 1000);
+      const t = g.io.last('reveal')!.treasure as { x: number; y: number };
+      expect(t.x).toBeGreaterThanOrEqual(0);
+      expect(t.x).toBeLessThanOrEqual(1000);
+      expect(t.y).toBeLessThanOrEqual(1000);
+      xs.push(t.x);
+    }
+    // 칸 모드(0~8)가 아니라 판 전체에 퍼진다
+    expect(Math.max(...xs)).toBeGreaterThan(500);
+    expect(Math.min(...xs)).toBeLessThan(500);
+  });
+
+  it('HT-13: 자유 모드에서도 공개 전에는 보물과 남의 점이 상태·메시지에 없다. 공개 거리²는 정수로 맞다', () => {
+    const g = started(3, { mode: 'free' }, 3);
+    choose(g.match, g.ids[0]!, 120, 340);
+    choose(g.match, g.ids[1]!, 900, 910);
+    for (const b of g.io.broadcasts) {
+      expect(Object.keys(b.payload)).not.toContain('treasure');
+      expect(Object.keys(b.payload)).not.toContain('x');
+    }
+    expect(g.match.state.reveal.treasureX).toBe(0);
+    expect(g.match.state.hasReveal).toBe(false);
+    choose(g.match, g.ids[2]!, 500, 500);
+    const rev = g.io.last('reveal')!;
+    const t = rev.treasure as { x: number; y: number };
+    for (const p of rev.picks as { x: number; y: number; distSq: number }[])
+      expect(p.distSq).toBe((p.x - t.x) ** 2 + (p.y - t.y) ** 2);
+    expect(g.match.state.reveal.picks[0]!.distSq).toBeGreaterThan(255); // uint8을 넘는 값도 보존
+  });
+
+  it('HT-12: 같은 점을 고른 사람끼리만 동점이라 재대결한다', () => {
+    const g = started(3, { mode: 'free' });
+    choose(g.match, g.ids[0]!, 777, 123);
+    choose(g.match, g.ids[1]!, 777, 123);
+    choose(g.match, g.ids[2]!, 777, 123);
+    expect(g.io.last('reveal')!.tie).toBe(true);
+    g.scheduler.advance(FAST_TIMING.revealMs + 1);
+    expect(phaseOf(g.match)).toBe('PICKING');
+    expect(g.match.state.replay).toBe(1);
+  });
+
+  it('BH-36: 못 고르면 서버가 0~1000 무작위 점을 대신 고른다', () => {
+    const g = started(3, { mode: 'free' });
+    choose(g.match, g.ids[0]!, 10, 10);
+    choose(g.match, g.ids[1]!, 20, 20);
+    g.scheduler.advance(treasure.DEFAULT_TREASURE_OPTIONS.pickSeconds * 1000 + 1);
+    const picks = g.io.last('reveal')!.picks as { x: number; y: number; isAuto: boolean }[];
+    const auto = picks.find((p) => p.isAuto)!;
+    expect(auto.x).toBeLessThanOrEqual(1000);
+    expect(auto.y).toBeLessThanOrEqual(1000);
   });
 });

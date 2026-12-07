@@ -123,6 +123,7 @@ export class TreasureMatch extends SimultaneousMatch<
     const v = this.opts;
     o.maxPlayers = v.maxPlayers;
     o.pickSeconds = v.pickSeconds;
+    o.mode = v.mode;
     o.fillWithBots = v.fillWithBots;
     o.isPrivate = v.isPrivate;
   }
@@ -183,7 +184,7 @@ export class TreasureMatch extends SimultaneousMatch<
   /** BH-13: 봇이 맡은 자리는 무작위 칸을 골라 바로 확정한다. 사람이 나가기 전에 골라 둔 칸이 있으면 그대로 확정한다 (BH-11) */
   protected botAct(m: Member): void {
     const entry = this.#picks.get(m.seat);
-    const c = entry ?? treasure.randomCell(this.rng.int(ROLL_SCALE) / ROLL_SCALE);
+    const c = entry ?? this.#randomPoint();
     // 자동 진행(autopilot)은 서버가 대신 고르는 것이라 isAuto, 봇은 아니다
     this.#picks.set(m.seat, {
       x: c.x,
@@ -195,6 +196,13 @@ export class TreasureMatch extends SimultaneousMatch<
   }
 
   // ───────────────────────── 진행 ─────────────────────────
+
+  /** BH-12, BH-13, BH-36, BH-37: 시간 초과와 봇이 대신 고르는 무작위 위치 (모드에 맞게) */
+  #randomPoint(): treasure.Cell {
+    const rx = this.rng.int(ROLL_SCALE) / ROLL_SCALE;
+    if (this.opts.mode === 'grid') return treasure.randomCell(rx);
+    return treasure.randomPoint(rx, this.rng.int(ROLL_SCALE) / ROLL_SCALE);
+  }
 
   /** BH-01: 좌석은 들어온 순서. 첫 선택 단계를 시작한다 */
   protected beginGame(): void {
@@ -213,8 +221,11 @@ export class TreasureMatch extends SimultaneousMatch<
 
   /** 선택 단계를 시작한다 (처음 또는 동점 재대결). 보물을 새로 뽑는다 (BH-01, BH-07) */
   #startRound(seats: number[]): void {
-    // 난수 순서(보물 → roundId)는 그대로 둔다
-    const target = treasure.cellOf(this.rng.int(treasure.GRID_CELLS));
+    // 난수 순서(보물 → roundId)는 그대로 둔다. BH-32: 자유 모드는 0~1000 포함 두 값
+    const target =
+      this.opts.mode === 'free'
+        ? { x: this.rng.int(treasure.FREE_MAX + 1), y: this.rng.int(treasure.FREE_MAX + 1) }
+        : treasure.cellOf(this.rng.int(treasure.GRID_CELLS));
     const deadline = this.openRound(seats, this.opts.pickSeconds);
     this.#treasure = target;
     for (const m of this.bySeat.values()) m.view.locked = false;
@@ -230,6 +241,7 @@ export class TreasureMatch extends SimultaneousMatch<
       deadline,
       serverNow: this.scheduler.now(),
       replay: this.#replays,
+      mode: this.opts.mode,
     });
     // BH-10, BH-12: 마감 하나. 마감까지 확정하지 않은 사람은 그 시점의 선택으로 확정한다
     this.armRound(deadline);
@@ -239,7 +251,9 @@ export class TreasureMatch extends SimultaneousMatch<
   #pick(m: Member, body: Record<string, unknown>): HandleResult {
     const guard = this.guardAction(m, body);
     if (guard) return guard;
-    if (!treasure.inGrid(body.x, body.y)) return fail('INVALID_MOVE', '판 안의 칸을 골라 주세요.');
+    // BH-31, BH-35: 모드에 맞는 정수 좌표만 (자유 0~1000, 칸 0~8)
+    if (!treasure.inBoard(this.opts.mode, body.x, body.y))
+      return fail('INVALID_MOVE', '판 안의 위치를 골라 주세요.');
     const entry = this.#picks.get(m.seat);
     if (entry?.locked) return fail('INVALID_STATE', '이미 확정했습니다.');
     // BH-12: 직접 고르면 돌려받는다
@@ -285,7 +299,7 @@ export class TreasureMatch extends SimultaneousMatch<
       if (!m || entry?.locked) continue;
       if (!entry) {
         // 못 골랐다: 무작위 칸을 대신 고른다. 사람이 이러면 연속 횟수를 센다
-        const c = treasure.randomCell(this.rng.int(ROLL_SCALE) / ROLL_SCALE);
+        const c = this.#randomPoint();
         this.#picks.set(seat, { x: c.x, y: c.y, locked: false, isAuto: true });
         this.countTimeout(m);
       }
