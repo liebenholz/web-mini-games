@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${CLIENT_PORT}`,
+    // 브라우저 언어를 한국어로 고정한다. 언어를 모두 켠 빌드(VITE_LOCALES)에서 영어 브라우저가 영어로 자동 전환되지 않게
+    locale: 'ko-KR',
     trace: 'retain-on-failure',
     // 설치된 Chrome을 쓰려면 PW_CHANNEL=chrome (CI는 러너 이미지의 Chrome을 이렇게 쓴다)
     ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
@@ -43,7 +45,7 @@ export default defineConfig({
     },
     {
       command: `pnpm exec vite --port ${CLIENT_PORT} --strictPort`,
-      env: { VITE_SERVER_URL: `ws://localhost:${SERVER_PORT}` },
+      env: { VITE_SERVER_URL: `ws://localhost:${SERVER_PORT}`, VITE_LOCALES: 'ko,en,ja,zh' },
       url: `http://localhost:${CLIENT_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,

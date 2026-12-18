@@ -1,0 +1,6 @@
+key,screen,note,params,maxLen,ko,en,ja,zh,status_en,status_ja,status_zh,used_in
+common.language,메인 > 맨 아래 언어 선택 제목,짧은 항목 이름,,8,언어,Language,言語,语言,draft,draft,draft,src/screens/languagePicker.ts:16
+common.close,공통 > 닫기 버튼 (화면 읽기 이름),아이콘 버튼의 이름이라 짧게,,10,닫기,Close,閉じる,关闭,draft,draft,draft,src/screens/languagePicker.ts:44
+i18n.autoNotice,메인 > 맨 위 안내 (처음 한 번),브라우저 언어에 맞춰 화면 언어를 바꿨다고 알림. {lang}은 그 언어의 자기 이름(English 등),lang,60,브라우저 설정에 맞춰 {lang}(으)로 보여 드려요.,Showing {lang} (from your browser).,ブラウザーの設定に合わせて{lang}で表示しています。,已根据浏览器设置显示{lang}。,draft,draft,draft,src/screens/languagePicker.ts:51
+hub.searchLabel,메인 > 검색 칸 (화면 읽기 이름),,,20,게임 검색,Search games,ゲーム検索,搜索游戏,draft,draft,draft,src/screens/hub.ts:146
+hub.searchPlaceholder,메인 > 검색 칸 안내 글,입력 칸 안에 보이는 문구. 360px에서 한 줄,,28,게임 이름이나 소개로 찾기,Search by name or intro,ゲーム名や紹介文で探す,按游戏名称或介绍搜索,draft,draft,draft,src/screens/hub.ts:145

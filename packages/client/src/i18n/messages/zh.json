@@ -1,0 +1,7 @@
+{
+  "common.language": "语言",
+  "common.close": "关闭",
+  "i18n.autoNotice": "已根据浏览器设置显示{lang}。",
+  "hub.searchLabel": "搜索游戏",
+  "hub.searchPlaceholder": "按游戏名称或介绍搜索"
+}

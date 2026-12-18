@@ -11,3 +11,6 @@ DESIGN.md
 packages/client/test-results
 .claude
 .impeccable
+packages/client/src/i18n/keys.ts
+packages/client/src/i18n/messages
+packages/client/i18n/strings.csv

@@ -1,0 +1,7 @@
+{
+  "common.language": "언어",
+  "common.close": "닫기",
+  "i18n.autoNotice": "브라우저 설정에 맞춰 {lang}(으)로 보여 드려요.",
+  "hub.searchLabel": "게임 검색",
+  "hub.searchPlaceholder": "게임 이름이나 소개로 찾기"
+}

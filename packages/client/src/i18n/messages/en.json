@@ -1,0 +1,7 @@
+{
+  "common.language": "Language",
+  "common.close": "Close",
+  "i18n.autoNotice": "Showing {lang} (from your browser).",
+  "hub.searchLabel": "Search games",
+  "hub.searchPlaceholder": "Search by name or intro"
+}

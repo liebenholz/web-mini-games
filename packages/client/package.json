@@ -9,7 +9,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "i18n:build": "tsx scripts/i18n.ts build",
+    "i18n:check": "tsx scripts/i18n.ts check",
+    "i18n:scan": "tsx scripts/i18n.ts scan",
+    "i18n:report": "tsx scripts/i18n.ts report",
+    "i18n:extract": "tsx scripts/i18n.ts extract"
   },
   "dependencies": {
     "@colyseus/sdk": "^0.18.10",
@@ -19,6 +24,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "tsx": "^4.23.15",
     "vite": "^8.3.8"
   }
 }

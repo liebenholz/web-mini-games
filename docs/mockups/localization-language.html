@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>언어 선택 시안</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --line: #e6e3f1;
+        --line-strong: #d3cfe5;
+        --ink: #1d1b2c;
+        --ink-2: #4d4a63;
+        --ink-3: #66637d;
+        --accent: #6a4df4;
+        --accent-soft: #f2efff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          'Hiragino Sans',
+          'PingFang SC',
+          sans-serif;
+        color: var(--ink);
+        background: #f6f5fb;
+        display: flex;
+        gap: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 16px;
+      }
+      .col {
+        width: 360px;
+      }
+      .col > h2 {
+        font-size: 13px;
+        color: var(--ink-3);
+        margin: 0 0 8px;
+      }
+      .phone {
+        width: 360px;
+        background: var(--bg);
+        padding: 16px 12px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 4px 0 0;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      :lang(ko) h1,
+      :lang(ko) .lead {
+        word-break: keep-all;
+      }
+      .lead {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 14px;
+      }
+      .search {
+        height: 44px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        color: var(--ink-3);
+        font-size: 14px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        display: grid;
+        gap: 4px;
+      }
+      .card b {
+        font-size: 16px;
+      }
+      .card span {
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+      .card small {
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+      .card .btn {
+        margin-top: 6px;
+        height: 44px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .foot {
+        margin-top: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 8px;
+      }
+      .foot label {
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .seg button {
+        min-height: 44px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 14px;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .seg button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .toast {
+        border: 1px solid var(--line-strong);
+        background: var(--accent-soft);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .toast[hidden] {
+        display: none;
+      }
+      .toast button {
+        min-height: 44px;
+        border: 0;
+        background: none;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--ink-3);
+        line-height: 1.5;
+        width: 360px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="col">
+      <h2>A. 메인 화면 아래의 언어 선택 (탭하면 바로 바뀜)</h2>
+      <div class="phone" id="a">
+        <div class="toast" id="toast" hidden>
+          <span id="toastText"></span>
+          <button type="button" id="toastBtn"></button>
+        </div>
+        <h1 id="title"></h1>
+        <p class="lead" id="lead"></p>
+        <div class="search" id="search"></div>
+        <div class="card">
+          <b id="cardName"></b>
+          <span id="cardTag"></span>
+          <small id="cardMeta"></small>
+          <button class="btn" type="button" id="cardBtn"></button>
+        </div>
+        <div class="foot">
+          <label id="langLabel"></label>
+          <div class="seg" role="group" id="seg"></div>
+        </div>
+      </div>
+      <p class="note">
+        한국어·English·日本語·中文 이름은 <b>언제나 그 언어의 글자</b>로 적어서, 모르는 언어 화면에서도 찾을
+        수 있다. 버튼은 44px 높이, 현재 언어는 색과 굵기로 표시(aria-pressed). 언어를 바꾸면
+        <code>&lt;html lang&gt;</code>도 같이 바뀐다.
+      </p>
+    </div>
+    <div class="col">
+      <h2>B. 처음 방문한 영어 브라우저 (자동으로 영어, 한 번만 안내)</h2>
+      <div class="phone" id="b">
+        <div class="toast">
+          <span>Showing English (from your browser).</span>
+          <button type="button" disabled>한국어</button>
+        </div>
+        <h1>Mini games to play with friends</h1>
+        <p class="lead">Just share a link and play together.</p>
+        <div class="search">Search games</div>
+        <div class="card">
+          <b>Liar's Dice</b>
+          <span>Catch bluffs using your own dice</span>
+          <small>2–6 players · 5–10 min</small>
+          <button class="btn" type="button">Play</button>
+        </div>
+      </div>
+      <p class="note">
+        자동 선택 뒤 처음 한 번만 위 안내를 보이고, 닫으면 다시 보이지 않는다(저장). 안내의 되돌리기 버튼은
+        한국어로 적어 한국어 사용자가 알아볼 수 있게 한다. 직접 고르면 안내는 나오지 않는다.
+      </p>
+    </div>
+    <script>
+      const T = {
+        ko: {
+          title: '링크 하나로 친구와 바로 하는 미니게임.',
+          lead: '가입 없이 바로 시작해요.',
+          search: '게임 이름으로 찾기',
+          name: '거짓말쟁이 주사위',
+          tag: '내 주사위를 단서로 거짓말을 잡아내요',
+          meta: '2~6명 · 5~10분',
+          btn: '플레이',
+          label: '언어',
+        },
+        en: {
+          title: 'Mini games to play with friends',
+          lead: 'Just share a link and play together.',
+          search: 'Search games',
+          name: "Liar's Dice",
+          tag: 'Catch bluffs using your own dice',
+          meta: '2–6 players · 5–10 min',
+          btn: 'Play',
+          label: 'Language',
+        },
+        ja: {
+          title: 'リンク一つで友だちとすぐ遊べるミニゲーム',
+          lead: '登録なしですぐ始められます。',
+          search: 'ゲーム名で探す',
+          name: 'ライアーズダイス',
+          tag: '自分のサイコロを手がかりにウソを見抜こう',
+          meta: '2〜6人 · 5〜10分',
+          btn: 'プレイ',
+          label: '言語',
+        },
+        zh: {
+          title: '一个链接，和朋友马上玩的小游戏',
+          lead: '无需注册，立即开始。',
+          search: '按游戏名称搜索',
+          name: '骗子骰子',
+          tag: '凭自己的骰子识破谎言',
+          meta: '2~6 人 · 5~10 分钟',
+          btn: '开始游戏',
+          label: '语言',
+        },
+      };
+      const NAMES = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文' };
+      let cur = 'ko';
+      const $ = (id) => document.getElementById(id);
+      function paint() {
+        const t = T[cur];
+        $('title').textContent = t.title;
+        $('lead').textContent = t.lead;
+        $('search').textContent = t.search;
+        $('cardName').textContent = t.name;
+        $('cardTag').textContent = t.tag;
+        $('cardMeta').textContent = t.meta;
+        $('cardBtn').textContent = t.btn;
+        $('langLabel').textContent = t.label;
+        document.documentElement.lang = cur;
+        const seg = $('seg');
+        seg.replaceChildren();
+        for (const k of Object.keys(NAMES)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.lang = k;
+          b.textContent = NAMES[k];
+          b.setAttribute('aria-pressed', String(k === cur));
+          b.addEventListener('click', () => {
+            cur = k;
+            $('toast').hidden = true;
+            paint();
+          });
+          seg.append(b);
+        }
+      }
+      paint();
+    </script>
+  </body>
+</html>

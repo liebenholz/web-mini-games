@@ -1,0 +1,7 @@
+{
+  "common.language": "言語",
+  "common.close": "閉じる",
+  "i18n.autoNotice": "ブラウザーの設定に合わせて{lang}で表示しています。",
+  "hub.searchLabel": "ゲーム検索",
+  "hub.searchPlaceholder": "ゲーム名や紹介文で探す"
+}

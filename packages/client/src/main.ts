@@ -3,6 +3,8 @@ import { h, mount, toast } from './dom.js';
 import { SITE } from './games/catalog.js';
 import { GAMES, LEGACY_GAME_ID, type GameInfo } from './games/registry.js';
 import { savedNickname } from './identity.js';
+import { autoNoticeSeen, chooseLocale, initLocale, markAutoNoticeSeen } from './i18n/session.js';
+import type { Locale } from './i18n/locale.js';
 import type { GameFlow, GameSession } from './games/flow.js';
 import { installErrorReports, type ErrorContext } from './errorReport.js';
 import { describeError, JoinError } from './joinErrors.js';
@@ -43,11 +45,22 @@ function navigate(path: string): void {
   void boot();
 }
 
+/** 브라우저 언어로 자동 선택한 언어. 안내는 메인에서 처음 한 번만 보인다 */
+let autoLocale: Locale | null = null;
+
 function showHub(notice: string | null = null): void {
   teardown?.();
   teardown = null;
   setTitle(null);
-  mount(renderHub(GAMES, (game) => navigate(lobbyPath(game))));
+  const announce = autoLocale;
+  if (announce) markAutoNoticeSeen();
+  autoLocale = null;
+  mount(
+    renderHub(GAMES, (game) => navigate(lobbyPath(game)), undefined, {
+      onChoose: (locale) => void chooseLocale(locale).then(() => boot()),
+      autoNotice: announce,
+    }),
+  );
   if (notice) toast(notice);
 }
 
@@ -180,4 +193,9 @@ installErrorReports(errorContext);
 // ST-01: 하루 한 번 방문을 알린다. 통계 화면만 연 것은 세지 않는다
 if (parseRoute(location.pathname, GAMES, LEGACY_GAME_ID).kind !== 'stats') recordVisit();
 
-void boot().catch(() => toast(describeError('NETWORK')));
+void initLocale()
+  .then((picked) => {
+    if (picked.auto && !autoNoticeSeen()) autoLocale = picked.locale;
+    return boot();
+  })
+  .catch(() => toast(describeError('NETWORK')));
