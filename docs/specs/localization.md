@@ -35,6 +35,7 @@
 - 고르는 순서: ① 사용자가 직접 고른 값(`localStorage`의 `wmg.locale`) ② 브라우저 언어(`navigator.languages`) ③ `ko`
 - 바꾸는 곳: 메인 화면 아래쪽 언어 선택(목록 4개). 게임 중에는 바꾸지 않는다
 - 주소는 그대로 둔다 (`/duel/r/ABC234` 등). 언어는 주소에 넣지 않는다. 이미 공유된 초대 링크가 모두 계속 동작한다
+- 시안: [docs/mockups/localization-language.html](../mockups/localization-language.html) (메인 아래 4칸 선택, 자동 선택 안내 한 번)
 - 고르면 `<html lang>`도 같이 바꾼다 (정렬 기준과 스크린 리더 발음이 따라온다)
 
 ## 4. 번역 시트와 사전 구조 (2026-12-19 결정: 시트로 관리)
