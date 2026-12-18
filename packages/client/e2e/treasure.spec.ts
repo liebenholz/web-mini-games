@@ -110,8 +110,14 @@ test('HT-14: 자유 위치(기본) 360px에서 판과 확정 버튼이 보이고
   await expect(confirm).toBeInViewport({ ratio: 1 });
   await expect(confirm).toBeDisabled();
   // 판이 다시 그려지는 순간에는 boundingBox가 null일 수 있어, 잡힐 때까지 다시 읽는다
-  await expect.poll(async () => (await board.boundingBox())?.width ?? 0).toBeGreaterThan(0);
-  const box = (await board.boundingBox())!;
+  const seen: { box: { x: number; y: number; width: number; height: number } | null } = { box: null };
+  await expect
+    .poll(async () => {
+      seen.box = await board.boundingBox();
+      return seen.box !== null;
+    })
+    .toBe(true);
+  const box = seen.box!;
   // 눌러서 놓고, 손가락을 떼기 전에 끌어서 옮긴다
   await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
   await page.mouse.down();
