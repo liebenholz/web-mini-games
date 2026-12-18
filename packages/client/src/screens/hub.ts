@@ -1,7 +1,9 @@
 import { h, svg } from '../dom.js';
 import { CATEGORY_LABEL, CATEGORY_ORDER, SITE } from '../games/catalog.js';
 import type { GameCategory, GameInfo } from '../games/registry.js';
-import { nameCollator } from '../i18n/locale.js';
+import { currentLocale, nameCollator, type Locale } from '../i18n/locale.js';
+import { t } from '../i18n/t.js';
+import { autoNotice, languagePicker } from './languagePicker.js';
 import { dieSvg, icons, textTileSvg } from '../icons.js';
 import {
   aliasHit,
@@ -111,6 +113,14 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
   return h('li', { class: 'game-card', 'data-testid': `game-${game.id}` }, ...children);
 }
 
+/** 언어 선택 (docs/specs/localization.md 3장). 바꾸는 방법이 없으면 선택 칸을 그리지 않는다 */
+export interface HubLocale {
+  /** 언어를 골랐다 (저장하고 다시 그리는 것은 부른 쪽) */
+  readonly onChoose?: (locale: Locale) => void;
+  /** 브라우저 언어로 자동 선택한 언어. 있으면 처음 한 번 안내를 보인다 */
+  readonly autoNotice?: Locale | null;
+}
+
 /**
  * 메인: 게임을 고른다. 닉네임과 방 코드는 게임 로비에서 정한다 (ADR 0002).
  * 게임이 8개를 넘어 검색창과 카테고리 칩을 둔다 (2026-11-28). 상태는 주소(?q=, ?c=)에 남긴다.
@@ -119,6 +129,7 @@ export function renderHub(
   games: readonly GameInfo[],
   onOpen: (game: GameInfo) => void,
   initial: HubQuery = parseHubQuery(location.search),
+  i18n: HubLocale = {},
 ): HTMLElement {
   let query: HubQuery = initial;
   // 플레이할 수 있는 게임을 먼저, 준비 중인 게임은 뒤에. 같은 묶음 안에서는 화면 언어의 사전 순서(가나다 등)
@@ -131,8 +142,8 @@ export function renderHub(
   const input = h('input', {
     type: 'search',
     value: query.q,
-    placeholder: '게임 이름이나 소개로 찾기',
-    'aria-label': '게임 검색',
+    placeholder: t('hub.searchPlaceholder'),
+    'aria-label': t('hub.searchLabel'),
     autocomplete: 'off',
     maxlength: 40,
     enterkeyhint: 'search',
@@ -227,6 +238,13 @@ export function renderHub(
     list,
     empty,
   );
+  const locale = currentLocale() as Locale;
+  const choose = i18n.onChoose;
+  if (i18n.autoNotice && choose) {
+    page.prepend(autoNotice(i18n.autoNotice, () => choose('ko')));
+  }
+  const picker = choose ? languagePicker(locale, choose) : null;
+  if (picker) page.append(picker);
   update(query);
   return page;
 }
