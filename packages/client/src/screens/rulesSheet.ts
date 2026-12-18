@@ -1,5 +1,6 @@
 import { h, svg } from '../dom.js';
 import { icons } from '../icons.js';
+import { t } from '../i18n/t.js';
 
 let open: { backdrop: HTMLElement; trigger: HTMLElement | null; onKey: (e: KeyboardEvent) => void } | null =
   null;
@@ -17,15 +18,15 @@ export function closeRulesSheet(): void {
 export function openRulesSheet(
   body: HTMLElement,
   trigger: HTMLElement | null = null,
-  title = '게임 규칙',
+  title = t('rules.sheetTitle'),
 ): void {
   closeRulesSheet();
   const close = h(
     'button',
-    { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': '닫기' },
+    { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': t('common.close') },
     svg(icons.close),
   );
-  const ok = h('button', { class: 'btn btn-primary btn-block', type: 'button' }, '알겠어요');
+  const ok = h('button', { class: 'btn btn-primary btn-block', type: 'button' }, t('common.gotIt'));
   const sheet = h(
     'div',
     {
@@ -37,7 +38,7 @@ export function openRulesSheet(
     },
     h('span', { class: 'sheet-grabber', 'aria-hidden': 'true' }),
     h('div', { class: 'rules-head' }, h('h2', { id: 'rules-title' }, title), close),
-    h('div', { class: 'rules-scroll', tabindex: '0', 'aria-label': '규칙 내용' }, body),
+    h('div', { class: 'rules-scroll', tabindex: '0', 'aria-label': t('rules.contentAria') }, body),
     h('div', { class: 'rules-foot' }, ok),
   );
   const backdrop = h('div', { class: 'recall-backdrop' }, sheet);
@@ -75,7 +76,7 @@ export function openRulesSheet(
 }
 
 /** 로비 등에서 쓰는 "게임 규칙 보기" 버튼. 내용은 게임 목록(registry)이 준다 */
-export function rulesButton(rules: () => HTMLElement, label = '게임 규칙 보기'): HTMLButtonElement {
+export function rulesButton(rules: () => HTMLElement, label = t('rules.openButton')): HTMLButtonElement {
   const btn = h(
     'button',
     { class: 'btn rules-btn', type: 'button', 'aria-haspopup': 'dialog', 'data-testid': 'rules-open' },

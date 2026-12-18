@@ -1,4 +1,4 @@
-import type { MessageKey, MessageParams } from './keys.js';
+import { MESSAGE_KEYS, type MessageKey, type MessageParams } from './keys.js';
 import ko from './messages/ko.json';
 import { DEFAULT_LOCALE, type Locale } from './locale.js';
 
@@ -61,4 +61,12 @@ export function t<K extends MessageKey>(key: K, ...args: Args<K>): string {
     const value = params[name];
     return value === undefined ? whole : String(value);
   });
+}
+
+/**
+ * 키를 문자열로 만들어 부를 때(서버가 준 오류 코드 `error.${code}` 등) 쓴다. 시트에 없는 키면 null.
+ * 값 자리가 있는 키는 부르는 쪽이 params를 넘긴다. 키 이름이 코드에 접두사로 보이게 `tKey(`error.${code}`)`처럼 쓴다
+ */
+export function tKey(key: string, params: Record<string, string | number> = {}): string | null {
+  return MESSAGE_KEYS.has(key) ? (t as (k: string, p: object) => string)(key, params) : null;
 }

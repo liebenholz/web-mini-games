@@ -2,7 +2,7 @@ import { BID_FACES, type Bid, type BidFace } from '@wmg/rules';
 import { panelState, type PanelSelection } from '../bidPanel.js';
 import { h, svg, toast } from '../dom.js';
 import { dieSvg, icons } from '../icons.js';
-import { describeError, type Session, type SessionSnapshot } from '../net.js';
+import { describeServerError, type Session, type SessionSnapshot } from '../net.js';
 import type { TableModel, TableScene } from '../game/TableScene.js';
 import { describeReveal, summarizeReveal, type RevealSummary } from '../revealSummary.js';
 
@@ -161,7 +161,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     if (type !== 'error') return;
     const p = payload as { code: string; message: string };
     // 이중 클릭(STALE_TURN)은 조용히 무시한다 (TC-12)
-    if (p.code !== 'STALE_TURN') toast(p.message || describeError(p.code));
+    if (p.code !== 'STALE_TURN') toast(describeServerError(p.code, p.message));
   });
 
   function currentBid(s: SessionSnapshot): Bid | null {

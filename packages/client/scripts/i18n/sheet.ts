@@ -167,6 +167,9 @@ export function buildOutputs(sheet: Sheet): Built {
     '',
     `export const KEYS_WITH_PARAMS: readonly MessageKey[] = [${withParams.map((k) => `'${k}'`).join(', ')}];`,
     '',
+    '/** 키 이름만 문자열로 알 때(서버가 준 오류 코드 등) 있는 키인지 확인하는 데 쓴다 */',
+    `export const MESSAGE_KEYS: ReadonlySet<string> = new Set([${keys.map((k) => `'${k}'`).join(', ')}]);`,
+    '',
   ].join('\n');
   const messages = Object.fromEntries(
     LOCALES.map((locale) => {
@@ -187,7 +190,7 @@ export interface Usage {
 export function scanSource(files: ReadonlyMap<string, string>): Usage {
   const exact = new Map<string, string[]>();
   const prefixes = new Map<string, string[]>();
-  const call = /(?<![A-Za-z0-9_$.])t\(\s*(['"`])([^'"`]*?)(\1|\$\{)/g;
+  const call = /(?<![A-Za-z0-9_$.])(?:t|tKey)\(\s*(['"`])([^'"`]*?)(\1|\$\{)/g;
   for (const [file, text] of files) {
     for (const m of text.matchAll(call)) {
       const line = text.slice(0, m.index).split('\n').length;

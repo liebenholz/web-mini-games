@@ -10,7 +10,14 @@ import {
 } from '@wmg/rules';
 import { connectSession, RoomSession, type BaseSnapshot } from './games/roomSession.js';
 
-export { closeReason, describeError, JoinError, joinFailure, toJoinError } from './joinErrors.js';
+export {
+  closeReason,
+  describeError,
+  describeServerError,
+  JoinError,
+  joinFailure,
+  toJoinError,
+} from './joinErrors.js';
 export { sdk } from './sdkClient.js';
 
 /** 공유 상태(공개 정보)를 평범한 객체로 옮긴 것. 서버 state.ts와 같은 모양이다 */

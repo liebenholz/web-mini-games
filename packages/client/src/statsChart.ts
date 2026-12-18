@@ -1,3 +1,5 @@
+import { t } from './i18n/t.js';
+
 /**
  * 대시보드 그래프 계산 (docs/specs/stats.md). DOM 없이 숫자만 다룬다.
  */
@@ -28,8 +30,9 @@ export function shortDate(date: string): string {
 /** 'YYYY-MM-DD' → '11월 24일 (화)' (날짜만 쓰므로 UTC로 요일을 구한다) */
 export function longDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
-  const weekday = '일월화수목금토'[new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)).getUTCDay()];
-  return `${m}월 ${d}일 (${weekday})`;
+  const weekday =
+    t('stats.weekdays').split(',')[new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)).getUTCDay()] ?? '';
+  return t('stats.longDate', { m: m ?? 0, d: d ?? 0, weekday });
 }
 
 /** x축에 이름을 붙일 날의 위치. 처음과 끝은 항상, 사이는 고르게 최대 count개 */

@@ -6,6 +6,7 @@ import type { GameSession } from '../games/flow.js';
 import { describeError, JoinError } from '../joinErrors.js';
 import { saveNickname, savedNickname } from '../identity.js';
 import { rulesButton } from './rulesSheet.js';
+import { t } from '../i18n/t.js';
 
 export interface LobbyActions {
   create(nickname: string): Promise<GameSession>;
@@ -29,7 +30,7 @@ export function renderLobby(
     name: 'nickname',
     autocomplete: 'nickname',
     maxlength: NICKNAME_MAX,
-    placeholder: '2~12자',
+    placeholder: t('lobby.nicknamePlaceholder'),
     value: savedNickname(),
     required: true,
   });
@@ -43,7 +44,7 @@ export function renderLobby(
     spellcheck: 'false',
     maxlength: 6,
     placeholder: 'ABC234',
-    'aria-label': '방 코드',
+    'aria-label': t('lobby.codeAria'),
     value: inviteCode ?? '',
   });
   const error = h('p', { class: 'error-text', role: 'alert' }, notice ?? '');
@@ -71,10 +72,10 @@ export function renderLobby(
     }
   };
 
-  const createBtn = h('button', { class: 'btn btn-primary btn-block', type: 'button' }, '방 만들기');
+  const createBtn = h('button', { class: 'btn btn-primary btn-block', type: 'button' }, t('lobby.create'));
   createBtn.addEventListener('click', () => void withNickname((n) => actions.create(n)));
 
-  const joinBtn = h('button', { class: 'btn', type: 'submit' }, '입장');
+  const joinBtn = h('button', { class: 'btn', type: 'submit' }, t('lobby.join'));
   const joinForm = h(
     'form',
     { class: 'row', novalidate: true },
@@ -85,7 +86,7 @@ export function renderLobby(
     event.preventDefault();
     const code = normalizeRoomCode(codeInput.value);
     if (!code) {
-      error.textContent = '방 코드는 영문과 숫자 6자리입니다.';
+      error.textContent = t('lobby.codeFormat');
       codeInput.focus();
       return;
     }
@@ -95,7 +96,7 @@ export function renderLobby(
     codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   });
 
-  const quickBtn = h('button', { class: 'btn btn-ghost btn-block', type: 'button' }, '아무 방에나 들어가기');
+  const quickBtn = h('button', { class: 'btn btn-ghost btn-block', type: 'button' }, t('lobby.quick'));
   quickBtn.addEventListener('click', () => void withNickname((n) => actions.quickMatch(n)));
 
   buttons.push(createBtn, joinBtn, quickBtn);
@@ -110,14 +111,14 @@ export function renderLobby(
     'button',
     { class: 'btn btn-ghost back-link', type: 'button' },
     svg(icons.back),
-    '게임 목록',
+    t('common.gameList'),
   );
   back.addEventListener('click', () => actions.back());
 
   const page = h(
     'main',
     { class: 'page narrow' },
-    h('nav', { class: 'lobby-nav', 'aria-label': '이동' }, back),
+    h('nav', { class: 'lobby-nav', 'aria-label': t('lobby.nav') }, back),
     h(
       'header',
       { class: 'lobby-hero' },
@@ -127,24 +128,23 @@ export function renderLobby(
       // 처음 온 사람이 닉네임을 넣기 전에 규칙을 볼 수 있게 소개 바로 아래에 둔다
       game.rules ? h('div', {}, rulesButton(game.rules)) : null,
     ),
-    h('div', { class: 'field' }, h('label', { for: 'nickname', class: 'field-label' }, '닉네임'), nickInput),
+    h(
+      'div',
+      { class: 'field' },
+      h('label', { for: 'nickname', class: 'field-label' }, t('lobby.nickname')),
+      nickInput,
+    ),
     inviteCode
-      ? h('div', { class: 'stack' }, h('p', { class: 'muted' }, `초대받은 방 ${inviteCode}`), joinForm)
-      : h(
+      ? h(
           'div',
           { class: 'stack' },
-          createBtn,
-          h('div', { class: 'or' }, '또는 코드로 입장'),
+          h('p', { class: 'muted' }, t('lobby.invited', { code: inviteCode })),
           joinForm,
-          quickBtn,
-        ),
+        )
+      : h('div', { class: 'stack' }, createBtn, h('div', { class: 'or' }, t('lobby.or')), joinForm, quickBtn),
     error,
     // 저장 위치를 사실대로 알린다: 브라우저(localStorage)와 서버 판 기록(players, game_players) 둘 다
-    h(
-      'p',
-      { class: 'hint', 'data-testid': 'storage-notice' },
-      '가입 없이 이용합니다. 닉네임과 무작위로 만든 이용자 ID를 이 브라우저와 게임 서버의 판 기록에 저장합니다. 빈자리는 봇이 채웁니다.',
-    ),
+    h('p', { class: 'hint', 'data-testid': 'storage-notice' }, t('lobby.storageNotice')),
   );
   queueMicrotask(() => (inviteCode && savedNickname() ? joinBtn : nickInput).focus());
   return page;

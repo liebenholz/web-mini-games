@@ -63,3 +63,59 @@ test.describe('영어 브라우저에서 처음 방문', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   });
 });
+
+test('L1: 영어로 바꾸면 메인·로비·대기실·오류 문구와 봇 이름이 영어로 나온다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('lang-en').click();
+  await expect(page.getByTestId('hub-count')).toContainText('games');
+  await expect(
+    page
+      .getByRole('button', { name: "Play Liar's Dice" })
+      .or(page.getByRole('button', { name: /^Play / }).first()),
+  ).toBeVisible();
+
+  await page.goto('/liars-dice');
+  await expect(page.getByRole('button', { name: 'Create room' })).toBeVisible();
+  await expect(page.locator('label[for="nickname"]')).toHaveText('Nickname');
+  await page.locator('#room-code').fill('ABC');
+  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  await expect(page.locator('.error-text')).toHaveText('Room codes are 6 letters and digits.');
+
+  await page.locator('#nickname').fill('Tester');
+  await page.getByRole('button', { name: 'Create room' }).click();
+  await expect(page.getByTestId('room-code')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy invite link' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add bot' }).click();
+  await expect(page.locator('.seats .name', { hasText: 'Bot 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
+  await expect(page.locator('.options h2')).toHaveText('Room options');
+});
+
+test('L1: 한국어 화면에서 봇 이름은 서버가 보낸 "봇 N" 그대로다', async ({ page }) => {
+  await page.goto('/liars-dice');
+  await page.locator('#nickname').fill('테스터');
+  await page.getByRole('button', { name: '방 만들기' }).click();
+  await page.getByRole('button', { name: '봇 추가' }).click();
+  await expect(page.locator('.seats .name', { hasText: '봇 1' })).toBeVisible();
+});
+
+for (const locale of ['en', 'ja', 'zh'] as const) {
+  test(`LC-T05: ${locale} 로비와 대기실이 360px에서 가로로 넘치지 않는다`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem('wmg.locale', l), locale);
+    await page.goto('/liars-dice');
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await page.locator('#nickname').fill('Tester');
+    await page.locator('.btn-primary.btn-block').first().click();
+    await expect(page.getByTestId('room-code')).toBeVisible();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    // 좌석 옆 버튼과 하단 시작 줄이 화면 안에 있다
+    const width = page.viewportSize()!.width;
+    for (const button of await page.locator('button:visible').all()) {
+      const box = await button.boundingBox();
+      if (box) expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
+    }
+  });
+}
