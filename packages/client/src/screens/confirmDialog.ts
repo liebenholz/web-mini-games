@@ -1,4 +1,5 @@
 import { h, svg } from '../dom.js';
+import { t } from '../i18n/t.js';
 
 export interface ConfirmOptions {
   readonly title: string;
@@ -17,7 +18,7 @@ export interface ConfirmOptions {
  */
 export function confirmDialog(options: ConfirmOptions, trigger: HTMLElement | null = null): Promise<boolean> {
   return new Promise((resolve) => {
-    const cancel = h('button', { class: 'btn', type: 'button' }, options.cancelLabel ?? '취소');
+    const cancel = h('button', { class: 'btn', type: 'button' }, options.cancelLabel ?? t('common.cancel'));
     const ok = h(
       'button',
       {

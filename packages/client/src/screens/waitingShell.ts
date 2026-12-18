@@ -2,6 +2,7 @@ import { h, svg } from '../dom.js';
 import { icons } from '../icons.js';
 import { invitePath } from '../routes.js';
 import { confirmKick, copy, roomCodeView, seatItem } from './waitingParts.js';
+import { t } from '../i18n/t.js';
 
 /** 대기실 틀이 보는 참가자 값 (게임마다 공유 상태에서 같은 이름으로 온다) */
 export interface WaitingPlayer {
@@ -53,7 +54,7 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
   const seated = w.players.filter((p) => !p.spectator);
   const humansNotReady = seated.filter((p) => !p.isBot && !p.isHost && !p.ready);
 
-  const seats = h('ul', { class: 'seats', 'aria-label': '좌석' });
+  const seats = h('ul', { class: 'seats', 'aria-label': t('waiting.seats') });
   seated.forEach((p, i) => {
     const onKick =
       isHost && !p.isBot && p.id !== me
@@ -66,28 +67,34 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
   });
   for (let i = seated.length; i < w.maxSeats; i += 1) {
     if (isHost && i === seated.length) {
-      const add = h('button', { class: 'btn btn-soft', type: 'button' }, svg(icons.plus), '봇 추가');
+      const add = h(
+        'button',
+        { class: 'btn btn-soft', type: 'button' },
+        svg(icons.plus),
+        t('waiting.addBot'),
+      );
       add.addEventListener('click', () => session.send('add_bot', {}));
       seats.append(h('li', { class: 'seat empty' }, add));
     } else {
-      seats.append(h('li', { class: 'seat empty' }, w.fillWithBots ? '빈자리 · 시작하면 봇' : '빈자리'));
+      seats.append(
+        h('li', { class: 'seat empty' }, w.fillWithBots ? t('waiting.emptyFill') : t('waiting.empty')),
+      );
     }
   }
 
-  const copyCode = h('button', { class: 'btn', type: 'button' }, svg(icons.copy), '코드 복사');
-  copyCode.addEventListener('click', () => void copy(w.roomCode, '방 코드를 복사했습니다.'));
+  const copyCode = h('button', { class: 'btn', type: 'button' }, svg(icons.copy), t('waiting.copyCode'));
+  copyCode.addEventListener('click', () => void copy(w.roomCode, t('waiting.codeCopied')));
   const copyLink = h(
     'button',
     { class: 'btn btn-primary', type: 'button' },
     svg(icons.link),
-    '초대 링크 복사',
+    t('waiting.copyLink'),
   );
   copyLink.addEventListener(
     'click',
-    () =>
-      void copy(`${location.origin}${invitePath({ id: w.gameId }, w.roomCode)}`, '초대 링크를 복사했습니다.'),
+    () => void copy(`${location.origin}${invitePath({ id: w.gameId }, w.roomCode)}`, t('waiting.linkCopied')),
   );
-  const back = h('button', { class: 'btn btn-ghost', type: 'button' }, svg(icons.back), '나가기');
+  const back = h('button', { class: 'btn btn-ghost', type: 'button' }, svg(icons.back), t('waiting.leave'));
   back.addEventListener('click', w.onLeave);
 
   const options = h(
@@ -96,8 +103,8 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
     h(
       'div',
       { class: 'section-head' },
-      h('h2', { id: 'options-title' }, '방 옵션'),
-      !isHost ? h('span', { class: 'hint' }, '방장만 바꿀 수 있어요') : null,
+      h('h2', { id: 'options-title' }, t('waiting.options')),
+      !isHost ? h('span', { class: 'hint' }, t('waiting.hostOnly')) : null,
     ),
     ...w.optionControls,
   );
@@ -111,7 +118,7 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
       'span',
       { class: 'options-jump' },
       svg(icons.chevronDown),
-      isHost ? '아래로 내려 방 옵션 바꾸기' : '방 옵션 자세히 보기',
+      isHost ? t('waiting.jumpHost') : t('waiting.jumpGuest'),
     ),
   );
   summary.addEventListener('click', () => {
@@ -124,7 +131,7 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
 
   let action: HTMLElement;
   if (w.role === 'spectator' || self?.spectator) {
-    action = h('p', { class: 'muted' }, '관전 중이에요. 다음 판에 자리가 나면 참가합니다.');
+    action = h('p', { class: 'muted' }, t('waiting.spectating'));
   } else if (isHost) {
     const count = w.fillWithBots ? w.maxSeats : seated.length;
     const start = h(
@@ -134,32 +141,32 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
         type: 'button',
         disabled: humansNotReady.length > 0 || count < 2,
       },
-      '게임 시작',
+      t('waiting.start'),
     );
     start.addEventListener('click', () => session.send('start_game', {}));
     const note =
       humansNotReady.length > 0
-        ? `${humansNotReady.map((p) => p.nickname).join(', ')} 님의 준비를 기다리고 있어요`
+        ? t('waiting.waitingFor', { names: humansNotReady.map((p) => p.nickname).join(', ') })
         : count < 2
           ? w.maxSeats === 2
-            ? '2명이 필요해요. 봇을 추가하거나 빈자리 채우기를 켜세요'
-            : '2명 이상 필요해요. 봇을 추가하거나 빈자리 채우기를 켜세요'
+            ? t('waiting.needTwo')
+            : t('waiting.needTwoPlus')
           : seated.length < w.maxSeats
-            ? '빈자리는 봇이 채워요'
-            : '모두 준비됐어요';
+            ? t('waiting.botsFillSome')
+            : t('waiting.allReady');
     action = h('div', { class: 'dock-inner' }, h('p', { class: 'hint' }, note), start);
   } else {
     const ready = Boolean(self?.ready);
     const btn = h(
       'button',
       { class: `btn btn-block ${ready ? '' : 'btn-primary'}`, type: 'button' },
-      ready ? '준비 취소' : '준비 완료',
+      ready ? t('waiting.readyCancel') : t('waiting.readyDone'),
     );
     btn.addEventListener('click', () => session.send('set_ready', { ready: !ready }));
     action = h(
       'div',
       { class: 'dock-inner' },
-      h('p', { class: 'hint' }, ready ? '방장이 시작하기를 기다리고 있어요' : '준비가 되면 눌러 주세요'),
+      h('p', { class: 'hint' }, ready ? t('waiting.waitHost') : t('waiting.pressReady')),
       btn,
     );
   }
@@ -173,8 +180,8 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
       h('div', { class: 'topbar' }, back),
       h(
         'section',
-        { class: 'room-code', 'aria-label': '방 코드' },
-        h('div', {}, h('span', { class: 'label' }, '방 코드'), roomCodeView(w.roomCode)),
+        { class: 'room-code', 'aria-label': t('waiting.codeLabel') },
+        h('div', {}, h('span', { class: 'label' }, t('waiting.codeLabel')), roomCodeView(w.roomCode)),
         h('div', { class: 'actions-inline' }, copyCode, copyLink),
       ),
       h(
@@ -186,7 +193,7 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
           h(
             'div',
             { class: 'section-head' },
-            h('h2', { id: 'seats-title' }, '참가자'),
+            h('h2', { id: 'seats-title' }, t('waiting.players')),
             h('span', { class: 'hint' }, `${seated.length} / ${w.maxSeats}`),
           ),
           seats,

@@ -13,6 +13,7 @@ import { renderHub } from './screens/hub.js';
 import { renderLobby } from './screens/lobby.js';
 import { renderStats } from './screens/stats.js';
 import { fetchStats, recordVisit } from './statsApi.js';
+import { t } from './i18n/t.js';
 
 /**
  * 라우트 (ADR 0002): / 메인(게임 선택), /<게임> 로비, /<게임>/r/<코드> 초대 링크, /r/<코드> 이전 초대 링크.
@@ -88,7 +89,7 @@ function showLobby(game: GameInfo, code: string | null = null, notice: string | 
 
 function showStats(): void {
   teardown?.();
-  document.title = `통계 · ${SITE.name}`;
+  document.title = t('main.statsTitle', { site: SITE.name });
   const view = renderStats({ load: fetchStats, back: () => navigate('/') });
   teardown = view.dispose;
   mount(view.node);
@@ -112,7 +113,7 @@ function enter(game: GameInfo, s: GameSession, flow: GameFlow): void {
     teardown?.();
     teardown = null;
     history.replaceState(null, '', lobbyPath(game));
-    showLobby(game, null, reason ? describeError(reason) : '방이 닫혔습니다.');
+    showLobby(game, null, reason ? describeError(reason) : t('main.roomClosed'));
   });
   teardown = flow.mount(s, { exit: () => exitToLobby(game) });
 }
@@ -128,11 +129,11 @@ async function boot(): Promise<void> {
       return;
     case 'not-found':
       history.replaceState(null, '', '/');
-      showHub('찾는 페이지가 없어 게임 목록으로 왔습니다.');
+      showHub(t('main.notFound'));
       return;
     case 'coming-soon':
       history.replaceState(null, '', '/');
-      showHub(`준비 중인 게임입니다 (${route.game.name}).`);
+      showHub(t('main.comingSoon', { name: route.game.name }));
       return;
     case 'lobby':
       showLobby(route.game);
@@ -143,14 +144,18 @@ async function boot(): Promise<void> {
 
   const { game, code } = route;
   if (!code) {
-    showLobby(game, null, '초대 링크의 방 코드가 올바르지 않습니다.');
+    showLobby(game, null, t('main.badInviteCode'));
     return;
   }
   const nickname = savedNickname();
   if (nickname) {
     // 초대 링크 + 저장한 닉네임 → 바로 입장 (재방문·새로고침 포함)
     mount(
-      h('main', { class: 'page narrow centered' }, h('div', { class: 'spinner', 'aria-label': '입장 중' })),
+      h(
+        'main',
+        { class: 'page narrow centered' },
+        h('div', { class: 'spinner', 'aria-label': t('main.entering') }),
+      ),
     );
     try {
       const flow = await flowOf(game);

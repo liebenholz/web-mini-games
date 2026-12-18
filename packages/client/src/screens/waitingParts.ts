@@ -2,6 +2,8 @@ import { h, svg, toast } from '../dom.js';
 import { icons } from '../icons.js';
 import { avatar } from './avatar.js';
 import { confirmDialog } from './confirmDialog.js';
+import { playerName } from '../i18n/names.js';
+import { t } from '../i18n/t.js';
 
 /** 대기실 공통 부품: 방 코드(가리기·복사), 옵션 버튼, 좌석, 추방 확인. 거짓말쟁이 주사위와 오목이 같이 쓴다 */
 
@@ -37,10 +39,16 @@ export function roomCodeView(code: string): HTMLElement {
     const hidden = codeHidden();
     text.textContent = hidden ? '••••••' : code;
     text.classList.toggle('masked', hidden);
-    text.setAttribute('aria-label', hidden ? '방 코드 가려짐' : `방 코드 ${code.split('').join(' ')}`);
-    toggle.replaceChildren(svg(hidden ? icons.eye : icons.eyeOff), hidden ? '보기' : '가리기');
+    text.setAttribute(
+      'aria-label',
+      hidden ? t('waiting.codeHidden') : t('waiting.codeSpoken', { code: code.split('').join(' ') }),
+    );
+    toggle.replaceChildren(
+      svg(hidden ? icons.eye : icons.eyeOff),
+      hidden ? t('waiting.show') : t('waiting.hide'),
+    );
     toggle.setAttribute('aria-pressed', String(hidden));
-    toggle.setAttribute('aria-label', hidden ? '방 코드 보기' : '방 코드 가리기');
+    toggle.setAttribute('aria-label', hidden ? t('waiting.showAria') : t('waiting.hideAria'));
   };
   toggle.addEventListener('click', () => {
     setCodeHidden(!codeHidden());
@@ -118,16 +126,26 @@ export function seatItem(
   onRemove: () => void,
   onKick: ((trigger: HTMLElement) => void) | null,
 ): HTMLElement {
-  const meta = p.isBot ? '봇' : !p.connected ? '연결 끊김' : p.id === me ? '나' : '';
+  const meta = p.isBot
+    ? t('waiting.metaBot')
+    : !p.connected
+      ? t('waiting.metaOffline')
+      : p.id === me
+        ? t('waiting.metaMe')
+        : '';
   const badge = p.isHost
-    ? h('span', { class: 'badge badge-host' }, '방장')
+    ? h('span', { class: 'badge badge-host' }, t('waiting.badgeHost'))
     : p.isBot || p.ready
-      ? h('span', { class: 'badge badge-ready' }, '준비')
-      : h('span', { class: 'badge badge-wait' }, '대기');
+      ? h('span', { class: 'badge badge-ready' }, t('waiting.badgeReady'))
+      : h('span', { class: 'badge badge-wait' }, t('waiting.badgeWait'));
   const remove = canRemove
     ? h(
         'button',
-        { class: 'btn btn-seat-x btn-remove-bot', type: 'button', 'aria-label': `${p.nickname} 빼기` },
+        {
+          class: 'btn btn-seat-x btn-remove-bot',
+          type: 'button',
+          'aria-label': t('waiting.removeBot', { name: playerName(p) }),
+        },
         svg(icons.close),
       )
     : null;
@@ -139,7 +157,7 @@ export function seatItem(
         {
           class: 'btn btn-seat-x btn-kick',
           type: 'button',
-          'aria-label': `${p.nickname} 추방`,
+          'aria-label': t('waiting.kickAria', { name: p.nickname }),
           'data-testid': 'kick',
         },
         svg(icons.close),
@@ -153,7 +171,7 @@ export function seatItem(
     h(
       'div',
       { class: 'who' },
-      h('span', { class: 'name' }, p.nickname),
+      h('span', { class: 'name' }, playerName(p)),
       meta ? h('span', { class: 'meta' }, meta) : null,
     ),
     h('div', { class: 'badges' }, badge),
@@ -166,9 +184,9 @@ export function seatItem(
 export function confirmKick(nickname: string, trigger: HTMLElement, kick: () => void): void {
   void confirmDialog(
     {
-      title: `${nickname} 님을 추방할까요?`,
-      body: '추방하면 이 방에서 바로 나가고, 이 방에는 다시 들어올 수 없어요.',
-      confirmLabel: '추방',
+      title: t('waiting.kickTitle', { name: nickname }),
+      body: t('waiting.kickBody'),
+      confirmLabel: t('waiting.kickConfirm'),
       danger: true,
       icon: icons.userX,
     },

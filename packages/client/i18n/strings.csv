@@ -1,6 +1,120 @@
 key,screen,note,params,maxLen,ko,en,ja,zh,status_en,status_ja,status_zh,used_in
 common.language,메인 > 맨 아래 언어 선택 제목,짧은 항목 이름,,8,언어,Language,言語,语言,draft,draft,draft,src/screens/languagePicker.ts:16
-common.close,공통 > 닫기 버튼 (화면 읽기 이름),아이콘 버튼의 이름이라 짧게,,10,닫기,Close,閉じる,关闭,draft,draft,draft,src/screens/languagePicker.ts:44
+common.close,공통 > 닫기 버튼 (화면 읽기 이름),아이콘 버튼의 이름이라 짧게,,10,닫기,Close,閉じる,关闭,draft,draft,draft,src/screens/languagePicker.ts:44 src/screens/rulesSheet.ts:26
 i18n.autoNotice,메인 > 맨 위 안내 (처음 한 번),브라우저 언어에 맞춰 화면 언어를 바꿨다고 알림. {lang}은 그 언어의 자기 이름(English 등),lang,60,브라우저 설정에 맞춰 {lang}(으)로 보여 드려요.,Showing {lang} (from your browser).,ブラウザーの設定に合わせて{lang}で表示しています。,已根据浏览器设置显示{lang}。,draft,draft,draft,src/screens/languagePicker.ts:51
-hub.searchLabel,메인 > 검색 칸 (화면 읽기 이름),,,20,게임 검색,Search games,ゲーム検索,搜索游戏,draft,draft,draft,src/screens/hub.ts:146
-hub.searchPlaceholder,메인 > 검색 칸 안내 글,입력 칸 안에 보이는 문구. 360px에서 한 줄,,28,게임 이름이나 소개로 찾기,Search by name or intro,ゲーム名や紹介文で探す,按游戏名称或介绍搜索,draft,draft,draft,src/screens/hub.ts:145
+hub.searchLabel,메인 > 검색 칸 (화면 읽기 이름),,,20,게임 검색,Search games,ゲーム検索,搜索游戏,draft,draft,draft,src/screens/hub.ts:150
+hub.searchPlaceholder,메인 > 검색 칸 안내 글,입력 칸 안에 보이는 문구. 360px에서 한 줄,,28,게임 이름이나 소개로 찾기,Search by name or intro,ゲーム名や紹介文で探す,按游戏名称或介绍搜索,draft,draft,draft,src/screens/hub.ts:149
+common.cancel,공통 > 확인 팝업 취소 버튼,,,8,취소,Cancel,キャンセル,取消,draft,draft,draft,src/screens/confirmDialog.ts:21
+common.gotIt,공통 > 규칙 시트 확인 버튼,,,10,알겠어요,Got it,わかりました,知道了,draft,draft,draft,src/screens/rulesSheet.ts:29
+common.gameList,"메인·로비 > 게임 목록으로 가는 링크, 목록 이름",,,12,게임 목록,Game list,ゲーム一覧,游戏列表,draft,draft,draft,src/screens/hub.ts:179 src/screens/lobby.ts:114
+hub.soonBadge,메인 > 게임 카드 > 준비 중 표시,,,10,준비 중,Coming soon,準備中,敬请期待,draft,draft,draft,src/screens/hub.ts:73
+hub.openGame,메인 > 게임 카드 (화면 읽기 이름),,name,40,{name} 하러 가기,Play {name},{name}で遊ぶ,开始玩{name},draft,draft,draft,src/screens/hub.ts:82
+hub.challengeKind,메인 > 챌린지 게임 카드 > 종류 설명,챌린지: 같은 판에서 겨루는 파티와 구분,,24,각자 플레이 · 점수 비교,Play solo · Compare scores,各自プレイ · スコア比較,各自游玩 · 比较分数,draft,draft,draft,src/screens/hub.ts:92
+hub.aliasFound,메인 > 게임 카드 > 별칭으로 찾았을 때 덧붙임,앞의 가운뎃점 앞 공백 포함,alias,30, · “{alias}”로 찾았어요, · Found by “{alias}”, · 「{alias}」で見つけました, · 通过“{alias}”找到,draft,draft,draft,src/screens/hub.ts:58
+hub.rulesButton,메인 > 게임 카드 > 규칙 보기 버튼,,,8,규칙 보기,Rules,ルール,规则,draft,draft,draft,src/screens/hub.ts:110
+hub.rulesAria,메인 > 게임 카드 > 규칙 보기 (화면 읽기 이름),,name,40,{name} 규칙 보기,View rules for {name},{name}のルールを見る,查看{name}规则,draft,draft,draft,src/screens/hub.ts:107
+hub.rulesTitle,메인 > 규칙 시트 제목,,name,30,{name} 규칙,{name} rules,{name}のルール,{name}规则,draft,draft,draft,src/screens/hub.ts:113
+hub.clearSearch,메인 > 검색 칸 지우기 버튼 (화면 읽기 이름),,,20,검색어 지우기,Clear search,検索語を消す,清除搜索词,draft,draft,draft,src/screens/hub.ts:158
+hub.categories,메인 > 카테고리 칩 묶음 (화면 읽기 이름),,,12,카테고리,Categories,カテゴリー,分类,draft,draft,draft,src/screens/hub.ts:164
+hub.all,메인 > 카테고리 칩 > 전체,,,6,전체,All,すべて,全部,draft,draft,draft,src/screens/hub.ts:170
+hub.countFiltered.one,메인 > 검색·필터 결과 개수 (1개),찾는 중일 때,,20,{count}개 게임,{count} game,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:208
+hub.countFiltered.other,메인 > 검색·필터 결과 개수,찾는 중일 때,,20,{count}개 게임,{count} games,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:208
+hub.countAll.one,메인 > 전체 게임 개수 (1개),,,20,게임 {count}개,{count} game,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
+hub.countAll.other,메인 > 전체 게임 개수,,,20,게임 {count}개,{count} games,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
+hub.clearFilter,메인 > 필터 지우기 버튼,,,14,필터 지우기,Clear filters,フィルターを解除,清除筛选,draft,draft,draft,src/screens/hub.ts:213 src/screens/hub.ts:218
+hub.emptyTitle,메인 > 결과 없음 제목,,,24,찾는 게임이 없어요,No games found,見つかるゲームがありません,没有找到游戏,draft,draft,draft,src/screens/hub.ts:221
+hub.emptyQuery,메인 > 결과 없음 > 검색어가 있을 때,,q,50,"""{q}""와(과) 맞는 게임이 없어요.","No games match ""{q}"".",「{q}」に合うゲームがありません。,没有与“{q}”匹配的游戏。,draft,draft,draft,src/screens/hub.ts:222
+hub.emptyCategory,메인 > 결과 없음 > 카테고리만 골랐을 때,,,40,이 카테고리에는 게임이 없어요.,There are no games in this category.,このカテゴリーにはゲームがありません。,此分类下没有游戏。,draft,draft,draft,src/screens/hub.ts:222
+lobby.nicknamePlaceholder,로비 > 닉네임 칸 안내 글,,,16,2~12자,2–12 characters,2〜12文字,2~12个字符,draft,draft,draft,src/screens/lobby.ts:33
+lobby.codeAria,로비 > 방 코드 칸 (화면 읽기 이름),,,12,방 코드,Room code,ルームコード,房间码,draft,draft,draft,src/screens/lobby.ts:47
+lobby.create,로비 > 방 만들기 버튼,,,14,방 만들기,Create room,ルームを作る,创建房间,draft,draft,draft,src/screens/lobby.ts:75
+lobby.join,로비 > 방 코드 입장 버튼,,,8,입장,Join,参加,加入,draft,draft,draft,src/screens/lobby.ts:78
+lobby.codeFormat,로비 > 방 코드 형식 오류,,,40,방 코드는 영문과 숫자 6자리입니다.,Room codes are 6 letters and digits.,ルームコードは英数字6文字です。,房间码为6位字母和数字。,draft,draft,draft,src/screens/lobby.ts:89
+lobby.quick,로비 > 아무 방에나 들어가기 버튼,,,20,아무 방에나 들어가기,Join any room,どれかのルームに参加,加入任意房间,draft,draft,draft,src/screens/lobby.ts:99
+lobby.nav,로비 > 위쪽 이동 줄 (화면 읽기 이름),,,12,이동,Navigation,ナビゲーション,导航,draft,draft,draft,src/screens/lobby.ts:121
+lobby.nickname,로비 > 닉네임 칸 이름,,,12,닉네임,Nickname,ニックネーム,昵称,draft,draft,draft,src/screens/lobby.ts:134
+lobby.invited,로비 > 초대 링크로 왔을 때 안내,,code,30,초대받은 방 {code},Invited to room {code},招待されたルーム {code},受邀房间 {code},draft,draft,draft,src/screens/lobby.ts:141
+lobby.or,로비 > 방 만들기와 코드 입장 사이 구분,,,24,또는 코드로 입장,Or join with a code,またはコードで参加,或使用房间码加入,draft,draft,draft,src/screens/lobby.ts:144
+lobby.storageNotice,로비 > 맨 아래 저장 안내,"개인정보 안내. 저장 위치(브라우저, 서버 판 기록)를 사실대로 유지할 것",,200,가입 없이 이용합니다. 닉네임과 무작위로 만든 이용자 ID를 이 브라우저와 게임 서버의 판 기록에 저장합니다. 빈자리는 봇이 채웁니다.,No sign-up needed. Your nickname and a randomly generated user ID are stored in this browser and in the game server’s match records. Bots fill empty seats.,登録は不要です。ニックネームとランダムに作成した利用者IDを、このブラウザーとゲームサーバーの対戦記録に保存します。空席はボットが埋めます。,无需注册。昵称和随机生成的用户ID会保存在此浏览器和游戏服务器的对局记录中。空位由机器人补上。,draft,draft,draft,src/screens/lobby.ts:147
+rules.sheetTitle,공통 > 규칙 시트 기본 제목,,,16,게임 규칙,Game rules,ゲームのルール,游戏规则,draft,draft,draft,src/screens/rulesSheet.ts:21
+rules.contentAria,공통 > 규칙 시트 본문 (화면 읽기 이름),,,16,규칙 내용,Rules,ルールの内容,规则内容,draft,draft,draft,src/screens/rulesSheet.ts:41
+rules.openButton,로비 > 게임 규칙 보기 버튼,,,20,게임 규칙 보기,View game rules,ゲームのルールを見る,查看游戏规则,draft,draft,draft,src/screens/rulesSheet.ts:79
+main.statsTitle,통계 화면 > 브라우저 탭 제목,,site,30,통계 · {site},Stats · {site},統計 · {site},统计 · {site},draft,draft,draft,src/main.ts:92
+main.roomClosed,방 > 닫혔을 때 알림,,,30,방이 닫혔습니다.,The room has been closed.,ルームが閉じられました。,房间已关闭。,draft,draft,draft,src/main.ts:116
+main.notFound,메인 > 없는 주소로 왔을 때 알림,,,50,찾는 페이지가 없어 게임 목록으로 왔습니다.,"That page doesn’t exist, so we brought you to the game list.",ページが見つからないため、ゲーム一覧に移動しました。,找不到该页面，已返回游戏列表。,draft,draft,draft,src/main.ts:132
+main.comingSoon,메인 > 준비 중인 게임 주소로 왔을 때 알림,,name,50,준비 중인 게임입니다 ({name}).,This game is coming soon ({name}).,準備中のゲームです（{name}）。,该游戏即将推出（{name}）。,draft,draft,draft,src/main.ts:136
+main.badInviteCode,로비 > 초대 링크의 방 코드가 틀렸을 때,,,50,초대 링크의 방 코드가 올바르지 않습니다.,The room code in the invite link is invalid.,招待リンクのルームコードが正しくありません。,邀请链接中的房间码无效。,draft,draft,draft,src/main.ts:147
+main.entering,초대 링크로 들어가는 동안 표시 (화면 읽기 이름),,,12,입장 중,Joining,参加中,正在加入,draft,draft,draft,src/main.ts:157
+stats.weekdays,"통계 > 그래프 날짜 > 요일 이름 7개 (일요일부터, 쉼표로 구분)","쉼표로 7개, 일요일부터",,,"일,월,화,수,목,금,토","Sun,Mon,Tue,Wed,Thu,Fri,Sat","日,月,火,水,木,金,土","日,一,二,三,四,五,六",draft,draft,draft,src/statsChart.ts:34
+stats.longDate,통계 > 날짜 표시,,"m, d, weekday",24,{m}월 {d}일 ({weekday}),"{weekday}, {m}/{d}",{m}月{d}日（{weekday}）,{m}月{d}日（周{weekday}）,draft,draft,draft,src/statsChart.ts:35
+error.ROOM_NOT_FOUND,오류 알림 (서버 거부 코드 ROOM_NOT_FOUND),서버 에러 코드 ROOM_NOT_FOUND (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.,Room not found. Please check the code.,ルームが見つかりません。コードをご確認ください。,找不到房间，请检查房间码。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.ROOM_FULL,오류 알림 (서버 거부 코드 ROOM_FULL),서버 에러 코드 ROOM_FULL (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,방이 가득 찼습니다.,The room is full.,ルームが満員です。,房间已满。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_NICKNAME,오류 알림 (서버 거부 코드 INVALID_NICKNAME),서버 에러 코드 INVALID_NICKNAME (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,닉네임은 2~12자로 입력해 주세요.,Nicknames must be 2–12 characters.,ニックネームは2〜12文字で入力してください。,昵称需为2~12个字符。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_OPTIONS,오류 알림 (서버 거부 코드 INVALID_OPTIONS),서버 에러 코드 INVALID_OPTIONS (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,방 옵션이 올바르지 않습니다.,The room options are invalid.,ルームの設定が正しくありません。,房间设置无效。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.SERVER_DRAINING,오류 알림 (서버 거부 코드 SERVER_DRAINING),서버 에러 코드 SERVER_DRAINING (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,서버 점검 중입니다. 잠시 후 다시 시도해 주세요.,The server is under maintenance. Please try again shortly.,サーバーはメンテナンス中です。しばらくしてからもう一度お試しください。,服务器正在维护，请稍后重试。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.DUPLICATE_SESSION,오류 알림 (서버 거부 코드 DUPLICATE_SESSION),서버 에러 코드 DUPLICATE_SESSION (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,다른 탭에서 같은 계정으로 접속해 이 화면을 닫았습니다.,This screen was closed because you connected from another tab.,別のタブで同じアカウントが接続したため、この画面を閉じました。,你在其他标签页登录了同一账号，此页面已关闭。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.KICKED,오류 알림 (서버 거부 코드 KICKED),서버 에러 코드 KICKED (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,방장이 이 방에서 내보냈습니다. 이 방에는 다시 들어갈 수 없습니다.,The host removed you from this room. You can’t rejoin it.,ホストにこのルームから退出させられました。このルームには再参加できません。,房主已将你移出房间，无法再次加入。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.NOT_YOUR_TURN,오류 알림 (서버 거부 코드 NOT_YOUR_TURN),서버 에러 코드 NOT_YOUR_TURN (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,내 차례가 아닙니다.,It’s not your turn.,あなたの番ではありません。,还没轮到你。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.STALE_TURN,오류 알림 (서버 거부 코드 STALE_TURN),서버 에러 코드 STALE_TURN (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,이미 지난 차례입니다.,That turn has already passed.,すでに過ぎた手番です。,这个回合已经结束。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_MOVE,오류 알림 (서버 거부 코드 INVALID_MOVE),서버 에러 코드 INVALID_MOVE (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,판 밖에는 둘 수 없습니다.,You can’t place a piece outside the board.,盤の外には置けません。,不能下在棋盘外。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.OCCUPIED,오류 알림 (서버 거부 코드 OCCUPIED),서버 에러 코드 OCCUPIED (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,이미 돌이 있는 자리입니다.,That spot already has a stone.,すでに石がある場所です。,这里已经有棋子了。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.FORBIDDEN_MOVE,오류 알림 (서버 거부 코드 FORBIDDEN_MOVE),서버 에러 코드 FORBIDDEN_MOVE (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,흑은 이 자리에 둘 수 없습니다 (금수).,Black can’t play here (forbidden move).,黒はここに打てません（禁じ手）。,黑棋不能下在这里（禁手）。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_CARD,오류 알림 (서버 거부 코드 INVALID_CARD),서버 에러 코드 INVALID_CARD (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,지금 낼 수 없는 카드입니다.,You can’t play that card now.,今は出せないカードです。,现在不能出这张牌。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_SUIT,오류 알림 (서버 거부 코드 INVALID_SUIT),서버 에러 코드 INVALID_SUIT (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,모양을 다시 골라 주세요.,Please choose a suit again.,マークを選び直してください。,请重新选择花色。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.INVALID_GUESS,오류 알림 (서버 거부 코드 INVALID_GUESS),서버 에러 코드 INVALID_GUESS (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,0~9 숫자를 겹치지 않게 자릿수만큼 넣어 주세요.,Enter that many different digits from 0 to 9.,0〜9の数字を、重複しないように桁数分入力してください。,请输入0~9中互不重复的数字，位数要对。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.RATE_LIMITED,오류 알림 (서버 거부 코드 RATE_LIMITED),서버 에러 코드 RATE_LIMITED (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.,Too many requests. Please try again shortly.,リクエストが多すぎます。しばらくしてからもう一度お試しください。,请求过多，请稍后重试。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.OUT_OF_RANGE,오류 알림 (서버 거부 코드 OUT_OF_RANGE),서버 에러 코드 OUT_OF_RANGE (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,지금 범위 안의 숫자만 말할 수 있어요.,You can only say numbers within the current range.,今の範囲内の数字だけ言えます。,只能说当前范围内的数字。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.NETWORK,오류 알림 (서버 거부 코드 NETWORK),서버 에러 코드 NETWORK (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.,Can’t connect to the server. Check your network.,サーバーに接続できません。ネットワークをご確認ください。,无法连接服务器，请检查网络。,draft,draft,draft,src/i18n/t.ts:68 src/joinErrors.ts:17
+error.UNKNOWN,오류 알림 > 알 수 없는 코드,서버 에러 코드 UNKNOWN (rules ErrorCode). 화면 아래 토스트나 입력 칸 아래에 보임,,70,요청을 처리하지 못했습니다.,We couldn’t process your request.,リクエストを処理できませんでした。,无法处理你的请求。,draft,draft,draft,src/joinErrors.ts:17 src/i18n/t.ts:68
+waiting.seats,대기실 > 참가자 목록 (화면 읽기 이름),,,10,좌석,Seats,席,座位,draft,draft,draft,src/screens/waiting.ts:22 src/screens/waitingShell.ts:57
+waiting.addBot,대기실 > 방장 전용 봇 추가 버튼,,,12,봇 추가,Add bot,ボットを追加,添加机器人,draft,draft,draft,src/screens/waiting.ts:35 src/screens/waitingShell.ts:70
+waiting.emptyFill,대기실 > 빈 좌석 (빈자리 봇 채우기가 켜짐),,,22,빈자리 · 시작하면 봇,Empty · bot on start,空席 · 開始時にボット,空位 · 开始时补机器人,draft,draft,draft,src/screens/waiting.ts:40 src/screens/waitingShell.ts:74
+waiting.empty,대기실 > 빈 좌석,,,10,빈자리,Empty,空席,空位,draft,draft,draft,src/screens/waiting.ts:40 src/screens/waitingShell.ts:74
+waiting.copyCode,대기실 > 방 코드 복사 버튼,,,14,코드 복사,Copy code,コードをコピー,复制房间码,draft,draft,draft,src/screens/waiting.ts:45 src/screens/waitingShell.ts:78
+waiting.codeCopied,대기실 > 방 코드 복사 알림,,,30,방 코드를 복사했습니다.,Room code copied.,ルームコードをコピーしました。,已复制房间码。,draft,draft,draft,src/screens/waiting.ts:46 src/screens/waitingShell.ts:79
+waiting.copyLink,대기실 > 초대 링크 복사 버튼,,,18,초대 링크 복사,Copy invite link,招待リンクをコピー,复制邀请链接,draft,draft,draft,src/screens/waiting.ts:51 src/screens/waitingShell.ts:84
+waiting.linkCopied,대기실 > 초대 링크 복사 알림,,,30,초대 링크를 복사했습니다.,Invite link copied.,招待リンクをコピーしました。,已复制邀请链接。,draft,draft,draft,src/screens/waiting.ts:53 src/screens/waitingShell.ts:89
+waiting.leave,대기실 > 나가기 버튼,,,8,나가기,Leave,退出,离开,draft,draft,draft,src/screens/waiting.ts:55 src/screens/waitingShell.ts:91
+waiting.options,대기실 > 방 옵션 제목,,,14,방 옵션,Room options,ルーム設定,房间设置,draft,draft,draft,src/screens/waiting.ts:65 src/screens/waitingShell.ts:100
+waiting.hostOnly,대기실 > 방 옵션 > 방장만 바꿀 수 있다는 안내,,,30,방장만 바꿀 수 있어요,Only the host can change these,ホストだけが変更できます,只有房主可以修改,draft,draft,draft,src/screens/waiting.ts:66 src/screens/waitingShell.ts:101
+waiting.jumpHost,대기실 > 옵션 요약 > 방장에게 보이는 안내,,,26,아래로 내려 방 옵션 바꾸기,Scroll down to change options,下にスクロールして設定を変更,向下滚动修改房间设置,draft,draft,draft,src/screens/waitingShell.ts:115
+waiting.jumpGuest,대기실 > 옵션 요약 > 참가자에게 보이는 안내,,,22,방 옵션 자세히 보기,See room options,ルーム設定を見る,查看房间设置,draft,draft,draft,src/screens/waitingShell.ts:115
+waiting.spectating,대기실 > 관전자 안내,,,60,관전 중이에요. 다음 판에 자리가 나면 참가합니다.,You’re spectating. You’ll join the next game if a seat opens.,観戦中です。次のゲームで席が空けば参加します。,你正在观战。下一局有空位时会自动加入。,draft,draft,draft,src/screens/waiting.ts:81 src/screens/waitingShell.ts:128
+waiting.start,대기실 > 방장 시작 버튼,,,14,게임 시작,Start game,ゲーム開始,开始游戏,draft,draft,draft,src/screens/waiting.ts:91 src/screens/waitingShell.ts:138
+waiting.waitingFor,대기실 > 방장 안내 > 준비 안 한 사람이 있을 때,names는 닉네임을 쉼표로 이은 것,names,50,{names} 님의 준비를 기다리고 있어요,Waiting for {names} to get ready,{names}さんの準備を待っています,正在等待{names}准备,draft,draft,draft,src/screens/waiting.ts:96 src/screens/waitingShell.ts:143
+waiting.needTwo,대기실 > 방장 안내 > 2인 전용 게임에서 인원 부족,,,60,2명이 필요해요. 봇을 추가하거나 빈자리 채우기를 켜세요,2 players are needed. Add a bot or turn on filling empty seats.,2人必要です。ボットを追加するか、空席の自動補充をオンにしてください。,需要2名玩家。请添加机器人或开启自动补位。,draft,draft,draft,src/screens/waitingShell.ts:146
+waiting.needTwoPlus,대기실 > 방장 안내 > 인원 부족,,,60,2명 이상 필요해요. 봇을 추가하거나 빈자리 채우기를 켜세요,At least 2 players are needed. Add a bot or turn on filling empty seats.,2人以上必要です。ボットを追加するか、空席の自動補充をオンにしてください。,至少需要2名玩家。请添加机器人或开启自动补位。,draft,draft,draft,src/screens/waitingShell.ts:147
+waiting.needMin,대기실 > 방장 안내 > 최소 인원 부족 (거짓말쟁이 주사위),,,60,최소 2명이 필요해요. 봇을 추가하거나 빈자리 채우기를 켜세요,At least 2 players are needed. Add a bot or turn on filling empty seats.,最低2人必要です。ボットを追加するか、空席の自動補充をオンにしてください。,至少需要2名玩家。请添加机器人或开启自动补位。,draft,draft,draft,src/screens/waiting.ts:98
+waiting.botsFillSome,대기실 > 방장 안내 > 빈자리를 봇이 채울 때,,,30,빈자리는 봇이 채워요,Bots will fill the empty seats,空席はボットが埋めます,空位由机器人补上,draft,draft,draft,src/screens/waitingShell.ts:149
+waiting.botsFillCount.one,대기실 > 방장 안내 > 빈자리 개수 (1개),,,40,빈자리 {count}개는 봇이 채워요,A bot will fill the empty seat,空席{count}つはボットが埋めます,{count}个空位由机器人补上,draft,draft,draft,src/screens/waiting.ts:100
+waiting.botsFillCount.other,대기실 > 방장 안내 > 빈자리 개수,,,40,빈자리 {count}개는 봇이 채워요,Bots will fill the {count} empty seats,空席{count}つはボットが埋めます,{count}个空位由机器人补上,draft,draft,draft,src/screens/waiting.ts:100
+waiting.allReady,대기실 > 방장 안내 > 모두 준비,,,24,모두 준비됐어요,Everyone is ready,全員準備完了です,大家都准备好了,draft,draft,draft,src/screens/waitingShell.ts:150
+waiting.readyCancel,대기실 > 참가자 준비 버튼 (준비한 상태),,,14,준비 취소,Cancel ready,準備を取り消す,取消准备,draft,draft,draft,src/screens/waiting.ts:108 src/screens/waitingShell.ts:157
+waiting.readyDone,대기실 > 참가자 준비 버튼,,,14,준비 완료,Ready,準備完了,准备,draft,draft,draft,src/screens/waiting.ts:108 src/screens/waitingShell.ts:157
+waiting.waitHost,대기실 > 참가자 안내 > 준비한 뒤,,,34,방장이 시작하기를 기다리고 있어요,Waiting for the host to start,ホストの開始を待っています,正在等待房主开始,draft,draft,draft,src/screens/waiting.ts:114 src/screens/waitingShell.ts:163
+waiting.pressReady,대기실 > 참가자 안내 > 준비 전,,,30,준비가 되면 눌러 주세요,Press when you’re ready,準備ができたら押してください,准备好后请点击,draft,draft,draft,src/screens/waiting.ts:114 src/screens/waitingShell.ts:163
+waiting.codeLabel,대기실 > 방 코드 묶음 (화면 읽기 이름)과 줄 제목,,,12,방 코드,Room code,ルームコード,房间码,draft,draft,draft,src/screens/waiting.ts:128 src/screens/waiting.ts:129 src/screens/waitingShell.ts:177 src/screens/waitingShell.ts:178
+waiting.players,대기실 > 참가자 제목,,,10,참가자,Players,参加者,玩家,draft,draft,draft,src/screens/waiting.ts:141 src/screens/waitingShell.ts:190
+waiting.codeHidden,대기실 > 방 코드 가림 상태 (화면 읽기 이름),,,20,방 코드 가려짐,Room code hidden,ルームコードは非表示,房间码已隐藏,draft,draft,draft,src/screens/waitingParts.ts:42
+waiting.codeSpoken,"대기실 > 방 코드 (화면 읽기 이름, 글자마다 띄어 읽음)",,code,30,방 코드 {code},Room code {code},ルームコード {code},房间码 {code},draft,draft,draft,src/screens/waitingParts.ts:42
+waiting.show,대기실 > 방 코드 보이기 버튼,,,8,보기,Show,表示,显示,draft,draft,draft,src/screens/waitingParts.ts:43
+waiting.hide,대기실 > 방 코드 가리기 버튼,,,8,가리기,Hide,非表示,隐藏,draft,draft,draft,src/screens/waitingParts.ts:43
+waiting.showAria,대기실 > 방 코드 보이기 (화면 읽기 이름),,,20,방 코드 보기,Show room code,ルームコードを表示,显示房间码,draft,draft,draft,src/screens/waitingParts.ts:45
+waiting.hideAria,대기실 > 방 코드 가리기 (화면 읽기 이름),,,20,방 코드 가리기,Hide room code,ルームコードを非表示にする,隐藏房间码,draft,draft,draft,src/screens/waitingParts.ts:45
+waiting.metaBot,대기실 > 참가자 줄 > 봇 표시,,,8,봇,Bot,ボット,机器人,draft,draft,draft,src/screens/waitingParts.ts:124
+waiting.metaOffline,대기실 > 참가자 줄 > 연결 끊김 표시,,,12,연결 끊김,Disconnected,接続切れ,已断线,draft,draft,draft,src/screens/waitingParts.ts:126
+waiting.metaMe,대기실 > 참가자 줄 > 나 표시,,,6,나,You,自分,我,draft,draft,draft,src/screens/waitingParts.ts:128
+waiting.badgeHost,대기실 > 참가자 배지 > 방장,,,6,방장,Host,ホスト,房主,draft,draft,draft,src/screens/waitingParts.ts:131
+waiting.badgeReady,대기실 > 참가자 배지 > 준비,,,8,준비,Ready,準備OK,已准备,draft,draft,draft,src/screens/waitingParts.ts:133
+waiting.badgeWait,대기실 > 참가자 배지 > 대기,,,8,대기,Waiting,待機中,等待中,draft,draft,draft,src/screens/waitingParts.ts:134
+waiting.removeBot,대기실 > 봇 빼기 버튼 (화면 읽기 이름),,name,30,{name} 빼기,Remove {name},{name}を外す,移除{name},draft,draft,draft,src/screens/waitingParts.ts:138
+waiting.kickAria,대기실 > 추방 버튼 (화면 읽기 이름),,name,30,{name} 추방,Kick {name},{name}を追放,踢出{name},draft,draft,draft,src/screens/waitingParts.ts:150
+waiting.kickTitle,대기실 > 추방 확인 팝업 제목,,name,40,{name} 님을 추방할까요?,Kick {name}?,{name}さんを追放しますか？,要将{name}踢出房间吗？,draft,draft,draft,src/screens/waitingParts.ts:177
+waiting.kickBody,대기실 > 추방 확인 팝업 설명,,,70,"추방하면 이 방에서 바로 나가고, 이 방에는 다시 들어올 수 없어요.",They’ll leave this room right away and won’t be able to rejoin it.,追放するとすぐにこのルームから退出し、再参加できなくなります。,踢出后对方会立即离开房间，且无法再次加入。,draft,draft,draft,src/screens/waitingParts.ts:178
+waiting.kickConfirm,대기실 > 추방 확인 버튼,,,8,추방,Kick,追放,踢出,draft,draft,draft,src/screens/waitingParts.ts:179
+waiting.maxPlayers,대기실 > 방 옵션 이름 > 최대 인원,,,14,최대 인원,Max players,最大人数,最多人数,draft,draft,draft,src/screens/waiting.ts:68
+waiting.turnSeconds,대기실 > 방 옵션 이름 > 턴 제한,,,16,턴 제한(초),Turn limit (sec),ターン制限（秒）,回合限时（秒）,draft,draft,draft,src/screens/waiting.ts:71
+waiting.startingDice,대기실 > 방 옵션 이름 > 시작 주사위 수 (거짓말쟁이 주사위),,,16,시작 주사위,Starting dice,開始時のサイコロ数,初始骰子数,draft,draft,draft,src/screens/waiting.ts:74
+waiting.fillBots,대기실 > 방 옵션 이름 > 빈자리 봇 채우기,,,24,빈자리 봇으로 채우기,Fill empty seats with bots,空席をボットで埋める,用机器人补满空位,draft,draft,draft,src/screens/waiting.ts:75
+waiting.private,대기실 > 방 옵션 이름 > 비공개 방,,,14,비공개 방,Private room,非公開ルーム,私密房间,draft,draft,draft,src/screens/waiting.ts:76
+common.botName,"공통 > 봇 이름 (서버가 ""봇 N""으로 보냄)","플레이어 이름이 서버가 만든 ""봇 N"" 형식일 때만 이 문구로 바꿔 보여 줌",n,12,봇 {n},Bot {n},ボット {n},机器人 {n},draft,draft,draft,src/i18n/names.ts:13

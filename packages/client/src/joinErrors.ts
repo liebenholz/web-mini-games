@@ -4,6 +4,7 @@
  */
 import { CLOSE_CODES, type ErrorCode } from '@wmg/rules';
 import { reportClientError } from './errorReport.js';
+import { t, tKey } from './i18n/t.js';
 
 export class JoinError extends Error {
   constructor(readonly code: ErrorCode | 'NETWORK') {
@@ -11,29 +12,17 @@ export class JoinError extends Error {
   }
 }
 
-/** 서버가 보낸 거부 메시지를 사용자 문구로 */
+/** 서버가 보낸 거부 코드를 화면 언어의 사용자 문구로. 문구는 번역 시트의 error.<코드> 줄이다 */
 export function describeError(code: string): string {
-  const map: Record<string, string> = {
-    ROOM_NOT_FOUND: '방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.',
-    ROOM_FULL: '방이 가득 찼습니다.',
-    INVALID_NICKNAME: '닉네임은 2~12자로 입력해 주세요.',
-    INVALID_OPTIONS: '방 옵션이 올바르지 않습니다.',
-    SERVER_DRAINING: '서버 점검 중입니다. 잠시 후 다시 시도해 주세요.',
-    DUPLICATE_SESSION: '다른 탭에서 같은 계정으로 접속해 이 화면을 닫았습니다.',
-    KICKED: '방장이 이 방에서 내보냈습니다. 이 방에는 다시 들어갈 수 없습니다.',
-    NOT_YOUR_TURN: '내 차례가 아닙니다.',
-    STALE_TURN: '이미 지난 차례입니다.',
-    INVALID_MOVE: '판 밖에는 둘 수 없습니다.',
-    OCCUPIED: '이미 돌이 있는 자리입니다.',
-    FORBIDDEN_MOVE: '흑은 이 자리에 둘 수 없습니다 (금수).',
-    INVALID_CARD: '지금 낼 수 없는 카드입니다.',
-    INVALID_SUIT: '모양을 다시 골라 주세요.',
-    INVALID_GUESS: '0~9 숫자를 겹치지 않게 자릿수만큼 넣어 주세요.',
-    RATE_LIMITED: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
-    OUT_OF_RANGE: '지금 범위 안의 숫자만 말할 수 있어요.',
-    NETWORK: '서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.',
-  };
-  return map[code] ?? '요청을 처리하지 못했습니다.';
+  return tKey(`error.${code}`) ?? t('error.UNKNOWN');
+}
+
+/**
+ * 게임 안에서 서버가 보낸 거부(`error` 메시지)를 문구로. 번역 시트에 그 코드가 있으면 화면 언어로 보이고,
+ * 없으면 서버가 보낸 한국어 문장을, 그것도 없으면 일반 문구를 쓴다 (LC-04)
+ */
+export function describeServerError(code: string, message?: string): string {
+  return tKey(`error.${code}`) ?? (message || t('error.UNKNOWN'));
 }
 
 /** 연결 종료 코드 → 사용자 문구용 코드. 4001~4003은 서버가 정한 종료 코드 (rules CLOSE_CODES), 그 밖의 비정상 종료는 재연결 실패로 본다 */

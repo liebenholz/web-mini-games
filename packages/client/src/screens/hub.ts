@@ -54,7 +54,9 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
     'span',
     { class: 'game-meta' },
     `${game.players} · ${game.minutes}`,
-    alias ? h('span', { class: 'game-alias', 'data-testid': 'alias-hit' }, ` · “${alias}”로 찾았어요`) : '',
+    alias
+      ? h('span', { class: 'game-alias', 'data-testid': 'alias-hit' }, t('hub.aliasFound', { alias }))
+      : '',
   );
 
   if (!available) {
@@ -68,7 +70,7 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
         h(
           'span',
           { class: 'game-text' },
-          h('span', { class: 'game-title' }, title, h('span', { class: 'badge-soon' }, '준비 중')),
+          h('span', { class: 'game-title' }, title, h('span', { class: 'badge-soon' }, t('hub.soonBadge'))),
           meta,
         ),
       ),
@@ -77,7 +79,7 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
 
   const open = h(
     'button',
-    { class: 'game-main', type: 'button', 'aria-label': `${game.name} 하러 가기` },
+    { class: 'game-main', type: 'button', 'aria-label': t('hub.openGame', { name: game.name }) },
     icon,
     h(
       'span',
@@ -87,7 +89,7 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
       h('span', { class: 'game-tagline' }, ...marked(game.tagline, q)),
       // 챌린지는 "각자 플레이 · 점수 비교"로 파티(같은 판에서 당첨자 가리기)와 구분한다 (2026-11-30)
       game.category === 'challenge'
-        ? h('span', { class: 'game-kind', 'data-testid': 'game-kind' }, '각자 플레이 · 점수 비교')
+        ? h('span', { class: 'game-kind', 'data-testid': 'game-kind' }, t('hub.challengeKind'))
         : '',
     ),
     h('span', { class: 'game-go', 'aria-hidden': 'true' }, svg(icons.chevronRight)),
@@ -102,12 +104,14 @@ function gameCard(game: GameInfo, onOpen: (game: GameInfo) => void, q = ''): HTM
         class: 'game-rules',
         type: 'button',
         'aria-haspopup': 'dialog',
-        'aria-label': `${game.name} 규칙 보기`,
+        'aria-label': t('hub.rulesAria', { name: game.name }),
       },
       svg(icons.book),
-      '규칙 보기',
+      t('hub.rulesButton'),
     );
-    btn.addEventListener('click', () => openRulesSheet(rules(), btn, `${game.name} 규칙`));
+    btn.addEventListener('click', () =>
+      openRulesSheet(rules(), btn, t('hub.rulesTitle', { name: game.name })),
+    );
     children.push(btn);
   }
   return h('li', { class: 'game-card', 'data-testid': `game-${game.id}` }, ...children);
@@ -151,19 +155,19 @@ export function renderHub(
   });
   const clear = h(
     'button',
-    { class: 'clear', type: 'button', 'aria-label': '검색어 지우기', hidden: !query.q },
+    { class: 'clear', type: 'button', 'aria-label': t('hub.clearSearch'), hidden: !query.q },
     svg(icons.close),
   );
   const box = h('div', { class: 'find-box' }, svg(icons.search), input, clear);
 
   const chipEls = new Map<string, HTMLButtonElement>();
-  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '카테고리' });
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': t('hub.categories') });
   for (const key of ['', ...CATEGORY_ORDER] as const) {
     if (key !== '' && counts[key] === 0) continue;
     const chip = h(
       'button',
       { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-testid': `chip-${key || 'all'}` },
-      key === '' ? '전체' : CATEGORY_LABEL[key],
+      key === '' ? t('hub.all') : CATEGORY_LABEL[key],
       h('small', {}, String(counts[key])),
     );
     chip.addEventListener('click', () => update({ ...query, c: key === query.c ? '' : key }));
@@ -172,7 +176,7 @@ export function renderHub(
   }
 
   const status = h('p', { class: 'find-count', role: 'status', 'data-testid': 'hub-count' });
-  const list = h('ul', { class: 'game-list', 'aria-label': '게임 목록' });
+  const list = h('ul', { class: 'game-list', 'aria-label': t('common.gameList') });
   const empty = h('div', { class: 'find-empty', role: 'status', 'data-testid': 'hub-empty' });
 
   function reset(): void {
@@ -196,18 +200,26 @@ export function renderHub(
     list.hidden = hits.length === 0;
     empty.hidden = hits.length > 0;
     status.hidden = hits.length === 0;
-    status.replaceChildren(h('span', {}, filtering ? `${hits.length}개 게임` : `게임 ${hits.length}개`));
+    status.replaceChildren(
+      h(
+        'span',
+        {},
+        filtering
+          ? t('hub.countFiltered', { count: hits.length })
+          : t('hub.countAll', { count: hits.length }),
+      ),
+    );
     if (filtering) {
-      const off = h('button', { type: 'button' }, '필터 지우기');
+      const off = h('button', { type: 'button' }, t('hub.clearFilter'));
       off.addEventListener('click', reset);
       status.append(off);
     }
     if (hits.length === 0) {
-      const off = h('button', { class: 'btn', type: 'button' }, '필터 지우기');
+      const off = h('button', { class: 'btn', type: 'button' }, t('hub.clearFilter'));
       off.addEventListener('click', reset);
       empty.replaceChildren(
-        h('b', {}, '찾는 게임이 없어요'),
-        query.q.trim() ? `"${query.q.trim()}"와(과) 맞는 게임이 없어요.` : '이 카테고리에는 게임이 없어요.',
+        h('b', {}, t('hub.emptyTitle')),
+        query.q.trim() ? t('hub.emptyQuery', { q: query.q.trim() }) : t('hub.emptyCategory'),
         h('br'),
         off,
       );
