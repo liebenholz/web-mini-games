@@ -1,5 +1,6 @@
 import { tower } from '@wmg/rules';
 import type { ChallengeAdapter, ChallengeFrame, ChallengeRun, Tokens } from '../challenge/game.js';
+import { t } from '../../i18n/t.js';
 
 /** 논리 크기 (360 × 260). 한 층의 높이(2px 틈 포함)와 탑 맨 위 층의 화면 위치 */
 const W = 360;
@@ -185,7 +186,7 @@ class TowerRun implements ChallengeRun {
         ctx.fillStyle = p.accent;
         ctx.font = '800 16px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('완벽!', x + w / 2, y - 12);
+        ctx.fillText(t('tower.run.01'), x + w / 2, y - 12);
         ctx.globalAlpha = 1;
       } else {
         drawBlock(ctx, x, y, w, tone);
@@ -250,12 +251,28 @@ class TowerRun implements ChallengeRun {
 export const towerAdapter: ChallengeAdapter = {
   rulesVersion: tower.TOWER_RULES_VERSION,
   canvas: { width: W, height: H },
-  sceneLabel: '탑 화면. 탭하면 블록을 놓아요',
-  action: '놓기',
-  again: '다시 쌓기',
-  unit: (score) => `${score}층`,
+  get sceneLabel() {
+    return t('tower.adapter.scene');
+  },
+  get action() {
+    return t('tower.adapter.action');
+  },
+  get again() {
+    return t('tower.adapter.again');
+  },
+  unit: (score) => t('tower.adapter.unit', { score }),
   /** 막대는 50층에서 가득 찬다 (tower.md 7장) */
   barCap: () => 50,
-  endText: { miss: '블록이 빗나갔어요', time: '끝까지 쌓았어요', no_record: '기록을 못 받았어요' },
+  endText: {
+    get miss() {
+      return t('tower.end.miss');
+    },
+    get time() {
+      return t('tower.end.time');
+    },
+    get no_record() {
+      return t('tower.end.noRecord');
+    },
+  },
   createRun: (seed, tokens) => new TowerRun(seed, tokens),
 };

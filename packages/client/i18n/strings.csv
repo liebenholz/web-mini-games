@@ -74,7 +74,7 @@ waiting.copyCode,대기실 > 방 코드 복사 버튼,,,14,코드 복사,Copy co
 waiting.codeCopied,대기실 > 방 코드 복사 알림,,,30,방 코드를 복사했습니다.,Room code copied.,ルームコードをコピーしました。,已复制房间码。,draft,draft,draft,src/screens/waiting.ts:55 src/screens/waitingShell.ts:86
 waiting.copyLink,대기실 > 초대 링크 복사 버튼,,,18,초대 링크 복사,Copy invite link,招待リンクをコピー,复制邀请链接,draft,draft,draft,src/screens/waiting.ts:60 src/screens/waitingShell.ts:91
 waiting.linkCopied,대기실 > 초대 링크 복사 알림,,,30,초대 링크를 복사했습니다.,Invite link copied.,招待リンクをコピーしました。,已复制邀请链接。,draft,draft,draft,src/screens/waiting.ts:62 src/screens/waitingShell.ts:95
-waiting.leave,대기실 > 나가기 버튼,,,8,나가기,Leave,退出,离开,draft,draft,draft,src/games/balloon/game.ts:106 src/games/balloon/game.ts:368 src/games/bulls-and-cows/game.ts:35 src/games/bulls-and-cows/game.ts:471 src/games/doubt/game.ts:56 src/games/doubt/game.ts:393 src/games/duel/game.ts:68 src/games/duel/game.ts:820 src/games/gomoku/game.ts:62 src/games/gomoku/game.ts:518 src/games/lowest-unique/game.ts:31 src/games/lowest-unique/game.ts:351 src/games/one-card/game.ts:29 src/games/one-card/game.ts:460 src/games/reversi/game.ts:61 src/games/reversi/game.ts:433 src/games/thief/game.ts:73 src/games/thief/game.ts:556 src/games/three-rolls/game.ts:90 src/games/three-rolls/game.ts:390 src/games/treasure/game.ts:79 src/games/treasure/game.ts:591 src/games/updown-bomb/game.ts:38 src/games/updown-bomb/game.ts:368 src/games/yacht/game.ts:49 src/games/yacht/game.ts:470 src/screens/game.ts:483 src/screens/waiting.ts:64 src/screens/waitingShell.ts:97
+waiting.leave,대기실 > 나가기 버튼,,,8,나가기,Leave,退出,离开,draft,draft,draft,src/games/balloon/game.ts:106 src/games/balloon/game.ts:368 src/games/bingo/game.ts:37 src/games/bingo/game.ts:441 src/games/bulls-and-cows/game.ts:35 src/games/bulls-and-cows/game.ts:471 src/games/challenge/game.ts:147 src/games/challenge/game.ts:400 src/games/doubt/game.ts:56 src/games/doubt/game.ts:393 src/games/duel/game.ts:68 src/games/duel/game.ts:820 src/games/gomoku/game.ts:62 src/games/gomoku/game.ts:518 src/games/highlow/game.ts:58 src/games/highlow/game.ts:357 src/games/lowest-unique/game.ts:31 src/games/lowest-unique/game.ts:351 src/games/one-card/game.ts:29 src/games/one-card/game.ts:460 src/games/reversi/game.ts:61 src/games/reversi/game.ts:433 src/games/thief/game.ts:73 src/games/thief/game.ts:556 src/games/three-rolls/game.ts:90 src/games/three-rolls/game.ts:390 src/games/treasure/game.ts:79 src/games/treasure/game.ts:591 src/games/updown-bomb/game.ts:38 src/games/updown-bomb/game.ts:368 src/games/yacht/game.ts:49 src/games/yacht/game.ts:470 src/screens/game.ts:483 src/screens/waiting.ts:64 src/screens/waitingShell.ts:97
 waiting.options,대기실 > 방 옵션 제목,,,14,방 옵션,Room options,ルーム設定,房间设置,draft,draft,draft,src/screens/waiting.ts:74 src/screens/waitingShell.ts:106
 waiting.hostOnly,대기실 > 방 옵션 > 방장만 바꿀 수 있다는 안내,,,30,방장만 바꿀 수 있어요,Only the host can change these,ホストだけが変更できます,只有房主可以修改,draft,draft,draft,src/screens/waiting.ts:75 src/screens/waitingShell.ts:107
 waiting.jumpHost,대기실 > 옵션 요약 > 방장에게 보이는 안내,,,26,아래로 내려 방 옵션 바꾸기,Scroll down to change options,下にスクロールして設定を変更,向下滚动修改房间设置,draft,draft,draft,src/screens/waitingShell.ts:121
@@ -94,7 +94,7 @@ waiting.readyDone,대기실 > 참가자 준비 버튼,,,14,준비 완료,Ready,�
 waiting.waitHost,대기실 > 참가자 안내 > 준비한 뒤,,,34,방장이 시작하기를 기다리고 있어요,Waiting for the host to start,ホストの開始を待っています,正在等待房主开始,draft,draft,draft,src/screens/waiting.ts:125 src/screens/waitingShell.ts:169
 waiting.pressReady,대기실 > 참가자 안내 > 준비 전,,,30,준비가 되면 눌러 주세요,Press when you’re ready,準備ができたら押してください,准备好后请点击,draft,draft,draft,src/screens/waiting.ts:125 src/screens/waitingShell.ts:169
 waiting.codeLabel,대기실 > 방 코드 묶음 (화면 읽기 이름)과 줄 제목,,,12,방 코드,Room code,ルームコード,房间码,draft,draft,draft,src/screens/waiting.ts:139 src/screens/waiting.ts:140 src/screens/waitingShell.ts:183 src/screens/waitingShell.ts:184
-waiting.players,대기실 > 참가자 제목,,,10,참가자,Players,参加者,玩家,draft,draft,draft,src/games/doubt/game.ts:140 src/games/duel/game.ts:265 src/games/lowest-unique/game.ts:113 src/games/thief/game.ts:209 src/games/treasure/game.ts:168 src/games/yacht/game.ts:150 src/screens/waiting.ts:152 src/screens/waitingShell.ts:196
+waiting.players,대기실 > 참가자 제목,,,10,참가자,Players,参加者,玩家,draft,draft,draft,src/games/bingo/game.ts:176 src/games/doubt/game.ts:140 src/games/duel/game.ts:265 src/games/lowest-unique/game.ts:113 src/games/thief/game.ts:209 src/games/treasure/game.ts:168 src/games/yacht/game.ts:150 src/screens/waiting.ts:152 src/screens/waitingShell.ts:196
 waiting.codeHidden,대기실 > 방 코드 가림 상태 (화면 읽기 이름),,,20,방 코드 가려짐,Room code hidden,ルームコードは非表示,房间码已隐藏,draft,draft,draft,src/screens/waitingParts.ts:44
 waiting.codeSpoken,"대기실 > 방 코드 (화면 읽기 이름, 글자마다 띄어 읽음)",,code,30,방 코드 {code},Room code {code},ルームコード {code},房间码 {code},draft,draft,draft,src/screens/waitingParts.ts:44
 waiting.show,대기실 > 방 코드 보이기 버튼,,,8,보기,Show,表示,显示,draft,draft,draft,src/screens/waitingParts.ts:48
@@ -103,7 +103,7 @@ waiting.showAria,대기실 > 방 코드 보이기 (화면 읽기 이름),,,20,�
 waiting.hideAria,대기실 > 방 코드 가리기 (화면 읽기 이름),,,20,방 코드 가리기,Hide room code,ルームコードを非表示にする,隐藏房间码,draft,draft,draft,src/screens/waitingParts.ts:51
 waiting.metaBot,대기실 > 참가자 줄 > 봇 표시,,,8,봇,Bot,ボット,机器人,draft,draft,draft,src/games/duel/game.ts:271 src/games/duel/game.ts:299 src/games/lowest-unique/game.ts:119 src/games/lowest-unique/game.ts:147 src/games/three-rolls/game.ts:185 src/games/three-rolls/game.ts:211 src/games/treasure/game.ts:176 src/games/treasure/game.ts:203 src/screens/waitingParts.ts:130
 waiting.metaOffline,대기실 > 참가자 줄 > 연결 끊김 표시,,,12,연결 끊김,Disconnected,接続切れ,已断线,draft,draft,draft,src/games/bulls-and-cows/game.ts:235 src/games/gomoku/game.ts:332 src/games/one-card/game.ts:231 src/games/reversi/game.ts:307 src/screens/waitingParts.ts:132
-waiting.metaMe,대기실 > 참가자 줄 > 나 표시,,,6,나,You,自分,我,draft,draft,draft,src/games/bulls-and-cows/game.ts:246 src/games/doubt/game.ts:155 src/games/duel/game.ts:87 src/games/duel/game.ts:294 src/games/duel/game.ts:548 src/games/duel/game.ts:699 src/games/duel/game.ts:799 src/games/gomoku/game.ts:327 src/games/lowest-unique/game.ts:50 src/games/lowest-unique/game.ts:142 src/games/lowest-unique/game.ts:330 src/games/reversi/game.ts:302 src/games/thief/game.ts:224 src/games/three-rolls/game.ts:109 src/games/treasure/game.ts:196 src/games/treasure/game.ts:268 src/games/treasure/game.ts:347 src/games/treasure/game.ts:527 src/games/yacht/game.ts:164 src/games/yacht/game.ts:388 src/screens/waitingParts.ts:134
+waiting.metaMe,대기실 > 참가자 줄 > 나 표시,,,6,나,You,自分,我,draft,draft,draft,src/games/bingo/game.ts:204 src/games/bulls-and-cows/game.ts:246 src/games/challenge/game.ts:368 src/games/challenge/game.ts:418 src/games/doubt/game.ts:155 src/games/duel/game.ts:87 src/games/duel/game.ts:294 src/games/duel/game.ts:548 src/games/duel/game.ts:699 src/games/duel/game.ts:799 src/games/gomoku/game.ts:327 src/games/highlow/game.ts:80 src/games/lowest-unique/game.ts:50 src/games/lowest-unique/game.ts:142 src/games/lowest-unique/game.ts:330 src/games/reversi/game.ts:302 src/games/thief/game.ts:224 src/games/three-rolls/game.ts:109 src/games/treasure/game.ts:196 src/games/treasure/game.ts:268 src/games/treasure/game.ts:347 src/games/treasure/game.ts:527 src/games/yacht/game.ts:164 src/games/yacht/game.ts:388 src/screens/waitingParts.ts:134
 waiting.badgeHost,대기실 > 참가자 배지 > 방장,,,6,방장,Host,ホスト,房主,draft,draft,draft,src/screens/waitingParts.ts:137
 waiting.badgeReady,대기실 > 참가자 배지 > 준비,,,8,준비,Ready,準備OK,已准备,draft,draft,draft,src/screens/waitingParts.ts:139
 waiting.badgeWait,대기실 > 참가자 배지 > 대기,,,8,대기,Waiting,待機中,等待中,draft,draft,draft,src/screens/waitingParts.ts:140
@@ -112,11 +112,11 @@ waiting.kickAria,대기실 > 추방 버튼 (화면 읽기 이름),,name,30,{name
 waiting.kickTitle,대기실 > 추방 확인 팝업 제목,,name,40,{name} 님을 추방할까요?,Kick {name}?,{name}さんを追放しますか？,要将{name}踢出房间吗？,draft,draft,draft,src/screens/waitingParts.ts:187
 waiting.kickBody,대기실 > 추방 확인 팝업 설명,,,70,"추방하면 이 방에서 바로 나가고, 이 방에는 다시 들어올 수 없어요.",They’ll leave this room right away and won’t be able to rejoin it.,追放するとすぐにこのルームから退出し、再参加できなくなります。,踢出后对方会立即离开房间，且无法再次加入。,draft,draft,draft,src/screens/waitingParts.ts:188
 waiting.kickConfirm,대기실 > 추방 확인 버튼,,,8,추방,Kick,追放,踢出,draft,draft,draft,src/screens/waitingParts.ts:189
-waiting.maxPlayers,대기실 > 방 옵션 이름 > 최대 인원,,,14,최대 인원,Max players,最大人数,最多人数,draft,draft,draft,src/games/balloon/waiting.ts:41 src/games/doubt/waiting.ts:40 src/games/one-card/waiting.ts:45 src/games/thief/waiting.ts:40 src/games/three-rolls/waiting.ts:63 src/games/treasure/waiting.ts:48 src/games/updown-bomb/waiting.ts:48 src/games/yacht/waiting.ts:40 src/screens/waiting.ts:77
+waiting.maxPlayers,대기실 > 방 옵션 이름 > 최대 인원,,,14,최대 인원,Max players,最大人数,最多人数,draft,draft,draft,src/games/balloon/waiting.ts:41 src/games/bingo/waiting.ts:44 src/games/challenge/waiting.ts:52 src/games/doubt/waiting.ts:40 src/games/one-card/waiting.ts:45 src/games/thief/waiting.ts:40 src/games/three-rolls/waiting.ts:63 src/games/treasure/waiting.ts:48 src/games/updown-bomb/waiting.ts:48 src/games/yacht/waiting.ts:40 src/screens/waiting.ts:77
 waiting.turnSeconds,대기실 > 방 옵션 이름 > 턴 제한,,,16,턴 제한(초),Turn limit (sec),ターン制限（秒）,回合限时（秒）,draft,draft,draft,src/screens/waiting.ts:80
 waiting.startingDice,대기실 > 방 옵션 이름 > 시작 주사위 수 (거짓말쟁이 주사위),,,16,시작 주사위,Starting dice,開始時のサイコロ数,初始骰子数,draft,draft,draft,src/screens/waiting.ts:83
-waiting.fillBots,대기실 > 방 옵션 이름 > 빈자리 봇 채우기,,,24,빈자리 봇으로 채우기,Fill empty seats with bots,空席をボットで埋める,用机器人补满空位,draft,draft,draft,src/games/balloon/waiting.ts:47 src/games/bulls-and-cows/waiting.ts:65 src/games/doubt/waiting.ts:46 src/games/duel/waiting.ts:79 src/games/gomoku/waiting.ts:74 src/games/lowest-unique/waiting.ts:58 src/games/one-card/waiting.ts:51 src/games/reversi/waiting.ts:50 src/games/thief/waiting.ts:46 src/games/three-rolls/waiting.ts:66 src/games/treasure/waiting.ts:62 src/games/updown-bomb/waiting.ts:54 src/games/yacht/waiting.ts:46 src/screens/waiting.ts:86
-waiting.private,대기실 > 방 옵션 이름 > 비공개 방,,,14,비공개 방,Private room,非公開ルーム,私密房间,draft,draft,draft,src/games/balloon/waiting.ts:48 src/games/bulls-and-cows/waiting.ts:66 src/games/doubt/waiting.ts:47 src/games/duel/waiting.ts:80 src/games/gomoku/waiting.ts:75 src/games/lowest-unique/waiting.ts:59 src/games/one-card/waiting.ts:52 src/games/reversi/waiting.ts:51 src/games/thief/waiting.ts:47 src/games/three-rolls/waiting.ts:67 src/games/treasure/waiting.ts:63 src/games/updown-bomb/waiting.ts:55 src/games/yacht/waiting.ts:47 src/screens/waiting.ts:87
+waiting.fillBots,대기실 > 방 옵션 이름 > 빈자리 봇 채우기,,,24,빈자리 봇으로 채우기,Fill empty seats with bots,空席をボットで埋める,用机器人补满空位,draft,draft,draft,src/games/balloon/waiting.ts:47 src/games/bingo/waiting.ts:56 src/games/bulls-and-cows/waiting.ts:65 src/games/challenge/waiting.ts:67 src/games/doubt/waiting.ts:46 src/games/duel/waiting.ts:79 src/games/gomoku/waiting.ts:74 src/games/lowest-unique/waiting.ts:58 src/games/one-card/waiting.ts:51 src/games/reversi/waiting.ts:50 src/games/thief/waiting.ts:46 src/games/three-rolls/waiting.ts:66 src/games/treasure/waiting.ts:62 src/games/updown-bomb/waiting.ts:54 src/games/yacht/waiting.ts:46 src/screens/waiting.ts:86
+waiting.private,대기실 > 방 옵션 이름 > 비공개 방,,,14,비공개 방,Private room,非公開ルーム,私密房间,draft,draft,draft,src/games/balloon/waiting.ts:48 src/games/bingo/waiting.ts:57 src/games/bulls-and-cows/waiting.ts:66 src/games/challenge/waiting.ts:68 src/games/doubt/waiting.ts:47 src/games/duel/waiting.ts:80 src/games/gomoku/waiting.ts:75 src/games/lowest-unique/waiting.ts:59 src/games/one-card/waiting.ts:52 src/games/reversi/waiting.ts:51 src/games/thief/waiting.ts:47 src/games/three-rolls/waiting.ts:67 src/games/treasure/waiting.ts:63 src/games/updown-bomb/waiting.ts:55 src/games/yacht/waiting.ts:47 src/screens/waiting.ts:87
 common.botName,"공통 > 봇 이름 (서버가 ""봇 N""으로 보냄)","플레이어 이름이 서버가 만든 ""봇 N"" 형식일 때만 이 문구로 바꿔 보여 줌",n,12,봇 {n},Bot {n},ボット {n},机器人 {n},draft,draft,draft,src/i18n/names.ts:14
 liars.rules.intro,거짓말쟁이 주사위 > 규칙 시트 > 첫 문장,,,,마지막까지 주사위가 남은 1명이 이겨요. 라운드마다 누군가 주사위 1개를 잃어요.,,,,,,,src/games/liars-dice/rules.ts:78
 liars.rules.step1.title,거짓말쟁이 주사위 > 규칙 시트 > 1단계 제목,,,,각자 주사위를 굴려요,,,,,,,src/games/liars-dice/rules.ts:19
@@ -379,18 +379,18 @@ yacht.rules.intro,요트 주사위 > 규칙 시트 > 첫 문장,,,,"주사위 5�
 yacht.rules.tipLabel,요트 주사위 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/yacht/rules.ts:36
 yacht.rules.tip,요트 주사위 > 규칙 시트 > 팁,,,,처음 굴린 뒤 가장 많이 나온 눈을 남기면 포카드나 요트를 노릴 수 있어요. 안 맞는 칸에는 0점을 버리듯 기록해도 돼요.,,,,,,,src/games/yacht/rules.ts:36
 party.players,파티 게임 공통(풍선·업다운) > 참가자 줄 (화면 읽기 이름),,,,참가자,,,,,,,src/games/balloon/game.ts:169 src/games/updown-bomb/game.ts:134
-party.tagBotTook,파티 게임 공통(풍선·업다운) > 참가자 줄 > 봇이 대신하는 중,,,8,봇이 대신,,,,,,,src/games/balloon/game.ts:191 src/games/bulls-and-cows/game.ts:231 src/games/doubt/game.ts:144 src/games/duel/game.ts:269 src/games/gomoku/game.ts:331 src/games/lowest-unique/game.ts:117 src/games/one-card/game.ts:229 src/games/reversi/game.ts:306 src/games/thief/game.ts:213 src/games/three-rolls/game.ts:183 src/games/treasure/game.ts:174 src/games/updown-bomb/game.ts:156 src/games/yacht/game.ts:154
+party.tagBotTook,파티 게임 공통(풍선·업다운) > 참가자 줄 > 봇이 대신하는 중,,,8,봇이 대신,,,,,,,src/games/balloon/game.ts:191 src/games/bingo/game.ts:180 src/games/bulls-and-cows/game.ts:231 src/games/doubt/game.ts:144 src/games/duel/game.ts:269 src/games/gomoku/game.ts:331 src/games/lowest-unique/game.ts:117 src/games/one-card/game.ts:229 src/games/reversi/game.ts:306 src/games/thief/game.ts:213 src/games/three-rolls/game.ts:183 src/games/treasure/game.ts:174 src/games/updown-bomb/game.ts:156 src/games/yacht/game.ts:154
 party.tagBot,파티 게임 공통(풍선·업다운) > 참가자 줄 > 봇,,,6,봇,,,,,,,src/games/balloon/game.ts:193 src/games/updown-bomb/game.ts:158
-party.tagOffline,파티 게임 공통(풍선·업다운) > 참가자 줄 > 연결 끊김,,,6,끊김,,,,,,,src/games/balloon/game.ts:194 src/games/doubt/game.ts:144 src/games/duel/game.ts:273 src/games/duel/game.ts:299 src/games/lowest-unique/game.ts:121 src/games/lowest-unique/game.ts:147 src/games/thief/game.ts:213 src/games/three-rolls/game.ts:187 src/games/three-rolls/game.ts:211 src/games/treasure/game.ts:178 src/games/treasure/game.ts:203 src/games/updown-bomb/game.ts:159 src/games/yacht/game.ts:154 src/games/yacht/game.ts:167
+party.tagOffline,파티 게임 공통(풍선·업다운) > 참가자 줄 > 연결 끊김,,,6,끊김,,,,,,,src/games/balloon/game.ts:194 src/games/bingo/game.ts:180 src/games/bingo/game.ts:207 src/games/challenge/game.ts:352 src/games/doubt/game.ts:144 src/games/duel/game.ts:273 src/games/duel/game.ts:299 src/games/highlow/game.ts:211 src/games/lowest-unique/game.ts:121 src/games/lowest-unique/game.ts:147 src/games/thief/game.ts:213 src/games/three-rolls/game.ts:187 src/games/three-rolls/game.ts:211 src/games/treasure/game.ts:178 src/games/treasure/game.ts:203 src/games/updown-bomb/game.ts:159 src/games/yacht/game.ts:154 src/games/yacht/game.ts:167
 party.me,파티 게임 공통(풍선·업다운) > 참가자 줄 > 내 아바타,,,4,나,,,,,,,src/games/balloon/game.ts:183 src/games/updown-bomb/game.ts:148
 party.logTitle,파티 게임 공통(풍선·업다운) > 기록 제목과 화면 읽기 이름,,,,기록,,,,,,,src/games/balloon/game.ts:329 src/games/balloon/game.ts:330 src/games/updown-bomb/game.ts:298 src/games/updown-bomb/game.ts:299
 party.autoTag,파티 게임 공통(풍선·업다운) > 기록 > 시간 초과로 대신 처리,,,6,대신,,,,,,,src/games/balloon/game.ts:347 src/games/three-rolls/game.ts:351 src/games/treasure/game.ts:530 src/games/updown-bomb/game.ts:288
 party.meTag,파티 게임 공통(풍선·업다운) > 기록 > 내 이름 표시,,name,,{name} (나),,,,,,,src/games/balloon/game.ts:344 src/games/updown-bomb/game.ts:286
-party.starting,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 곧 시작,,,,곧 시작합니다,,,,,,,src/games/balloon/game.ts:261 src/games/bulls-and-cows/game.ts:426 src/games/doubt/game.ts:170 src/games/gomoku/game.ts:314 src/games/gomoku/game.ts:483 src/games/one-card/game.ts:441 src/games/reversi/game.ts:289 src/games/reversi/game.ts:398 src/games/thief/game.ts:247 src/games/thief/game.ts:372 src/games/updown-bomb/game.ts:230 src/games/yacht/game.ts:177
+party.starting,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 곧 시작,,,,곧 시작합니다,,,,,,,src/games/balloon/game.ts:261 src/games/bingo/game.ts:217 src/games/bulls-and-cows/game.ts:426 src/games/doubt/game.ts:170 src/games/gomoku/game.ts:314 src/games/gomoku/game.ts:483 src/games/one-card/game.ts:441 src/games/reversi/game.ts:289 src/games/reversi/game.ts:398 src/games/thief/game.ts:247 src/games/thief/game.ts:372 src/games/updown-bomb/game.ts:230 src/games/yacht/game.ts:177
 party.spectating,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 관전,,,,관전 중,,,,,,,src/games/balloon/game.ts:253 src/games/doubt/game.ts:294 src/games/gomoku/game.ts:487 src/games/reversi/game.ts:402 src/games/thief/game.ts:434 src/games/treasure/game.ts:486 src/games/updown-bomb/game.ts:219 src/games/yacht/game.ts:313
 party.ahead,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 내 차례까지 남은 사람 수,,n,,내 차례는 {n}명 뒤,,,,,,,src/games/balloon/game.ts:253 src/games/updown-bomb/game.ts:222
 party.leftNotice,파티 게임 공통(풍선·업다운) > 알림 > 다른 사람이 나가고 봇이 이어받음,,name,,{name} 님이 나가서 봇이 이어서 해요,,,,,,,src/games/balloon/game.ts:312 src/games/updown-bomb/game.ts:347
-party.again,파티 게임 공통(풍선·업다운) > 결과 > 다시 하기,,,12,다시 하기,,,,,,,src/games/balloon/game.ts:366 src/games/bulls-and-cows/game.ts:469 src/games/doubt/game.ts:391 src/games/duel/game.ts:818 src/games/gomoku/game.ts:516 src/games/lowest-unique/game.ts:349 src/games/one-card/game.ts:458 src/games/reversi/game.ts:431 src/games/thief/game.ts:554 src/games/three-rolls/game.ts:388 src/games/treasure/game.ts:589 src/games/updown-bomb/game.ts:366 src/games/yacht/game.ts:468
+party.again,파티 게임 공통(풍선·업다운) > 결과 > 다시 하기,,,12,다시 하기,,,,,,,src/games/balloon/game.ts:366 src/games/bingo/game.ts:439 src/games/bulls-and-cows/game.ts:469 src/games/doubt/game.ts:391 src/games/duel/game.ts:818 src/games/gomoku/game.ts:516 src/games/highlow/game.ts:355 src/games/lowest-unique/game.ts:349 src/games/one-card/game.ts:458 src/games/reversi/game.ts:431 src/games/thief/game.ts:554 src/games/three-rolls/game.ts:388 src/games/treasure/game.ts:589 src/games/updown-bomb/game.ts:366 src/games/yacht/game.ts:468
 party.win,파티 게임 공통(풍선·업다운) > 결과 > 당첨 (내가 걸림),,,8,당첨!,,,,,,,src/games/balloon/game.ts:376 src/games/thief/game.ts:563 src/games/treasure/game.ts:599 src/games/updown-bomb/game.ts:376
 party.pass,파티 게임 공통(풍선·업다운) > 결과 > 통과,,,8,통과!,,,,,,,src/games/balloon/game.ts:386 src/games/thief/game.ts:569 src/games/treasure/game.ts:612 src/games/updown-bomb/game.ts:390
 party.winner,파티 게임 공통(풍선·업다운) > 결과 > 남이 당첨,,name,,{name} 님 당첨,,,,,,,src/games/balloon/game.ts:386 src/games/updown-bomb/game.ts:390
@@ -1157,3 +1157,126 @@ treasure.hit.tie,"보물 찾기 > 결과 > 당첨 설명 (조각 3: 동률, 앞 
 treasure.pass.rest,보물 찾기 > 결과 > 통과 설명 (조각 1: 이름 뒤에 이어 붙임),,,, 님이 보물에 가장 가까이 골랐어요,,,,,,,src/games/treasure/game.ts:617
 treasure.pass.spot,"보물 찾기 > 결과 > 통과 설명 (조각 2: 보물 위치, 앞 문장 뒤에 이어 붙임)",,spot,, · 보물 {spot},,,,,,,src/games/treasure/game.ts:618
 treasure.pass.tie,"보물 찾기 > 결과 > 통과 설명 (조각 3: 동률, 앞 문장 뒤에 이어 붙임)",,,, · 무작위로 정해졌어요,,,,,,,src/games/treasure/game.ts:619
+bingo.game.01,bingo > game.ts,,,,게임에서 나갈까요? 봇이 이어서 합니다.,,,,,,,src/games/bingo/game.ts:42
+bingo.game.02,bingo > game.ts,,,,완료 ✓,,,,,,,src/games/bingo/game.ts:186
+bingo.game.03,bingo > game.ts,,,,배치 중,,,,,,,src/games/bingo/game.ts:186
+bingo.game.04,bingo > game.ts,,lines,,{lines}줄,,,,,,,src/games/bingo/game.ts:190 src/games/bingo/game.ts:192
+bingo.game.05,bingo > game.ts,,,,봇이 대신 하고 있어요. 직접 하면 돌려받아요,,,,,,,src/games/bingo/game.ts:226
+bingo.game.06,bingo > game.ts,,,,시간이 지나 대신 불렀어요. 한 번 더 지나면 봇이 이어서 해요,,,,,,,src/games/bingo/game.ts:226
+bingo.game.07,bingo > game.ts,,"number, targetLines",, 님이 {number}을 불렀어요 · {targetLines}줄 먼저!,,,,,,,src/games/bingo/game.ts:232
+bingo.game.08,bingo > game.ts,,nickname,,{nickname} 님이 나가서 봇이 이어서 해요,,,,,,,src/games/bingo/game.ts:243
+bingo.game.09,bingo > game.ts,,nickname,,{nickname} 님 연결 끊김,,,,,,,src/games/bingo/game.ts:250
+bingo.game.10,bingo > game.ts,,i,,{i}번째 칸 비어 있음,,,,,,,src/games/bingo/game.ts:265
+bingo.game.11,bingo > game.ts,,"i, v",,{i}번째 칸 {v},,,,,,,src/games/bingo/game.ts:265
+bingo.game.12,bingo > game.ts,,,,비움,,,,,,,src/games/bingo/game.ts:268
+bingo.game.13,bingo > game.ts,,,,남은 숫자,,,,,,,src/games/bingo/game.ts:281 src/games/bingo/game.ts:285
+bingo.game.14,bingo > game.ts,,left,,{left}개,,,,,,,src/games/bingo/game.ts:286
+bingo.game.15,bingo > game.ts,,lines,,내 빙고판 {lines}줄,,,,,,,src/games/bingo/game.ts:317
+bingo.game.16,bingo > game.ts,,,,숫자판,,,,,,,src/games/bingo/game.ts:337
+bingo.game.17,bingo > game.ts,,,,부를 숫자를 눌러요,,,,,,,src/games/bingo/game.ts:341
+bingo.game.18,bingo > game.ts,,,,나온 숫자,,,,,,,src/games/bingo/game.ts:341
+bingo.game.19,bingo > game.ts,,"called, MAX_NUMBER",,나온 {called}/{MAX_NUMBER},,,,,,,src/games/bingo/game.ts:342
+bingo.game.20,bingo > game.ts,,v,,{v} 나옴,,,,,,,src/games/bingo/game.ts:356
+bingo.game.21,bingo > game.ts,,,,다른 사람이 배치하는 중이에요,,,,,,,src/games/bingo/game.ts:371
+bingo.game.22,bingo > game.ts,,,,완료했어요. 다른 사람을 기다려요,,,,,,,src/games/bingo/game.ts:373
+bingo.game.23,bingo > game.ts,,,,숫자를 고르고 빈 칸을 누르면 적혀요. 적힌 칸을 누르면 비워요,,,,,,,src/games/bingo/game.ts:374
+bingo.game.24,bingo > game.ts,,targetLines,,내 차례예요 · 안 나온 숫자를 골라 불러요 ({targetLines}줄 먼저!),,,,,,,src/games/bingo/game.ts:382
+bingo.game.25,bingo > game.ts,,nickname,,{nickname} 님이 숫자를 고르는 중…,,,,,,,src/games/bingo/game.ts:384
+bingo.game.26,bingo > game.ts,,,,무작위,,,,,,,src/games/bingo/game.ts:394
+bingo.game.27,bingo > game.ts,,,,완료,,,,,,,src/games/bingo/game.ts:406
+bingo.game.28,bingo > game.ts,,"filled, CELLS",,완료 ({filled}/{CELLS}),,,,,,,src/games/bingo/game.ts:406
+bingo.game.29,bingo > game.ts,,,,숫자를 골라요,,,,,,,src/games/bingo/game.ts:420
+bingo.game.30,bingo > game.ts,,selected,,{selected} 부르기,,,,,,,src/games/bingo/game.ts:420
+bingo.game.31,bingo > game.ts,,,,빙고! 공동 1위,,,,,,,src/games/bingo/game.ts:465
+bingo.game.32,bingo > game.ts,,,,빙고! 승리,,,,,,,src/games/bingo/game.ts:466
+bingo.game.33,bingo > game.ts,,,,공동 1위가 나왔어요,,,,,,,src/games/bingo/game.ts:468
+bingo.game.34,bingo > game.ts,,nickname,,{nickname} 님 승리,,,,,,,src/games/bingo/game.ts:469
+bingo.game.35,bingo > game.ts,,"join, targetLines",,{join} 님이 같은 숫자로 {targetLines}줄을 완성했어요,,,,,,,src/games/bingo/game.ts:475
+bingo.game.36,bingo > game.ts,,targetLines,,{targetLines}줄을 가장 먼저 완성했어요,,,,,,,src/games/bingo/game.ts:476
+bingo.game.37,bingo > game.ts,,nickname,,{nickname} (나),,,,,,,src/games/bingo/game.ts:487
+bingo.game.38,bingo > game.ts,,"lines, rank",,{lines}줄 · {rank},,,,,,,src/games/bingo/game.ts:488
+bingo.game.39,bingo > game.ts,,turns,,{turns}번 불렀어요,,,,,,,src/games/bingo/game.ts:493
+bingo.game.40,bingo > game.ts,,left,,배치 {left}초,,,,,,,src/games/bingo/game.ts:535
+bingo.game.41,bingo > game.ts,,called,,{called}번째 숫자,,,,,,,src/games/bingo/game.ts:538
+bingo.waiting.01,bingo > waiting.ts,,"maxPlayers, targetLines, turnSeconds",,최대 {maxPlayers}명 · {targetLines}줄 · 턴 {turnSeconds}초,,,,,,,src/games/bingo/waiting.ts:14
+bingo.waiting.02,bingo > waiting.ts,,,,목표 줄 수,,,,,,,src/games/bingo/waiting.ts:47
+bingo.waiting.03,bingo > waiting.ts,,,,배치 시간(초),,,,,,,src/games/bingo/waiting.ts:50
+bingo.waiting.04,bingo > waiting.ts,,,,턴 제한(초) · 넘기면 대신 불러요,,,,,,,src/games/bingo/waiting.ts:53
+highlow.game.01,highlow > game.ts,,,,다음 카드 (뒷면),,,,,,,src/games/highlow/game.ts:32
+highlow.game.02,highlow > game.ts,,,,게임에서 나갈까요? 이번 라운드는 기록 없이 끝나요.,,,,,,,src/games/highlow/game.ts:62
+highlow.game.03,highlow > game.ts,,streak,,정답 · 연속 {streak},,,,,,,src/games/highlow/game.ts:137
+highlow.game.04,highlow > game.ts,,,,지금 연속,,,,,,,src/games/highlow/game.ts:170
+highlow.game.05,highlow > game.ts,,,,최장 연속,,,,,,,src/games/highlow/game.ts:171
+highlow.game.06,highlow > game.ts,,,,남은 시간,,,,,,,src/games/highlow/game.ts:172
+highlow.game.07,highlow > game.ts,,current,,지금 카드 {current},,,,,,,src/games/highlow/game.ts:189
+highlow.game.08,highlow > game.ts,,,,나감,,,,,,,src/games/highlow/game.ts:207
+highlow.game.09,highlow > game.ts,,,,기록 없음,,,,,,,src/games/highlow/game.ts:208
+highlow.game.10,highlow > game.ts,,,,끝,,,,,,,src/games/highlow/game.ts:209
+highlow.game.11,highlow > game.ts,,best,,최고 {best},,,,,,,src/games/highlow/game.ts:231
+highlow.game.12,highlow > game.ts,,,,진행 상황,,,,,,,src/games/highlow/game.ts:236
+highlow.game.13,highlow > game.ts,,"v, rounds",,{v} / {rounds}라운드,,,,,,,src/games/highlow/game.ts:248
+highlow.game.14,highlow > game.ts,,,,높낮이 맞히기,,,,,,,src/games/highlow/game.ts:249
+highlow.game.15,highlow > game.ts,,"done, alive",,{done} / {alive}명 끝,,,,,,,src/games/highlow/game.ts:254
+highlow.game.16,highlow > game.ts,,,,높음,,,,,,,src/games/highlow/game.ts:261
+highlow.game.17,highlow > game.ts,,,,낮음,,,,,,,src/games/highlow/game.ts:267
+highlow.game.18,highlow > game.ts,,,,이번 라운드는 이 화면에서 이어서 할 수 없어요. 막대로 지켜보세요,,,,,,,src/games/highlow/game.ts:286
+highlow.game.19,highlow > game.ts,,,,지켜보는 중이에요. 막대로 진행을 볼 수 있어요,,,,,,,src/games/highlow/game.ts:286
+highlow.game.20,highlow > game.ts,,score,,끝났어요 · 최장 {score}연속 · 다른 사람이 끝날 때까지 기다려요,,,,,,,src/games/highlow/game.ts:292
+highlow.game.21,highlow > game.ts,,v,,{v}라운드가 곧 시작돼요,,,,,,,src/games/highlow/game.ts:300
+highlow.game.22,highlow > game.ts,,,,곧 시작돼요,,,,,,,src/games/highlow/game.ts:300
+highlow.game.23,highlow > game.ts,,"v, rounds",,{v} / {rounds}라운드 결과,,,,,,,src/games/highlow/game.ts:327
+highlow.game.24,highlow > game.ts,,"detail, total",,총 정답 {detail} · 누적 {total},,,,,,,src/games/highlow/game.ts:341
+highlow.game.25,highlow > game.ts,,,,숫자는 최장 연속 · 곧 다음 라운드가 시작돼요,,,,,,,src/games/highlow/game.ts:347
+highlow.game.26,highlow > game.ts,,,,카드를 모두 열었어요,,,,,,,src/games/highlow/game.ts:360
+highlow.game.27,highlow > game.ts,,,,결과,,,,,,,src/games/highlow/game.ts:364 src/games/highlow/game.ts:411
+highlow.game.28,highlow > game.ts,,v,,{v}라운드,,,,,,,src/games/highlow/game.ts:413
+highlow.game.29,highlow > game.ts,,,,진행 중,,,,,,,src/games/highlow/game.ts:414
+highlow.waiting.01,highlow > waiting.ts,,,,라운드 시간(초) · 끝나면 그때까지의 기록이 정해져요,,,,,,,src/games/highlow/waiting.ts:15
+highlow.waiting.02,highlow > waiting.ts,,,,라운드 수 · 여러 라운드는 최장 연속의 합으로 비교,,,,,,,src/games/highlow/waiting.ts:18
+challenge.game.01,challenge > game.ts,,,,게임에서 나갈까요? 이번 판은 기록 없이 끝나요.,,,,,,,src/games/challenge/game.ts:151
+challenge.game.02,challenge > game.ts,,,,진행 상황,,,,,,,src/games/challenge/game.ts:173
+challenge.game.03,challenge > game.ts,,left,,남은 시간 {left},,,,,,,src/games/challenge/game.ts:294
+challenge.game.04,challenge > game.ts,,score,,끝났어요 · {score},,,,,,,src/games/challenge/game.ts:329
+challenge.game.05,challenge > game.ts,,,,다른 사람이 끝날 때까지 기다려요,,,,,,,src/games/challenge/game.ts:330
+challenge.game.06,challenge > game.ts,,,,나감,,,,,,,src/games/challenge/game.ts:348
+challenge.game.07,challenge > game.ts,,,,기록 없음,,,,,,,src/games/challenge/game.ts:349
+challenge.game.08,challenge > game.ts,,,,끝,,,,,,,src/games/challenge/game.ts:350
+challenge.game.09,challenge > game.ts,,,,이번 판은 이 화면에서 이어서 할 수 없어요. 막대로 지켜보세요,,,,,,,src/games/challenge/game.ts:390
+challenge.game.10,challenge > game.ts,,,,지켜보는 중이에요. 막대로 진행을 볼 수 있어요,,,,,,,src/games/challenge/game.ts:390
+challenge.game.11,challenge > game.ts,,,,결과,,,,,,,src/games/challenge/game.ts:406 src/games/challenge/game.ts:434
+challenge.game.12,challenge > game.ts,,limitSeconds,,제한 시간 {limitSeconds}초 · 같은 점수는 공동 순위예요,,,,,,,src/games/challenge/game.ts:427
+challenge.game.13,challenge > game.ts,,,,진행 중,,,,,,,src/games/challenge/game.ts:434
+challenge.waiting.01,challenge > waiting.ts,,,,라운드 수,,,,,,,src/games/challenge/waiting.ts:62
+tower.run.01,tower > run.ts,,,,완벽!,,,,,,,src/games/tower/run.ts:189
+tower.waiting.01,tower > waiting.ts,,,,제한 시간(초) · 끝나면 그때까지 쌓은 층이 기록돼요,,,,,,,src/games/tower/waiting.ts:15
+runner.waiting.01,runner > waiting.ts,,,,제한 시간(초) · 속도가 빨라져서 보통 그 전에 끝나요,,,,,,,src/games/runner/waiting.ts:17
+challenge.mismatch,챌린지 공통 > 안내 > 서버 업데이트 중,,,,서버가 업데이트되는 중이에요. 결과 점수가 화면에 보이던 점수와 다를 수 있어요,,,,,,,src/games/challenge/game.ts:108 src/games/highlow/game.ts:11
+challenge.aria.bar,챌린지 공통 > 진행 막대 (화면 읽기 이름),,"name, score",,"{name}, {score}",,,,,,,src/games/challenge/game.ts:363
+challenge.aria.barDone,챌린지 공통 > 진행 막대 (화면 읽기 이름) > 끝남,,"name, score",,"{name}, {score}, 끝남",,,,,,,src/games/challenge/game.ts:362
+challenge.options.summary,챌린지 공통 > 대기실 > 옵션 요약,,"max, seconds",,최대 {max}명 · 제한 {seconds}초,,,,,,,src/games/challenge/waiting.ts:23
+challenge.options.summaryRounds,챌린지 공통 > 대기실 > 옵션 요약 (라운드 있음),,"max, seconds, rounds",,최대 {max}명 · 제한 {seconds}초 · {rounds}라운드,,,,,,,src/games/challenge/waiting.ts:22
+highlow.aria.bar,높낮이 > 진행 막대 (화면 읽기 이름),,"name, best",,"{name}, 최고 {best}",,,,,,,src/games/highlow/game.ts:220
+highlow.aria.barDone,높낮이 > 진행 막대 (화면 읽기 이름) > 끝남,,"name, best",,"{name}, 최고 {best}, 끝남",,,,,,,src/games/highlow/game.ts:219
+highlow.bar.best,높낮이 > 진행 막대 > 내 최고,,best,,최고 {best},,,,,,,src/games/highlow/game.ts:457 src/games/highlow/game.ts:459
+highlow.feedback.same,높낮이 > 결과 알림 > 같은 숫자라 오답,,,,같은 숫자는 오답 · 연속 0,,,,,,,src/games/highlow/game.ts:138
+highlow.feedback.wrong,높낮이 > 결과 알림 > 오답,,,,오답 · 연속 0,,,,,,,src/games/highlow/game.ts:138
+highlow.result.total,높낮이 > 결과 > 총 정답,,n,,총 정답 {n},,,,,,,src/games/highlow/game.ts:381
+highlow.result.noRecord,높낮이 > 결과 > 기록 없음 (앞 문구에 이어 붙임),,,, · 기록 없음,,,,,,,src/games/highlow/game.ts:383
+highlow.result.reason,높낮이 > 결과 > 끝난 이유 (앞 문구에 이어 붙임),,text,, · {text},,,,,,,src/games/highlow/game.ts:385
+highlow.sum.single,높낮이 > 결과 > 규칙 요약,,seconds,,"라운드 시간 {seconds}초 · 숫자는 최장 연속, 같으면 총 정답 순이에요",,,,,,,src/games/highlow/game.ts:400
+highlow.sum.multi,높낮이 > 결과 > 규칙 요약 (여러 라운드),,"rounds, seconds",,"{rounds}라운드 · 라운드 시간 {seconds}초 · 숫자는 최장 연속의 합, 같으면 총 정답 순이에요",,,,,,,src/games/highlow/game.ts:399
+bingo.rank.joint,빙고 > 결과 > 순위 (공동),,rank,,공동 {rank}위,,,,,,,src/games/bingo/game.ts:437
+bingo.rank.single,빙고 > 결과 > 순위,,rank,,{rank}위,,,,,,,src/games/bingo/game.ts:438
+tower.adapter.scene,탑 쌓기 > 화면 읽기 이름,,,,탑 화면. 탭하면 블록을 놓아요,,,,,,,src/games/tower/run.ts:255
+tower.adapter.action,탑 쌓기 > 버튼 > 놓기,,,,놓기,,,,,,,src/games/tower/run.ts:258
+tower.adapter.again,탑 쌓기 > 버튼 > 다시 쌓기,,,,다시 쌓기,,,,,,,src/games/tower/run.ts:261
+tower.adapter.unit,탑 쌓기 > 점수 단위,,score,,{score}층,,,,,,,src/games/tower/run.ts:263
+tower.end.miss,탑 쌓기 > 끝난 이유 > 빗나감,,,,블록이 빗나갔어요,,,,,,,src/games/tower/run.ts:268
+tower.end.time,탑 쌓기 > 끝난 이유 > 시간 끝,,,,끝까지 쌓았어요,,,,,,,src/games/tower/run.ts:271
+tower.end.noRecord,탑 쌓기 > 끝난 이유 > 기록 없음,,,,기록을 못 받았어요,,,,,,,src/games/tower/run.ts:274
+runner.adapter.scene,러너 > 화면 읽기 이름,,,,달리기 화면. 탭하면 점프해요,,,,,,,src/games/runner/run.ts:204
+runner.adapter.action,러너 > 버튼 > 점프,,,,점프,,,,,,,src/games/runner/run.ts:207
+runner.adapter.again,러너 > 버튼 > 다시 달리기,,,,다시 달리기,,,,,,,src/games/runner/run.ts:210
+runner.end.crash,러너 > 끝난 이유 > 부딪힘,,,,부딪혔어요,,,,,,,src/games/runner/run.ts:216
+runner.end.time,러너 > 끝난 이유 > 시간 끝,,,,끝까지 달렸어요,,,,,,,src/games/runner/run.ts:219
+runner.end.noRecord,러너 > 끝난 이유 > 기록 없음,,,,기록을 못 받았어요,,,,,,,src/games/runner/run.ts:222
