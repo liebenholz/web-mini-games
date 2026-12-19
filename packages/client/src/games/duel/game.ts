@@ -2,21 +2,24 @@ import { duel } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { DuelPlayerView, DuelSession, DuelSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** 방향 번호 → 화살표 (duel.DUEL_DIRS와 같은 순서) */
 const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'] as const;
-const DIR_NAMES = [
-  '위',
-  '오른쪽 위',
-  '오른쪽',
-  '오른쪽 아래',
-  '아래',
-  '왼쪽 아래',
-  '왼쪽',
-  '왼쪽 위',
-] as const;
+const dirName = (d: number): string =>
+  [
+    t('duel.dir.0'),
+    t('duel.dir.1'),
+    t('duel.dir.2'),
+    t('duel.dir.3'),
+    t('duel.dir.4'),
+    t('duel.dir.5'),
+    t('duel.dir.6'),
+    t('duel.dir.7'),
+  ][d] ?? '';
 /** 방향 버튼 배치: 3×3 가운데는 라벨 */
 const PAD_ORDER: readonly number[] = [7, 0, 1, 6, -1, 2, 5, 4, 3];
 
@@ -45,6 +48,9 @@ const DEFAULT_AIM_LEN = 250;
  * 자유 위치 모드 (duel.md 13장, 시안 2026-12-07): 위치를 놓고(끌어서 맞춤) 조준 고리를 끌어 방향을 정한다.
  * 방향키 10(Shift 1), Q/E 5°(Shift 1°), Enter로 위치 놓기, Space로 확정
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: () => void): () => void {
   let snap: DuelSnapshot = session.snapshot;
   /** 고르는 중인 칸과 방향 (확정 전). 라운드가 바뀌면 지운다 */
@@ -55,11 +61,16 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
   /** 판을 누르고 있는 중이면 서버 상태가 와도 다시 그리지 않는다 (끌기가 끊기지 않게) */
   let dragging = false;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'CHOOSING' || snap.view.phase === 'REVEAL') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('duel.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -71,13 +82,14 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     return snap.view.players.find((p) => p.id === snap.me);
   }
   const seated = () => snap.view.players.filter((p) => p.seat >= 0).sort((a, b) => a.seat - b.seat);
-  const nameOf = (id: string) => snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(snap.view.players.find((p) => p.id === id));
   const seatOf = (id: string) => snap.view.players.find((p) => p.id === id)?.seat ?? 0;
-  const initial = (id: string) => (id === snap.me ? '나' : ([...nameOf(id)][0] ?? ''));
+  const initial = (id: string) => (id === snap.me ? t('waiting.metaMe') : ([...nameOf(id)][0] ?? ''));
   const size = () => snap.view.options.boardSize;
   const isFree = () => snap.view.options.mode === 'free';
   const bodyR = () => snap.view.options.body;
-  const roundText = () => `${snap.view.round} / ${snap.view.options.maxRounds}라운드`;
+  const roundText = () =>
+    t('duel.game.02', { view: snap.view.round, maxRounds: snap.view.options.maxRounds });
   const alivePlayers = () => seated().filter((p) => p.outRound === 0);
 
   /** 지금 화면에 보이는 내 선택: 누르는 중인 값, 없으면 서버가 받아 둔 값 (재접속 뒤) */
@@ -250,27 +262,42 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     const choosing = v.phase === 'CHOOSING';
     return h(
       'div',
-      { class: 'lu-others', 'aria-label': '참가자' },
+      { class: 'lu-others', 'aria-label': t('waiting.players') },
       ...seated().map((p) => {
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot
+            ? t('party.tagBotTook')
+            : p.isBot
+              ? t('waiting.metaBot')
+              : !p.connected
+                ? t('party.tagOffline')
+                : '';
         const out = p.outRound > 0;
         const done = choosing && !out && p.inRound && p.locked;
-        const status = out ? `${p.outRound}라운드 탈락` : done ? '확정' : choosing ? '선택 중' : '생존';
+        const status = out
+          ? t('duel.game.03', { outRound: p.outRound })
+          : done
+            ? t('duel.game.04')
+            : choosing
+              ? t('duel.game.05')
+              : t('duel.game.06');
         return h(
           'div',
           {
             class: `tr-oc${done ? ' done' : ''}${out ? ' out' : ''}${p.id === snap.me ? ' me' : ''}`,
             'data-testid': 'du-chip',
-            'aria-label': `${p.nickname}, ${status}`,
+            'aria-label': `${nm(p)}, ${status}`,
           },
           h(
             'b',
             {},
-            p.id === snap.me ? '나' : p.nickname,
+            p.id === snap.me ? t('waiting.metaMe') : nm(p),
             tag
               ? h(
                   'span',
-                  { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
+                  {
+                    class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}${tag === t('waiting.metaBot') ? ' plain' : ''}`,
+                  },
                   tag,
                 )
               : null,
@@ -293,7 +320,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         h(
           'span',
           { 'data-testid': 'du-status' },
-          `${roundText()} · 생존 ${alive.length}명 · ${done}/${alive.length} 확정`,
+          t('duel.game.07', { roundText: roundText(), alive: alive.length, done, alive2: alive.length }),
         ),
         h('span', { 'data-seconds': '' }),
       ),
@@ -312,7 +339,11 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     );
     const locked = myLocked() || Boolean(me()?.locked);
     const enabled = mode === 'pick' && canAct();
-    const grid = h('div', { class: 'du-grid', role: 'group', 'aria-label': `${n}×${n} 판` });
+    const grid = h('div', {
+      class: 'du-grid',
+      role: 'group',
+      'aria-label': t('duel.game.08', { v: n, v2: n }),
+    });
     grid.style.setProperty('--n', String(n));
     for (let y = 0; y < n; y += 1) {
       for (let x = 0; x < n; x += 1) {
@@ -324,7 +355,9 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
             type: 'button',
             disabled: !enabled,
             'data-testid': `du-cell-${x}-${y}`,
-            'aria-label': `${x + 1}열 ${y + 1}행${isMe ? ', 내 위치' : ''}`,
+            'aria-label': isMe
+              ? t('duel.cell.ariaMe', { x: x + 1, y: y + 1 })
+              : t('duel.cell.aria', { x: x + 1, y: y + 1 }),
             'aria-pressed': String(isMe),
           },
           isMe ? h('span', { class: 'du-me' }) : null,
@@ -342,9 +375,9 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     const enabled = canAct();
     return h(
       'div',
-      { class: 'du-pad', role: 'group', 'aria-label': '방향' },
+      { class: 'du-pad', role: 'group', 'aria-label': t('duel.game.09') },
       ...PAD_ORDER.map((d) => {
-        if (d < 0) return h('span', { class: 'mid', 'aria-hidden': 'true' }, '방향');
+        if (d < 0) return h('span', { class: 'mid', 'aria-hidden': 'true' }, t('duel.game.09'));
         const b = h(
           'button',
           {
@@ -352,7 +385,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
             type: 'button',
             disabled: !enabled,
             'data-testid': `du-dir-${d}`,
-            'aria-label': DIR_NAMES[d],
+            'aria-label': dirName(d),
             'aria-pressed': String(c.dir === d),
           },
           ARROWS[d],
@@ -371,7 +404,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       return h(
         'button',
         { class: 'btn lu-confirm', type: 'button', disabled: true, 'data-testid': 'du-locked' },
-        `확정했어요 · 기다리는 중 (${done}/${alive.length})`,
+        t('duel.game.10', { done, alive: alive.length }),
       );
     const ready = isReady(c);
     const btn = h(
@@ -384,13 +417,13 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       },
       ready
         ? isFree()
-          ? '이 위치와 방향으로 확정'
-          : `(${(c.x ?? 0) + 1}, ${(c.y ?? 0) + 1}) ${ARROWS[c.dir ?? 0]} 방향으로 확정`
+          ? t('duel.game.11')
+          : t('duel.game.12', { x: (c.x ?? 0) + 1, y: (c.y ?? 0) + 1, dir: ARROWS[c.dir ?? 0] ?? '' })
         : c.x === null
           ? isFree()
-            ? '판을 눌러 위치를 정해 주세요'
-            : '칸을 눌러 주세요'
-          : '방향을 골라 주세요',
+            ? t('duel.game.13')
+            : t('duel.game.14')
+          : t('duel.game.15'),
     );
     btn.addEventListener('click', confirmAim);
     return btn;
@@ -407,10 +440,10 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         h(
           'div',
           { class: 'lu-note none', role: 'status', 'data-testid': 'du-watch' },
-          m && m.outRound > 0 ? '탈락했어요 · 남은 사람의 선택을 지켜봐요' : '지켜보는 중',
+          m && m.outRound > 0 ? t('duel.game.16') : t('duel.game.17'),
         ),
         isFree() ? freeBoardView('watch') : gridView('watch'),
-        h('p', { class: 'du-hint' }, '공개 때 모든 사선이 보여요'),
+        h('p', { class: 'du-hint' }, t('duel.game.18')),
       );
     }
     const locked = myLocked() || Boolean(m?.locked);
@@ -423,11 +456,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         h(
           'p',
           { class: 'du-hint', 'data-testid': 'du-hint' },
-          locked
-            ? '확정했어요 · 다른 사람을 기다려요'
-            : step === 'pos'
-              ? '판을 눌러 서 있을 곳을 정하세요 · 손가락을 떼기 전에 끌어서 맞출 수 있어요'
-              : '고리를 끌어 쏠 방향을 정하세요 · 띠가 내 사선이에요. 닿는 사람은 탈락해요',
+          locked ? t('duel.game.19') : step === 'pos' ? t('duel.game.20') : t('duel.game.21'),
         ),
         confirmView(),
       );
@@ -436,13 +465,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       { class: 'du-stage' },
       gridView('pick'),
       padView(),
-      h(
-        'p',
-        { class: 'du-hint' },
-        locked
-          ? '확정했어요 · 다른 사람을 기다려요'
-          : '내 위치와 방향은 나만 볼 수 있어요 · 연한 칸은 내 사선 미리 보기',
-      ),
+      h('p', { class: 'du-hint' }, locked ? t('duel.game.19') : t('duel.game.22')),
       confirmView(),
     );
   }
@@ -458,7 +481,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       const k = `${a.x},${a.y}`;
       cells.set(k, [...(cells.get(k) ?? []), a]);
     }
-    const grid = h('div', { class: 'du-grid', 'aria-label': `${n}×${n} 판` });
+    const grid = h('div', { class: 'du-grid', 'aria-label': t('duel.game.08', { v: n, v2: n }) });
     grid.style.setProperty('--n', String(n));
     for (let y = 0; y < n; y += 1) {
       for (let x = 0; x < n; x += 1) {
@@ -521,7 +544,8 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
 
   const toneOf = (id: string) => (seatOf(id) % 6) + 1;
   /** 몸 원에 적는 글자: 나, 이름 끝 숫자(봇 1 → 1), 없으면 첫 글자 */
-  const tokenLabel = (id: string) => (id === snap.me ? '나' : (nameOf(id).match(/\d+$/)?.[0] ?? initial(id)));
+  const tokenLabel = (id: string) =>
+    id === snap.me ? t('waiting.metaMe') : (nameOf(id).match(/\d+$/)?.[0] ?? initial(id));
 
   /** "① 위치 / ② 방향" 단계 단추 */
   function freeTabsView(): HTMLElement {
@@ -547,9 +571,9 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     };
     return h(
       'div',
-      { class: 'du-tabs', role: 'group', 'aria-label': '입력 단계' },
-      mk('pos', '① 위치', false),
-      mk('aim', '② 방향', c.x === null),
+      { class: 'du-tabs', role: 'group', 'aria-label': t('duel.game.23') },
+      mk('pos', t('duel.game.24'), false),
+      mk('aim', t('duel.game.25'), c.x === null),
     );
   }
 
@@ -563,8 +587,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       role: 'group',
       tabindex: enabled ? '0' : null,
       'data-testid': 'du-free',
-      'aria-label':
-        '사선 결투 판. 눌러서 위치를 놓고 끌어서 맞춘 뒤 고리를 끌어 방향을 정해요. 방향키로 10씩, Shift와 방향키로 1씩 움직이고 Q·E로 방향을 돌려요. Enter로 위치를 놓고 Space로 확정해요',
+      'aria-label': t('duel.game.26'),
     });
     const svgEl = sv('svg', { class: 'du-fsvg', viewBox: `0 0 ${FREE} ${FREE}`, 'aria-hidden': 'true' });
     board.append(svgEl);
@@ -573,12 +596,12 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     /** 몸 원 (이름 첫 글자) */
     const bodyDot = (x: number, y: number, label: string, fill: string, text: string, parent: Element) => {
       sv('circle', { cx: x, cy: y, r: R, fill, stroke: '#fff', 'stroke-width': 6 }, parent);
-      const t = sv(
+      const label_ = sv(
         'text',
         { x, y: y + 13, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: text },
         parent,
       );
-      t.textContent = label;
+      label_.textContent = label;
     };
 
     if (kind === 'reveal') {
@@ -673,7 +696,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
           svgEl,
         );
       }
-      bodyDot(me0.x, me0.y, '나', 'var(--accent)', '#fff', svgEl);
+      bodyDot(me0.x, me0.y, t('waiting.metaMe'), 'var(--accent)', '#fff', svgEl);
       if (c.tx !== null && c.ty !== null) {
         sv(
           'circle',
@@ -714,11 +737,11 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       const p = toPoint(e);
       if (active === 'pos') {
         live = { ...live, x: p.x, y: p.y, tx: null, ty: null };
-        showMag(`위치 ${p.x}, ${p.y}`, p);
+        showMag(t('duel.game.27', { x: p.x, y: p.y }), p);
       } else if (active === 'aim' && live.x !== null && live.y !== null) {
         const a = duel.fixFreeAim(live.x, live.y, p.x, p.y);
         live = { ...live, tx: a.tx, ty: a.ty };
-        showMag(`겨냥 ${a.tx}, ${a.ty}`, { x: a.tx, y: a.ty });
+        showMag(t('duel.game.28', { tx: a.tx, ty: a.ty }), { x: a.tx, y: a.ty });
       }
       render();
     };
@@ -764,28 +787,24 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
         return h(
           'div',
           { class: 'lu-note none', role: 'status', 'data-testid': 'du-note' },
-          '서로를 모두 맞혀 전원이 탈락할 판정이에요 · 이 라운드는 무효예요',
+          t('duel.game.29'),
         );
       const out = v.reveal.aims.filter((a) => a.hit).map((a) => a.playerId);
       if (out.length === 0)
         return h(
           'div',
           { class: 'lu-note none', role: 'status', 'data-testid': 'du-note' },
-          '아무도 맞지 않았어요 · 다음 라운드로 가요',
+          t('duel.game.30'),
         );
-      const names = out.map((id) => (id === snap.me ? '나' : nameOf(id)));
+      const names = out.map((id) => (id === snap.me ? t('waiting.metaMe') : nameOf(id)));
       return h(
         'div',
         { class: `lu-note${out.includes(snap.me) ? ' bad' : ''}`, role: 'status', 'data-testid': 'du-note' },
-        `탈락했어요 · ${names.join(', ')}`,
+        t('duel.game.31', { join: names.join(', ') }),
       );
     }
     if (v.phase === 'CHOOSING' && me()?.autopilot)
-      return h(
-        'div',
-        { class: 'lu-note none', role: 'status' },
-        '못 골라서 봇이 대신 정하고 있어요. 직접 고르면 돌려받아요',
-      );
+      return h('div', { class: 'lu-note none', role: 'status' }, t('duel.game.32'));
     return null;
   }
 
@@ -796,25 +815,25 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     const rank = mine?.rank ?? 0;
     const ranked = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
     const winners = ranked.filter((p) => p.rank === 1);
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const won = played && rank === 1;
-    const winnerNames = winners.map((p) => p.nickname).join(', ');
+    const winnerNames = winners.map((p) => nm(p)).join(', ');
     const card = won
       ? h(
           'section',
           { class: 'th-hit pass', 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 't' }, winners.length > 1 ? '공동 1위!' : '1위!'),
-          h('p', { class: 's' }, v.forced ? '라운드 상한까지 버텼어요' : '끝까지 살아남았어요'),
+          h('p', { class: 't' }, winners.length > 1 ? t('duel.game.33') : t('duel.game.34')),
+          h('p', { class: 's' }, v.forced ? t('duel.game.35') : t('duel.game.36')),
         )
       : h(
           'section',
           { class: 'th-hit', 'data-testid': 'result' },
-          h('p', { class: 't' }, played ? `${rank}위` : `${winnerNames} 님 1위`),
-          h('p', { class: 's' }, `1위는 ${winnerNames} 님이에요`),
+          h('p', { class: 't' }, played ? t('duel.game.37', { rank }) : t('duel.game.38', { winnerNames })),
+          h('p', { class: 's' }, t('duel.game.39', { winnerNames })),
         );
     return h(
       'div',
@@ -830,16 +849,16 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
             { class: `tr-row${p.rank === 1 ? ' first' : ''}` },
             h('span', { class: 'n' }, String(p.rank)),
             h('span', { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' }, initial(p.id)),
-            h('div', { class: 'mid' }, h('b', {}, p.nickname)),
-            h('span', { class: 's' }, p.outRound === 0 ? '끝까지 생존' : `${p.outRound}라운드 탈락`),
+            h('div', { class: 'mid' }, h('b', {}, nm(p))),
+            h(
+              'span',
+              { class: 's' },
+              p.outRound === 0 ? t('duel.game.40') : t('duel.game.03', { outRound: p.outRound }),
+            ),
           ),
         ),
       ),
-      h(
-        'p',
-        { class: 'du-hint' },
-        '같은 라운드에 탈락하면 공동 순위예요 · 상한에 닿으면 남은 사람이 공동 1위예요',
-      ),
+      h('p', { class: 'du-hint' }, t('duel.game.41')),
     );
   }
 
@@ -863,7 +882,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
     body.className = 'ud-body du-body';
     if (v.phase === 'STARTING') {
       body.replaceChildren(
-        h('div', { class: 'lu-note none', role: 'status', 'data-testid': 'du-starting' }, '곧 시작해요'),
+        h('div', { class: 'lu-note none', role: 'status', 'data-testid': 'du-starting' }, t('duel.game.42')),
       );
       return;
     }
@@ -878,7 +897,12 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
           ? h(
               'div',
               { class: 'th-head' },
-              h('div', { class: 'th-lab' }, h('span', {}, `${roundText()} 공개`), h('span', {})),
+              h(
+                'div',
+                { class: 'th-lab' },
+                h('span', {}, t('duel.game.43', { roundText: roundText() })),
+                h('span', {}),
+              ),
             )
           : headView(),
         reveal ? revealView() : chooseView(),
@@ -896,7 +920,7 @@ export function mountDuelGame(root: HTMLElement, session: DuelSession, onExit: (
       const left = Math.max(0, v.deadline - session.serverNow());
       timer.style.transform = `scaleX(${Math.min(1, left / (v.options.roundSeconds * 1000))})`;
       timer.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('duel.game.44', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }

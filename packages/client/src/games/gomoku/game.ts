@@ -2,6 +2,8 @@ import { gomoku } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { GomokuPlayerView, GomokuSession } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const N = gomoku.GOMOKU_SIZE;
@@ -40,6 +42,9 @@ const samePoint = (a: Point | null, b: Point | null) => Boolean(a && b && a.x ==
  * 입력은 기기가 아니라 포인터 종류로 나눈다: 마우스는 호버 미리보기 + 클릭 착수,
  * 터치는 첫 터치 미리보기 + 같은 자리 다시 터치(또는 "여기에 두기")로 착수, 키보드는 방향키 + Enter.
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExit: () => void): () => void {
   let snap = session.snapshot;
   /** 마우스 호버 또는 키보드 커서 */
@@ -50,10 +55,15 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
   let sawHover = false;
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && Boolean(me()?.color);
-    if (!playing || confirm('대국에서 나갈까요? 봇이 이어서 둡니다.')) onExit();
+    if (!playing || confirm(t('gomoku.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const moves = h('span', { class: 'gomoku-moves' });
@@ -67,28 +77,28 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     class: 'gomoku-board',
     role: 'grid',
     tabindex: 0,
-    'aria-label': '오목판 15×15. 방향키로 옮기고 Enter로 둡니다',
+    'aria-label': t('gomoku.game.02'),
     'data-testid': 'gomoku-board',
   });
   const help = h(
     'div',
     { class: 'gomoku-help' },
-    h('p', {}, '마우스를 올리면 반투명 돌, ', h('b', {}, '클릭하면 둡니다.')),
-    h('p', {}, h('span', { class: 'x-mark', 'aria-hidden': 'true' }, '✕'), ' 흑이 둘 수 없는 자리 (금수)'),
-    h('p', {}, '방향키 + Enter로도 둘 수 있어요'),
+    h('p', {}, t('gomoku.game.03'), h('b', {}, t('gomoku.game.04'))),
+    h('p', {}, h('span', { class: 'x-mark', 'aria-hidden': 'true' }, '✕'), t('gomoku.game.05')),
+    h('p', {}, t('gomoku.game.06')),
   );
 
   const confirmLabel = h('strong', {});
-  const confirmCancel = h('button', { class: 'btn', type: 'button' }, '취소');
+  const confirmCancel = h('button', { class: 'btn', type: 'button' }, t('common.cancel'));
   const confirmPlace = h(
     'button',
     { class: 'btn btn-primary', type: 'button', 'data-testid': 'place-confirm' },
-    '여기에 두기',
+    t('gomoku.game.07'),
   );
   const confirmBar = h(
     'div',
     { class: 'gomoku-confirm', hidden: true, 'data-testid': 'touch-confirm' },
-    h('div', {}, confirmLabel, h('span', { class: 'hint' }, '같은 자리를 한 번 더 누르면 둡니다')),
+    h('div', {}, confirmLabel, h('span', { class: 'hint' }, t('gomoku.game.08'))),
     h('div', { class: 'gomoku-confirm-actions' }, confirmCancel, confirmPlace),
   );
   confirmCancel.addEventListener('click', () => {
@@ -108,7 +118,7 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     class: 'gm-offer',
     hidden: true,
     role: 'alertdialog',
-    'aria-label': '무승부 제안',
+    'aria-label': t('gomoku.game.09'),
     'data-testid': 'draw-offer',
   });
   const main = h('div', { class: 'gomoku-main' }, h('div', { class: 'board-wrap' }, board), side);
@@ -296,19 +306,16 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
         parts.push(el('circle', { cx: sx(ghostAt.x), cy: sy(ghostAt.y), r: 6, class: 'ghost-ring' }));
     }
     board.replaceChildren(...parts);
-    board.setAttribute(
-      'aria-label',
-      `오목판 15×15, ${v.moveCount}수. ${turnText()}. 방향키로 옮기고 Enter로 둡니다`,
-    );
+    board.setAttribute('aria-label', t('gomoku.game.10', { moveCount: v.moveCount, turnText: turnText() }));
   }
 
   function turnText(): string {
     const v = snap.view;
-    if (v.phase === 'STARTING') return '곧 시작합니다';
-    if (v.phase !== 'PLAYING') return '대국이 끝났습니다';
-    if (myTurn()) return '내 차례';
+    if (v.phase === 'STARTING') return t('party.starting');
+    if (v.phase !== 'PLAYING') return t('gomoku.game.11');
+    if (myTurn()) return t('gomoku.game.12');
     const p = v.players.find((x) => x.id === v.currentTurn);
-    return `${p?.nickname ?? ''} 님 차례`;
+    return t('gomoku.game.13', { nickname: nm(p) });
   }
 
   function playerCard(color: gomoku.GomokuColor): HTMLElement {
@@ -317,12 +324,12 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     const active = v.phase === 'PLAYING' && p && v.currentTurn === p.id;
     const tags = [
       p?.id === snap.me
-        ? h('span', { class: 'tag mine' }, active ? '내 차례' : '나')
+        ? h('span', { class: 'tag mine' }, active ? t('gomoku.game.12') : t('waiting.metaMe'))
         : active
-          ? h('span', { class: 'tag' }, '차례')
+          ? h('span', { class: 'tag' }, t('gomoku.game.14'))
           : null,
-      p?.replaced ? h('span', { class: 'tag bot' }, '봇이 대신') : null,
-      p && !p.connected ? h('span', { class: 'tag off' }, '연결 끊김') : null,
+      p?.replaced ? h('span', { class: 'tag bot' }, t('party.tagBotTook')) : null,
+      p && !p.connected ? h('span', { class: 'tag off' }, t('waiting.metaOffline')) : null,
     ];
     const timer = active ? h('div', { class: 'gomoku-timer', 'data-timer': '' }, h('i')) : null;
     const left = active ? h('span', { class: 'hint', 'data-seconds': '' }) : null;
@@ -332,8 +339,11 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
       h(
         'div',
         { class: 'player-line' },
-        h('span', { class: `stone-dot ${color}`, 'aria-label': color === 'black' ? '흑' : '백' }),
-        h('span', { class: 'name' }, p?.nickname ?? '—'),
+        h('span', {
+          class: `stone-dot ${color}`,
+          'aria-label': color === 'black' ? t('gomoku.game.15') : t('gomoku.game.16'),
+        }),
+        h('span', { class: 'name' }, p ? nm(p) : '—'),
         ...tags,
       ),
       timer,
@@ -352,22 +362,22 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     let kind = '';
     const dn = snap.drawNote;
     if (dn && v.phase === 'PLAYING' && Date.now() - dn.at < 4000) {
-      if (dn.by === snap.me && dn.reason === 'declined') text = '상대가 무승부를 거절했어요.';
-      else if (dn.reason === 'timeout') text = '응답이 없어 무승부 제안이 끝났어요.';
-      else if (dn.reason === 'gone') text = '상대가 나가서 무승부 제안이 취소됐어요.';
+      if (dn.by === snap.me && dn.reason === 'declined') text = t('gomoku.game.17');
+      else if (dn.reason === 'timeout') text = t('gomoku.game.18');
+      else if (dn.reason === 'gone') text = t('gomoku.game.19');
       if (text) kind = 'ok';
     }
     if (!text && n && v.phase === 'PLAYING' && n.playerId !== snap.me) {
       const p = v.players.find((x) => x.id === n.playerId);
       const age = Date.now() - n.at;
       if (n.reason === 'left' && age < 8000) {
-        text = `${n.nickname} 님이 나가서 봇이 이어서 둡니다.`;
+        text = t('gomoku.game.20', { nickname: nm(n) });
         kind = 'bot';
       } else if (n.reason === 'disconnected' && p && !p.connected) {
-        text = `${n.nickname} 님 연결 끊김 · 시간 안에 돌아오지 않으면 시간패`;
+        text = t('gomoku.game.21', { nickname: nm(n) });
         kind = 'off';
       } else if (n.reason === 'returned' && age < 4000) {
-        text = `${n.nickname} 님이 다시 연결됐어요.`;
+        text = t('gomoku.game.22', { nickname: nm(n) });
         kind = 'ok';
       }
     }
@@ -381,7 +391,7 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
 
   function drawConfirm(): void {
     confirmBar.hidden = !pending;
-    if (pending) confirmLabel.textContent = `${gomoku.coordLabel(pending)}에 둘까요?`;
+    if (pending) confirmLabel.textContent = t('gomoku.game.23', { pending: gomoku.coordLabel(pending) });
   }
 
   /** G-38: 무승부 제안 버튼, 기다리는 중 표시, 받은 쪽의 수락 / 거절 카드 */
@@ -396,22 +406,26 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     }
     // 내가 받은 제안
     if (v.drawOfferBy && v.drawOfferBy !== snap.me) {
-      const from = v.players.find((p) => p.id === v.drawOfferBy)?.nickname ?? '';
+      const from = nm(v.players.find((p) => p.id === v.drawOfferBy));
       const accept = h(
         'button',
         { class: 'btn btn-primary', type: 'button', 'data-testid': 'draw-accept' },
-        '수락',
+        t('gomoku.game.24'),
       );
       accept.addEventListener('click', () => session.send('answer_draw', { accept: true }));
-      const decline = h('button', { class: 'btn', type: 'button', 'data-testid': 'draw-decline' }, '거절');
+      const decline = h(
+        'button',
+        { class: 'btn', type: 'button', 'data-testid': 'draw-decline' },
+        t('gomoku.game.25'),
+      );
       decline.addEventListener('click', () => session.send('answer_draw', { accept: false }));
       offerCard.hidden = false;
       offerCard.replaceChildren(
-        h('strong', {}, `${from} 님이 무승부를 제안했어요`),
+        h('strong', {}, t('gomoku.game.26', { from })),
         h(
           'span',
           { class: 'hint' },
-          `${gomoku.DRAW_ANSWER_SECONDS}초 안에 답하지 않으면 거절돼요 · `,
+          t('gomoku.game.27', { DRAW_ANSWER_SECONDS: gomoku.DRAW_ANSWER_SECONDS }),
           h('span', { 'data-draw-seconds': '' }),
         ),
         h('div', { class: 't' }, h('i')),
@@ -426,7 +440,7 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
         h(
           'div',
           { class: 'gm-pending', role: 'status', 'data-testid': 'draw-pending' },
-          h('span', {}, '무승부를 제안했어요 · 기다리는 중'),
+          h('span', {}, t('gomoku.game.28')),
           h('span', { class: 'sec', 'data-draw-seconds': '' }),
         ),
       );
@@ -435,14 +449,14 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     const opp = v.players.find((p) => p.color && p.color !== m.color);
     const check = gomoku.drawOfferCheck(v.moveCount, m.drawBlockedUntil);
     const oppBot = !opp || opp.isBot || opp.replaced;
-    let why = '무승부를 제안할 수 있어요';
-    if (oppBot) why = '봇은 무승부를 받지 않아요';
+    let why = t('gomoku.game.29');
+    if (oppBot) why = t('gomoku.game.30');
     else if (!check.ok)
       why =
         check.reason === 'EARLY'
-          ? `30수 이후 제안할 수 있어요 · 내 수 ${gomoku.myMovesLeft(check.stonesLeft)}번 뒤`
-          : `거절당했어요 · 내 수 ${gomoku.myMovesLeft(check.stonesLeft)}번 뒤 다시`;
-    else if (!myTurn()) why = '내 차례에 제안할 수 있어요';
+          ? t('gomoku.game.31', { stonesLeft: gomoku.myMovesLeft(check.stonesLeft) })
+          : t('gomoku.game.32', { stonesLeft: gomoku.myMovesLeft(check.stonesLeft) });
+    else if (!myTurn()) why = t('gomoku.game.33');
     const btn = h(
       'button',
       {
@@ -451,7 +465,7 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
         disabled: oppBot || !check.ok || !myTurn(),
         'data-testid': 'draw-offer-btn',
       },
-      '무승부 제안',
+      t('gomoku.game.09'),
     );
     btn.addEventListener('click', () => session.send('offer_draw', { turnId: v.turnId }));
     drawBox.replaceChildren(
@@ -466,11 +480,11 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
       result.className = 'gomoku-result starting';
       const m = me();
       result.replaceChildren(
-        h('p', { class: 'result-title' }, '곧 시작합니다'),
+        h('p', { class: 'result-title' }, t('party.starting')),
         h(
           'p',
           { class: 'hint' },
-          m?.color ? `나는 ${m.color === 'black' ? '흑 (먼저 둬요)' : '백'}` : '관전 중',
+          m?.color ? (m.color === 'black' ? t('board.meBlack') : t('board.meWhite')) : t('party.spectating'),
         ),
       );
       return;
@@ -483,23 +497,25 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     const mine = me();
     const title =
       v.result === 'draw' || v.result === 'agreed'
-        ? '무승부'
+        ? t('gomoku.game.34')
         : !mine?.color
-          ? `${winner?.color === 'black' ? '흑' : '백'} 승리`
+          ? winner?.color === 'black'
+            ? t('board.winBlack')
+            : t('board.winWhite')
           : v.winnerId === snap.me
-            ? '이겼어요!'
-            : '졌어요';
+            ? t('gomoku.game.35')
+            : t('gomoku.game.36');
     const reason =
       v.result === 'five'
-        ? `${winner?.nickname ?? ''} 님이 다섯을 이었어요`
+        ? t('gomoku.game.37', { nickname: nm(winner) })
         : v.result === 'timeout'
-          ? '시간패로 끝났어요'
+          ? t('gomoku.game.38')
           : v.result === 'agreed'
-            ? '서로 합의해 무승부로 끝났어요'
-            : '판이 다 찼어요';
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+            ? t('gomoku.game.39')
+            : t('gomoku.game.40');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     result.hidden = false;
     result.className = `gomoku-result ${v.winnerId === snap.me ? 'win' : ''}`;
@@ -518,7 +534,7 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     drawDraw();
     drawResult();
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    moves.textContent = `${snap.view.moveCount}수`;
+    moves.textContent = t('gomoku.game.41', { moveCount: snap.view.moveCount });
     tick();
   }
 
@@ -532,14 +548,14 @@ export function mountGomokuGame(root: HTMLElement, session: GomokuSession, onExi
     if (offerBar)
       offerBar.style.transform = `scaleX(${Math.min(1, offerLeft / (gomoku.DRAW_ANSWER_SECONDS * 1000))})`;
     for (const el of document.querySelectorAll<HTMLElement>('[data-draw-seconds]'))
-      el.textContent = `${Math.ceil(offerLeft / 1000)}초`;
+      el.textContent = t('gomoku.game.42', { offerLeft: Math.ceil(offerLeft / 1000) });
     // G-16: 제안이 대기 중인 동안 제안자의 턴 타이머는 멈춘다
     if (bar && v.phase === 'PLAYING' && v.deadline > 0 && !v.drawOfferBy) {
       const left = Math.max(0, v.deadline - session.serverNow());
       const ratio = Math.min(1, left / (v.options.turnSeconds * 1000));
       bar.style.transform = `scaleX(${ratio})`;
       bar.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('gomoku.game.43', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }

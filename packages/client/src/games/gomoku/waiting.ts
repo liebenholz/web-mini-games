@@ -3,18 +3,21 @@ import { h } from '../../dom.js';
 import { segmented, toggle } from '../../screens/waitingParts.js';
 import { renderWaitingShell } from '../../screens/waitingShell.js';
 import type { GomokuOptionsView, GomokuSession, GomokuSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
 
-const BLACK_LABEL: Record<gomoku.BlackPolicy, string> = { host: '방장', guest: '상대', random: '무작위' };
+const blackLabel = (p: gomoku.BlackPolicy): string =>
+  p === 'host' ? t('board.policy.host') : p === 'guest' ? t('board.policy.guest') : t('board.policy.random');
 
 /** "흑(선): 무작위 · 금수 3-3·4-4·장목 · 턴 30초" (옵션 요약, 시안 1-a) */
 export function optionsSummary(o: GomokuOptionsView): string {
   const forbidden = [
     o.forbidDoubleThree && '3-3',
     o.forbidDoubleFour && '4-4',
-    o.forbidOverline && '장목',
+    o.forbidOverline && t('gomoku.waiting.01'),
   ].filter(Boolean);
-  const rules = forbidden.length > 0 ? `금수 ${forbidden.join('·')}` : '금수 없음';
-  return `흑(선): ${BLACK_LABEL[o.blackPolicy] ?? '무작위'} · ${rules} · 턴 ${o.turnSeconds}초`;
+  const rules =
+    forbidden.length > 0 ? t('gomoku.waiting.02', { join: forbidden.join('·') }) : t('gomoku.waiting.03');
+  return t('gomoku.waiting.summary', { who: blackLabel(o.blackPolicy), rules, seconds: o.turnSeconds });
 }
 
 /**
@@ -45,27 +48,31 @@ export function renderGomokuWaiting(
     summary: optionsSummary(o),
     optionControls: [
       segmented(
-        '흑(선)은 누가',
+        t('gomoku.waiting.04'),
         gomoku.BLACK_POLICIES,
         o.blackPolicy,
         isHost,
         (v) => setOptions({ blackPolicy: v }),
-        (v) => BLACK_LABEL[v],
+        (v) => blackLabel(v),
       ),
       h(
         'div',
         { class: 'option-group', role: 'group', 'aria-labelledby': 'forbid-title' },
-        h('span', { class: 'label', id: 'forbid-title' }, '흑 금수 규칙'),
-        toggle('3-3 금지', o.forbidDoubleThree, isHost, (v) => setOptions({ forbidDoubleThree: v })),
-        toggle('4-4 금지', o.forbidDoubleFour, isHost, (v) => setOptions({ forbidDoubleFour: v })),
-        toggle('장목(6목 이상) 금지', o.forbidOverline, isHost, (v) => setOptions({ forbidOverline: v })),
-        h('p', { class: 'hint' }, '모두 끄면 자유 오목. 백에게는 금수가 없어요.'),
+        h('span', { class: 'label', id: 'forbid-title' }, t('gomoku.waiting.05')),
+        toggle(t('gomoku.waiting.06'), o.forbidDoubleThree, isHost, (v) =>
+          setOptions({ forbidDoubleThree: v }),
+        ),
+        toggle(t('gomoku.waiting.07'), o.forbidDoubleFour, isHost, (v) =>
+          setOptions({ forbidDoubleFour: v }),
+        ),
+        toggle(t('gomoku.waiting.08'), o.forbidOverline, isHost, (v) => setOptions({ forbidOverline: v })),
+        h('p', { class: 'hint' }, t('gomoku.waiting.09')),
       ),
-      segmented('턴 제한(초) · 넘기면 시간패', TURN_SECONDS_CHOICES, o.turnSeconds, isHost, (v) =>
+      segmented(t('gomoku.waiting.10'), TURN_SECONDS_CHOICES, o.turnSeconds, isHost, (v) =>
         setOptions({ turnSeconds: v }),
       ),
-      toggle('빈자리 봇으로 채우기', o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
-      toggle('비공개 방', o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
+      toggle(t('waiting.fillBots'), o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
+      toggle(t('waiting.private'), o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
     ],
     onLeave,
   });

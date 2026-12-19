@@ -2,6 +2,8 @@ import { reversi } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ReversiPlayerView, ReversiSession, ReversiSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const N = reversi.REVERSI_SIZE;
@@ -40,6 +42,9 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * 틀은 오목 화면과 같다 (상단 바, 흑·백 카드, 알림 줄, 결과 카드, PC 오른쪽 칸).
  * 입력: 둘 수 있는 칸을 누르면(클릭·터치 모두) 바로 둔다. 마우스는 올리면 뒤집힐 돌을 미리 보여 주고, 키보드는 방향키 + Enter.
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountReversiGame(root: HTMLElement, session: ReversiSession, onExit: () => void): () => void {
   let snap: ReversiSnapshot = session.snapshot;
   /** 마우스 호버 또는 키보드 커서 */
@@ -49,10 +54,15 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
   let raf = 0;
   let flipTimer = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && Boolean(me()?.color);
-    if (!playing || confirm('대국에서 나갈까요? 봇이 이어서 둡니다.')) onExit();
+    if (!playing || confirm(t('reversi.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const moves = h('span', { class: 'gomoku-moves' });
@@ -66,15 +76,15 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     class: 'rv-board',
     role: 'grid',
     tabindex: 0,
-    'aria-label': '리버시 판 8×8',
+    'aria-label': t('reversi.game.02'),
     'data-testid': 'reversi-board',
   });
   const help = h(
     'div',
     { class: 'gomoku-help' },
-    h('p', {}, '둘 수 있는 자리에 ', h('b', {}, '점'), '이 보여요. 누르면 바로 둡니다.'),
-    h('p', {}, '마우스를 올리면 뒤집힐 돌을 미리 보여 줘요.'),
-    h('p', {}, '방향키 + Enter로도 둘 수 있어요'),
+    h('p', {}, t('reversi.game.03'), h('b', {}, t('reversi.game.04')), t('reversi.game.05')),
+    h('p', {}, t('reversi.game.06')),
+    h('p', {}, t('reversi.game.07')),
   );
 
   const result = h('div', { class: 'gomoku-result', hidden: true, 'data-testid': 'result' });
@@ -263,17 +273,24 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     const { black, white } = reversi.countStones(v.board);
     board.setAttribute(
       'aria-label',
-      `리버시 판 8×8, 흑 ${black} 백 ${white}. ${turnText()}${moves.length > 0 ? `. 둘 수 있는 자리 ${moves.map(reversi.coordLabel).join(', ')}` : ''}`,
+      moves.length > 0
+        ? t('reversi.board.ariaMoves', {
+            black,
+            white,
+            turn: turnText(),
+            moves: moves.map(reversi.coordLabel).join(', '),
+          })
+        : t('reversi.board.aria', { black, white, turn: turnText() }),
     );
   }
 
   function turnText(): string {
     const v = snap.view;
-    if (v.phase === 'STARTING') return '곧 시작합니다';
-    if (v.phase !== 'PLAYING') return '대국이 끝났습니다';
-    if (v.currentTurn === snap.me) return '내 차례';
+    if (v.phase === 'STARTING') return t('party.starting');
+    if (v.phase !== 'PLAYING') return t('reversi.game.08');
+    if (v.currentTurn === snap.me) return t('reversi.game.09');
     const p = v.players.find((x) => x.id === v.currentTurn);
-    return `${p?.nickname ?? ''} 님 차례`;
+    return t('reversi.game.10', { nickname: nm(p) });
   }
 
   function playerCard(color: reversi.ReversiColor, count: number): HTMLElement {
@@ -282,12 +299,12 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     const active = v.phase === 'PLAYING' && p && v.currentTurn === p.id;
     const tags = [
       p?.id === snap.me
-        ? h('span', { class: 'tag mine' }, active ? '내 차례' : '나')
+        ? h('span', { class: 'tag mine' }, active ? t('reversi.game.09') : t('waiting.metaMe'))
         : active
-          ? h('span', { class: 'tag' }, '차례')
+          ? h('span', { class: 'tag' }, t('reversi.game.11'))
           : null,
-      p?.replaced || p?.autopilot ? h('span', { class: 'tag bot' }, '봇이 대신') : null,
-      p && !p.connected ? h('span', { class: 'tag off' }, '연결 끊김') : null,
+      p?.replaced || p?.autopilot ? h('span', { class: 'tag bot' }, t('party.tagBotTook')) : null,
+      p && !p.connected ? h('span', { class: 'tag off' }, t('waiting.metaOffline')) : null,
     ];
     const timer = active ? h('div', { class: 'gomoku-timer', 'data-timer': '' }, h('i')) : null;
     const left = active ? h('span', { class: 'hint', 'data-seconds': '' }) : null;
@@ -297,8 +314,11 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
       h(
         'div',
         { class: 'player-line' },
-        h('span', { class: `stone-dot ${color}`, 'aria-label': color === 'black' ? '흑' : '백' }),
-        h('span', { class: 'name' }, p?.nickname ?? '—'),
+        h('span', {
+          class: `stone-dot ${color}`,
+          'aria-label': color === 'black' ? t('reversi.game.12') : t('reversi.game.13'),
+        }),
+        h('span', { class: 'name' }, p ? nm(p) : '—'),
         ...tags,
         h('span', { class: 'rv-count', 'data-testid': `count-${color}` }, String(count)),
       ),
@@ -315,7 +335,7 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
   function noticeContent(): { text: string; kind: string; icon: string } | null {
     const v = snap.view;
     if (v.phase !== 'PLAYING') return null;
-    const name = (id: string) => v.players.find((x) => x.id === id)?.nickname ?? '';
+    const name = (id: string) => nm(v.players.find((x) => x.id === id));
     const now = Date.now();
     const n = snap.notice;
     const ev = snap.event;
@@ -327,17 +347,15 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
         return {
           text:
             ev.playerId === snap.me
-              ? '둘 곳이 없어 차례를 넘겼어요'
-              : `${name(ev.playerId)} 님이 둘 곳이 없어 차례를 넘겼어요`,
+              ? t('reversi.game.14')
+              : t('reversi.game.15', { playerId: name(ev.playerId) }),
           kind: 'ok',
           icon: icons.history,
         };
       if (ev.playerId === snap.me) {
         const autopilot = me()?.autopilot;
         return {
-          text: autopilot
-            ? '봇이 대신 두고 있어요. 직접 두면 돌려받아요'
-            : '시간이 지나 대신 뒀어요. 한 번 더 지나면 봇이 이어서 둡니다',
+          text: autopilot ? t('reversi.game.16') : t('reversi.game.17'),
           kind: 'bot',
           icon: icons.robot,
         };
@@ -346,15 +364,15 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     if (n && n.playerId !== snap.me) {
       const p = v.players.find((x) => x.id === n.playerId);
       if (n.reason === 'left' && nAge < 8000)
-        return { text: `${n.nickname} 님이 나가서 봇이 이어서 둡니다.`, kind: 'bot', icon: icons.robot };
+        return { text: t('reversi.game.18', { nickname: nm(n) }), kind: 'bot', icon: icons.robot };
       if (n.reason === 'disconnected' && p && !p.connected)
         return {
-          text: `${n.nickname} 님 연결 끊김 · 시간이 지나면 대신 둡니다`,
+          text: t('reversi.game.19', { nickname: nm(n) }),
           kind: 'off',
           icon: icons.wifiOff,
         };
       if (n.reason === 'returned' && nAge < 4000)
-        return { text: `${n.nickname} 님이 다시 연결됐어요.`, kind: 'ok', icon: icons.link };
+        return { text: t('reversi.game.20', { nickname: nm(n) }), kind: 'ok', icon: icons.link };
     }
     return null;
   }
@@ -377,8 +395,12 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
       result.className = 'gomoku-result starting';
       const color = myColor();
       result.replaceChildren(
-        h('p', { class: 'result-title' }, '곧 시작합니다'),
-        h('p', { class: 'hint' }, color ? `나는 ${color === 'black' ? '흑 (먼저 둬요)' : '백'}` : '관전 중'),
+        h('p', { class: 'result-title' }, t('party.starting')),
+        h(
+          'p',
+          { class: 'hint' },
+          color ? (color === 'black' ? t('board.meBlack') : t('board.meWhite')) : t('party.spectating'),
+        ),
       );
       return;
     }
@@ -390,30 +412,32 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     const mine = myColor();
     const title =
       v.result === 'draw'
-        ? '무승부'
+        ? t('reversi.game.21')
         : !mine
-          ? `${winner?.color === 'black' ? '흑' : '백'} 승리`
+          ? winner?.color === 'black'
+            ? t('board.winBlack')
+            : t('board.winWhite')
           : v.winnerId === snap.me
-            ? '이겼어요'
-            : '졌어요';
+            ? t('reversi.game.22')
+            : t('reversi.game.23');
     const { black, white } = reversi.countStones(v.board);
     const score = h(
       'p',
-      { class: 'rv-score', 'aria-label': `흑 ${black}, 백 ${white}` },
+      { class: 'rv-score', 'aria-label': t('reversi.game.24', { black, white }) },
       h('span', {}, h('span', { class: 'stone-dot black' }), String(black)),
       h('span', { 'aria-hidden': 'true' }, ':'),
       h('span', {}, h('span', { class: 'stone-dot white' }), String(white)),
     );
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     result.hidden = false;
     result.className = `gomoku-result ${v.winnerId && v.winnerId === snap.me ? 'win' : ''}`;
     result.replaceChildren(
       h('p', { class: 'result-title' }, title),
       score,
-      h('p', { class: 'hint' }, `${v.moveCount}수 · 넘김 ${v.passCount}번`),
+      h('p', { class: 'hint' }, t('reversi.game.25', { moveCount: v.moveCount, passCount: v.passCount })),
       h('div', { class: 'result-actions' }, leave, again),
     );
   }
@@ -424,7 +448,7 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
     drawNotice();
     drawResult();
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    moves.textContent = `${snap.view.moveCount}수`;
+    moves.textContent = t('reversi.game.26', { moveCount: snap.view.moveCount });
     tick();
   }
 
@@ -438,7 +462,7 @@ export function mountReversiGame(root: HTMLElement, session: ReversiSession, onE
       const ratio = Math.min(1, left / (v.options.turnSeconds * 1000));
       bar.style.transform = `scaleX(${ratio})`;
       bar.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('reversi.game.27', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }
