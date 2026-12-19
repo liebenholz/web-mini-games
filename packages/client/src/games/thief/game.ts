@@ -2,7 +2,7 @@ import { thief } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ThiefPlayerView, ThiefSession, ThiefSnapshot } from './session.js';
-import { playerName } from '../../i18n/names.js';
+import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
@@ -221,7 +221,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : initialOf(p),
           ),
           h('span', { class: 'nm' }, nm(p)),
           tag
@@ -400,7 +400,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           ? h(
               'span',
               { class: `avatar tone-${(target.seat % 6) + 1}`, 'aria-hidden': 'true' },
-              [...target.nickname][0] ?? '',
+              initialOf(target),
             )
           : null,
         title,

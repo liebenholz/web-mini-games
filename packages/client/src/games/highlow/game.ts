@@ -2,7 +2,7 @@ import { challenge, highlow } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { HighlowPlayerView, HighlowSession, HighlowSnapshot } from './session.js';
-import { playerName } from '../../i18n/names.js';
+import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
 const SUIT_CHAR = ['♠', '♥', '♦', '♣'] as const;
@@ -76,8 +76,7 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     const i = p.seat >= 0 ? p.seat : seated().indexOf(p);
     return (Math.max(0, i) % 6) + 1;
   };
-  const initial = (p: HighlowPlayerView): string =>
-    p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? '');
+  const initial = (p: HighlowPlayerView): string => (p.id === snap.me ? t('waiting.metaMe') : initialOf(p));
   const rulesMismatch = (): boolean =>
     snap.serverRules !== null && snap.serverRules !== highlow.HIGHLOW_RULES_VERSION;
   const multi = (): boolean => snap.view.options.rounds > 1;

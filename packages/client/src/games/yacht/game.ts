@@ -2,7 +2,7 @@ import { yacht } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { dieSvg, icons } from '../../icons.js';
 import type { YachtPlayerView, YachtSession, YachtSnapshot } from './session.js';
-import { playerName } from '../../i18n/names.js';
+import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
@@ -161,7 +161,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : initialOf(p),
           ),
           h('span', { class: 'nm' }, nm(p)),
           tag ? h('span', { class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}` }, tag) : null,

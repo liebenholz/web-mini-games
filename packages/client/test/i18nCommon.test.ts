@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { describeError, describeServerError } from '../src/joinErrors.js';
-import { playerName } from '../src/i18n/names.js';
+import { initialOf, playerName } from '../src/i18n/names.js';
 import { longDate } from '../src/statsChart.js';
 import { t, tKey, useMessages } from '../src/i18n/t.js';
 
@@ -55,6 +55,21 @@ describe('봇 이름 (LC-05)', () => {
     useMessages('en', { 'common.botName': 'Bot {n}' });
     expect(playerName({ nickname: '봇 3', isBot: false })).toBe('봇 3');
     expect(playerName({ nickname: '지민', isBot: true })).toBe('지민');
+  });
+});
+
+describe('아바타 첫 글자 (LC-05)', () => {
+  it('봇은 화면 언어의 봇 이름에서 따서, 한국어 "봇"이 다른 언어 화면에 남지 않는다', () => {
+    expect(initialOf({ nickname: '봇 2', isBot: true })).toBe('봇');
+    useMessages('en', { 'common.botName': 'Bot {n}' });
+    expect(initialOf({ nickname: '봇 2', isBot: true })).toBe('B');
+    useMessages('zh', { 'common.botName': '机器人 {n}' });
+    expect(initialOf({ nickname: '봇 2', isBot: true })).toBe('机');
+  });
+
+  it('사람은 닉네임 첫 글자 그대로', () => {
+    useMessages('en', { 'common.botName': 'Bot {n}' });
+    expect(initialOf({ nickname: '지민', isBot: false })).toBe('지');
   });
 });
 
