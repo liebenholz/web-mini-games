@@ -20,6 +20,7 @@ import {
 } from '@wmg/rules';
 import { bullsRules } from './bulls-and-cows/rules.js';
 import { CATALOG, type GameCatalogEntry } from './catalog.js';
+import { gameAliases, gameText } from './catalogText.js';
 import { asFlow, type GameFlow } from './flow.js';
 import { gomokuRules } from './gomoku/rules.js';
 import { liarsDiceRules } from './liars-dice/rules.js';
@@ -44,6 +45,16 @@ export { LEGACY_GAME_ID } from '../identity.js';
 
 /** 게임 목록 (ADR 0002): 메인 카드, 로비 머리말, 규칙 시트가 모두 이 값을 읽는다 */
 export interface GameInfo extends GameCatalogEntry {
+  /** 아래 문구는 읽을 때마다 현재 화면 언어로 가져온다 (catalogText.ts) */
+  readonly name: string;
+  /** 메인 카드 한 줄 소개 */
+  readonly tagline: string;
+  /** 게임 로비 소개 문장 */
+  readonly lead: string;
+  readonly players: string;
+  readonly minutes: string;
+  /** 검색에서만 쓰는 다른 이름 (화면에는 안 보인다) */
+  readonly aliases: readonly string[];
   /** 서버 방 종류. 준비 중인 게임은 없다 */
   readonly roomType: string | null;
   readonly rules: (() => HTMLElement) | null;
@@ -150,10 +161,35 @@ const IMPLEMENTED: Record<string, Pick<GameInfo, 'roomType' | 'rules' | 'loadFlo
 
 export const GAMES: readonly GameInfo[] = CATALOG.map((entry) => {
   const impl = IMPLEMENTED[entry.id];
+  const id = entry.id;
+  const text = {
+    get name() {
+      return gameText(id, 'name');
+    },
+    get tagline() {
+      return gameText(id, 'tagline');
+    },
+    get lead() {
+      return gameText(id, 'lead');
+    },
+    get players() {
+      return gameText(id, 'players');
+    },
+    get minutes() {
+      return gameText(id, 'minutes');
+    },
+    get aliases() {
+      return gameAliases(id);
+    },
+  };
   // 코드가 없는 게임은 catalog에 "플레이 가능"으로 적혀 있어도 준비 중으로 보인다
-  return impl
-    ? { ...entry, ...impl }
-    : { ...entry, status: 'coming-soon', roomType: null, rules: null, loadFlow: null };
+  const base = { id, category: entry.category };
+  return Object.defineProperties(
+    impl
+      ? { ...base, status: entry.status, ...impl }
+      : { ...base, status: 'coming-soon' as const, roomType: null, rules: null, loadFlow: null },
+    Object.getOwnPropertyDescriptors(text),
+  ) as GameInfo;
 });
 
 export function findGame(id: string): GameInfo | undefined {

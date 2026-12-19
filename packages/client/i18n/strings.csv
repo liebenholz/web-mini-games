@@ -2,29 +2,29 @@ key,screen,note,params,maxLen,ko,en,ja,zh,status_en,status_ja,status_zh,used_in
 common.language,메인 > 맨 아래 언어 선택 제목,짧은 항목 이름,,8,언어,Language,言語,语言,draft,draft,draft,src/screens/languagePicker.ts:16
 common.close,공통 > 닫기 버튼 (화면 읽기 이름),아이콘 버튼의 이름이라 짧게,,10,닫기,Close,閉じる,关闭,draft,draft,draft,src/screens/game.ts:130 src/screens/languagePicker.ts:44 src/screens/rulesSheet.ts:26
 i18n.autoNotice,메인 > 맨 위 안내 (처음 한 번),브라우저 언어에 맞춰 화면 언어를 바꿨다고 알림. {lang}은 그 언어의 자기 이름(English 등),lang,60,브라우저 설정에 맞춰 {lang}(으)로 보여 드려요.,Showing {lang} (from your browser).,ブラウザーの設定に合わせて{lang}で表示しています。,已根据浏览器设置显示{lang}。,draft,draft,draft,src/screens/languagePicker.ts:51
-hub.searchLabel,메인 > 검색 칸 (화면 읽기 이름),,,20,게임 검색,Search games,ゲーム検索,搜索游戏,draft,draft,draft,src/screens/hub.ts:150
-hub.searchPlaceholder,메인 > 검색 칸 안내 글,입력 칸 안에 보이는 문구. 360px에서 한 줄,,28,게임 이름이나 소개로 찾기,Search by name or intro,ゲーム名や紹介文で探す,按游戏名称或介绍搜索,draft,draft,draft,src/screens/hub.ts:149
+hub.searchLabel,메인 > 검색 칸 (화면 읽기 이름),,,20,게임 검색,Search games,ゲーム検索,搜索游戏,draft,draft,draft,src/screens/hub.ts:151
+hub.searchPlaceholder,메인 > 검색 칸 안내 글,입력 칸 안에 보이는 문구. 360px에서 한 줄,,28,게임 이름이나 소개로 찾기,Search by name or intro,ゲーム名や紹介文で探す,按游戏名称或介绍搜索,draft,draft,draft,src/screens/hub.ts:150
 common.cancel,공통 > 확인 팝업 취소 버튼,,,8,취소,Cancel,キャンセル,取消,draft,draft,draft,src/games/gomoku/game.ts:92 src/games/one-card/game.ts:181 src/screens/confirmDialog.ts:21
 common.gotIt,공통 > 규칙 시트 확인 버튼,,,10,알겠어요,Got it,わかりました,知道了,draft,draft,draft,src/screens/rulesSheet.ts:29
-common.gameList,"메인·로비 > 게임 목록으로 가는 링크, 목록 이름",,,12,게임 목록,Game list,ゲーム一覧,游戏列表,draft,draft,draft,src/screens/hub.ts:179 src/screens/lobby.ts:114
-hub.soonBadge,메인 > 게임 카드 > 준비 중 표시,,,10,준비 중,Soon,準備中,敬请期待,draft,draft,draft,src/screens/hub.ts:73
-hub.openGame,메인 > 게임 카드 (화면 읽기 이름),,name,40,{name} 하러 가기,Play {name},{name}で遊ぶ,开始玩{name},draft,draft,draft,src/screens/hub.ts:82
-hub.challengeKind,메인 > 챌린지 게임 카드 > 종류 설명,챌린지: 같은 판에서 겨루는 파티와 구분,,24,각자 플레이 · 점수 비교,Solo · Compare scores,各自プレイ · スコア比較,各自游玩 · 比较分数,draft,draft,draft,src/screens/hub.ts:92
-hub.aliasFound,메인 > 게임 카드 > 별칭으로 찾았을 때 덧붙임,앞의 가운뎃점 앞 공백 포함,alias,30, · “{alias}”로 찾았어요, · Found by “{alias}”, · 「{alias}」で見つけました, · 通过“{alias}”找到,draft,draft,draft,src/screens/hub.ts:58
-hub.rulesButton,메인 > 게임 카드 > 규칙 보기 버튼,,,8,규칙 보기,Rules,ルール,规则,draft,draft,draft,src/screens/hub.ts:110
-hub.rulesAria,메인 > 게임 카드 > 규칙 보기 (화면 읽기 이름),,name,40,{name} 규칙 보기,View rules for {name},{name}のルールを見る,查看{name}规则,draft,draft,draft,src/screens/hub.ts:107
-hub.rulesTitle,메인 > 규칙 시트 제목,,name,30,{name} 규칙,{name} rules,{name}のルール,{name}规则,draft,draft,draft,src/screens/hub.ts:113
-hub.clearSearch,메인 > 검색 칸 지우기 버튼 (화면 읽기 이름),,,20,검색어 지우기,Clear search,検索語を消す,清除搜索词,draft,draft,draft,src/screens/hub.ts:158
-hub.categories,메인 > 카테고리 칩 묶음 (화면 읽기 이름),,,12,카테고리,Categories,カテゴリー,分类,draft,draft,draft,src/screens/hub.ts:164
-hub.all,메인 > 카테고리 칩 > 전체,,,6,전체,All,すべて,全部,draft,draft,draft,src/screens/hub.ts:170
-hub.countFiltered.one,메인 > 검색·필터 결과 개수 (1개),찾는 중일 때,,20,{count}개 게임,{count} game,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:208
-hub.countFiltered.other,메인 > 검색·필터 결과 개수,찾는 중일 때,,20,{count}개 게임,{count} games,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:208
-hub.countAll.one,메인 > 전체 게임 개수 (1개),,,20,게임 {count}개,{count} game,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
-hub.countAll.other,메인 > 전체 게임 개수,,,20,게임 {count}개,{count} games,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
-hub.clearFilter,메인 > 필터 지우기 버튼,,,14,필터 지우기,Clear filters,フィルターを解除,清除筛选,draft,draft,draft,src/screens/hub.ts:213 src/screens/hub.ts:218
-hub.emptyTitle,메인 > 결과 없음 제목,,,24,찾는 게임이 없어요,No games found,見つかるゲームがありません,没有找到游戏,draft,draft,draft,src/screens/hub.ts:221
-hub.emptyQuery,메인 > 결과 없음 > 검색어가 있을 때,,q,50,"""{q}""와(과) 맞는 게임이 없어요.","No games match ""{q}"".",「{q}」に合うゲームがありません。,没有与“{q}”匹配的游戏。,draft,draft,draft,src/screens/hub.ts:222
-hub.emptyCategory,메인 > 결과 없음 > 카테고리만 골랐을 때,,,40,이 카테고리에는 게임이 없어요.,There are no games in this category.,このカテゴリーにはゲームがありません。,此分类下没有游戏。,draft,draft,draft,src/screens/hub.ts:222
+common.gameList,"메인·로비 > 게임 목록으로 가는 링크, 목록 이름",,,12,게임 목록,Game list,ゲーム一覧,游戏列表,draft,draft,draft,src/screens/hub.ts:180 src/screens/lobby.ts:114
+hub.soonBadge,메인 > 게임 카드 > 준비 중 표시,,,10,준비 중,Soon,準備中,敬请期待,draft,draft,draft,src/screens/hub.ts:74
+hub.openGame,메인 > 게임 카드 (화면 읽기 이름),,name,40,{name} 하러 가기,Play {name},{name}で遊ぶ,开始玩{name},draft,draft,draft,src/screens/hub.ts:83
+hub.challengeKind,메인 > 챌린지 게임 카드 > 종류 설명,챌린지: 같은 판에서 겨루는 파티와 구분,,24,각자 플레이 · 점수 비교,Solo · Compare scores,各自プレイ · スコア比較,各自游玩 · 比较分数,draft,draft,draft,src/screens/hub.ts:93
+hub.aliasFound,메인 > 게임 카드 > 별칭으로 찾았을 때 덧붙임,앞의 가운뎃점 앞 공백 포함,alias,30, · “{alias}”로 찾았어요, · Found by “{alias}”, · 「{alias}」で見つけました, · 通过“{alias}”找到,draft,draft,draft,src/screens/hub.ts:59
+hub.rulesButton,메인 > 게임 카드 > 규칙 보기 버튼,,,8,규칙 보기,Rules,ルール,规则,draft,draft,draft,src/screens/hub.ts:111
+hub.rulesAria,메인 > 게임 카드 > 규칙 보기 (화면 읽기 이름),,name,40,{name} 규칙 보기,View rules for {name},{name}のルールを見る,查看{name}规则,draft,draft,draft,src/screens/hub.ts:108
+hub.rulesTitle,메인 > 규칙 시트 제목,,name,30,{name} 규칙,{name} rules,{name}のルール,{name}规则,draft,draft,draft,src/screens/hub.ts:114
+hub.clearSearch,메인 > 검색 칸 지우기 버튼 (화면 읽기 이름),,,20,검색어 지우기,Clear search,検索語を消す,清除搜索词,draft,draft,draft,src/screens/hub.ts:159
+hub.categories,메인 > 카테고리 칩 묶음 (화면 읽기 이름),,,12,카테고리,Categories,カテゴリー,分类,draft,draft,draft,src/screens/hub.ts:165
+hub.all,메인 > 카테고리 칩 > 전체,,,6,전체,All,すべて,全部,draft,draft,draft,src/screens/hub.ts:171
+hub.countFiltered.one,메인 > 검색·필터 결과 개수 (1개),찾는 중일 때,,20,{count}개 게임,{count} game,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
+hub.countFiltered.other,메인 > 검색·필터 결과 개수,찾는 중일 때,,20,{count}개 게임,{count} games,{count}件のゲーム,{count}个游戏,draft,draft,draft,src/screens/hub.ts:209
+hub.countAll.one,메인 > 전체 게임 개수 (1개),,,20,게임 {count}개,{count} game,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:210
+hub.countAll.other,메인 > 전체 게임 개수,,,20,게임 {count}개,{count} games,ゲーム{count}件,共{count}个游戏,draft,draft,draft,src/screens/hub.ts:210
+hub.clearFilter,메인 > 필터 지우기 버튼,,,14,필터 지우기,Clear filters,フィルターを解除,清除筛选,draft,draft,draft,src/screens/hub.ts:214 src/screens/hub.ts:219
+hub.emptyTitle,메인 > 결과 없음 제목,,,24,찾는 게임이 없어요,No games found,見つかるゲームがありません,没有找到游戏,draft,draft,draft,src/screens/hub.ts:222
+hub.emptyQuery,메인 > 결과 없음 > 검색어가 있을 때,,q,50,"""{q}""와(과) 맞는 게임이 없어요.","No games match ""{q}"".",「{q}」に合うゲームがありません。,没有与“{q}”匹配的游戏。,draft,draft,draft,src/screens/hub.ts:223
+hub.emptyCategory,메인 > 결과 없음 > 카테고리만 골랐을 때,,,40,이 카테고리에는 게임이 없어요.,There are no games in this category.,このカテゴリーにはゲームがありません。,此分类下没有游戏。,draft,draft,draft,src/screens/hub.ts:223
 lobby.nicknamePlaceholder,로비 > 닉네임 칸 안내 글,,,16,2~12자,2–12 characters,2〜12文字,2~12个字符,draft,draft,draft,src/screens/lobby.ts:33
 lobby.codeAria,로비 > 방 코드 칸 (화면 읽기 이름),,,12,방 코드,Room code,ルームコード,房间码,draft,draft,draft,src/screens/lobby.ts:47
 lobby.create,로비 > 방 만들기 버튼,,,14,방 만들기,Create room,ルームを作る,创建房间,draft,draft,draft,src/screens/lobby.ts:75
@@ -1280,3 +1280,118 @@ runner.adapter.again,러너 > 버튼 > 다시 달리기,,,,다시 달리기,Run 
 runner.end.crash,러너 > 끝난 이유 > 부딪힘,,,,부딪혔어요,You crashed,ぶつかりました,撞到了,draft,draft,draft,src/games/runner/run.ts:216
 runner.end.time,러너 > 끝난 이유 > 시간 끝,,,,끝까지 달렸어요,Ran to the end,最後まで走りました,跑到了最后,draft,draft,draft,src/games/runner/run.ts:219
 runner.end.noRecord,러너 > 끝난 이유 > 기록 없음,,,,기록을 못 받았어요,No record received,記録を受け取れませんでした,没有收到成绩,draft,draft,draft,src/games/runner/run.ts:222
+catalog.liars-dice.name,메인·로비 > 게임 목록 (거짓말쟁이 주사위),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,거짓말쟁이 주사위,Liar's Dice,ライアーズダイス,吹牛骰子,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.tagline,메인·로비 > 게임 목록 (거짓말쟁이 주사위),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,내 주사위를 단서로 거짓말을 잡아내요,Use your own dice as a clue to catch the liar,自分のダイスを手がかりに嘘を見抜こう,凭自己的骰子线索，揪出说谎的人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.lead,메인·로비 > 게임 목록 (거짓말쟁이 주사위),게임 로비 소개 문장,,200,"내 주사위만 보고, 판 위에 몇 개가 있는지 부르세요. 거짓말 같으면 ""라이어!""","Look only at your own dice and call how many are on the table. Think it's a lie? Call ""Liar!""",自分のダイスだけを見て、場に何個あるか宣言しよう。嘘だと思ったら「ライアー！」,只看自己的骰子，报出桌上一共有几个。觉得是假话就喊“骗子！”,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.players,메인·로비 > 게임 목록 (거짓말쟁이 주사위),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.minutes,메인·로비 > 게임 목록 (거짓말쟁이 주사위),플레이 시간,,18,5~10분,5–10 min,5〜10分,5~10分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.aliases,메인·로비 > 게임 목록 (거짓말쟁이 주사위),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,라이어 다이스|라이어|라이어 게임|liars dice,liars dice|perudo|dudo|cachito|pirate dice|liar,ダイス|ライアー,吹牛|大话骰|骗子骰,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.name,메인·로비 > 게임 목록 (오목),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,오목,Gomoku,五目並べ,五子棋,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.tagline,메인·로비 > 게임 목록 (오목),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,다섯 개를 먼저 잇는 사람이 이겨요,First to connect five wins,5つ先に並べた人の勝ち,先连成五子的人获胜,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.lead,메인·로비 > 게임 목록 (오목),게임 로비 소개 문장,,200,"가로, 세로, 대각선으로 다섯 개를 먼저 이어요.","Connect five in a row—horizontal, vertical, or diagonal.",縦・横・斜めのいずれかに5つ先に並べよう。,横、竖、斜方向先连成五子。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.players,메인·로비 > 게임 목록 (오목),인원,,18,2명,2 players,2人,2人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.minutes,메인·로비 > 게임 목록 (오목),플레이 시간,,18,5분,5 min,5分,5分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.gomoku.aliases,메인·로비 > 게임 목록 (오목),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,오목|五目|gomoku|five in a row,gomoku|five in a row|connect five,五目|ごもく|連珠,五目|连珠,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.name,메인·로비 > 게임 목록 (원카드),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,원카드,One Card,ワンカード,One Card,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.tagline,메인·로비 > 게임 목록 (원카드),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,패를 먼저 다 내는 사람이 이겨요,First to play out your hand wins,手札を先に出し切った人の勝ち,先出完手牌的人获胜,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.lead,메인·로비 > 게임 목록 (원카드),게임 로비 소개 문장,,200,"같은 모양이나 숫자를 내고, 특수 카드로 상대를 막아요.","Match the suit or number, and use special cards to block your opponents.",同じマークか数字を出し、特殊カードで相手を阻止しよう。,出相同花色或数字的牌，再用特殊牌拦住对手。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.players,메인·로비 > 게임 목록 (원카드),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.minutes,메인·로비 > 게임 목록 (원카드),플레이 시간,,18,10분,10 min,10分,10分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.one-card.aliases,메인·로비 > 게임 목록 (원카드),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,원 카드|onecard|one card,onecard|one card,ワンカード|韓国トランプ,一张牌|韩国扑克,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.name,메인·로비 > 게임 목록 (숫자야구),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,숫자야구,Bulls and Cows,ヒット＆ブロー,猜数字,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.tagline,메인·로비 > 게임 목록 (숫자야구),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,스트라이크와 볼로 상대 숫자를 맞혀요,Guess the opponent's number from Strikes and Balls,ストライクとボールで相手の数字を当てよう,根据Strike和Ball猜出对手的数字,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.lead,메인·로비 > 게임 목록 (숫자야구),게임 로비 소개 문장,,200,상대의 비밀 숫자를 스트라이크와 볼로 추리해요.,Deduce the opponent's secret number from Strikes and Balls.,ストライクとボールで相手の秘密の数字を推理しよう。,根据Strike和Ball推理出对手的秘密数字。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.players,메인·로비 > 게임 목록 (숫자야구),인원,,18,2명,2 players,2人,2人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.minutes,메인·로비 > 게임 목록 (숫자야구),플레이 시간,,18,5분,5 min,5分,5分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bulls-and-cows.aliases,메인·로비 > 게임 목록 (숫자야구),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,야구 게임|숫자 야구|bulls and cows|불스 앤 카우스,bulls and cows|numbers game,数当て|ヒットアンドブロー,1A2B|猜数,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.name,메인·로비 > 게임 목록 (리버시),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,리버시,Reversi,リバーシ,黑白棋,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.tagline,메인·로비 > 게임 목록 (리버시),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,"끼워서 뒤집고, 돌이 많은 쪽이 이겨요",Flank to flip—the most discs wins,挟んで裏返し、石が多い方が勝ち,夹住翻转，棋子多的一方获胜,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.lead,메인·로비 > 게임 목록 (리버시),게임 로비 소개 문장,,200,상대 돌을 내 돌 사이에 끼우면 내 색으로 뒤집혀요. 끝났을 때 돌이 많으면 이겨요.,Sandwich the opponent's discs between yours to flip them to your color. Whoever has more discs at the end wins.,相手の石を自分の石で挟むと自分の色に裏返ります。終了時に石が多い方の勝ち。,用你的棋子夹住对手的棋子，就会翻成你的颜色。结束时棋子多的一方获胜。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.players,메인·로비 > 게임 목록 (리버시),인원,,18,2명,2 players,2人,2人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.minutes,메인·로비 > 게임 목록 (리버시),플레이 시간,,18,10분,10 min,10分,10分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.reversi.aliases,메인·로비 > 게임 목록 (리버시),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,오셀로|오델로|othello|reversi,reversi|othello|flip,リバーシ|オセロ|白黒,翻转棋|反棋|苹果棋|奥赛罗棋,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.name,메인·로비 > 게임 목록 (업다운 숫자폭탄),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,업다운 숫자폭탄,Number Bomb,ナンバーボム,数字炸弹,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.tagline,메인·로비 > 게임 목록 (업다운 숫자폭탄),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,범위를 좁히다 폭탄 숫자를 말하면 당첨,Narrow the range—whoever says the bomb number is picked,範囲を絞り、爆弾の数字を言った人が当たり,缩小范围，说出炸弹数字的人被选中,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.lead,메인·로비 > 게임 목록 (업다운 숫자폭탄),게임 로비 소개 문장,,200,숨은 폭탄 숫자를 피해 차례대로 숫자를 말해요. 폭탄을 말한 사람이 당첨!,Take turns saying numbers while avoiding the hidden bomb number. Whoever says it is picked!,隠れた爆弾の数字を避けて、順番に数字を言います。爆弾を言った人が当たり！,避开隐藏的炸弹数字，轮流报数。报出炸弹数字的人被选中！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.players,메인·로비 > 게임 목록 (업다운 숫자폭탄),인원,,18,2~12명,2–12 players,2〜12人,2~12人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.minutes,메인·로비 > 게임 목록 (업다운 숫자폭탄),플레이 시간,,18,1~3분,1–3 min,1〜3分,1~3分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.updown-bomb.aliases,메인·로비 > 게임 목록 (업다운 숫자폭탄),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,업다운|숫자 폭탄|폭탄 돌리기|폭탄 게임|updown,updown|bomb|number bomb,アップダウン|爆弾,炸弹|大小炸弹,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.name,메인·로비 > 게임 목록 (풍선 터뜨리기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,풍선 터뜨리기,Pop the Balloon,風船割り,吹气球,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.tagline,메인·로비 > 게임 목록 (풍선 터뜨리기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,바람을 불다 풍선이 터지면 당첨,Whoever pops the balloon is picked,風船を割った人が当たり,吹爆气球的人被选中,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.lead,메인·로비 > 게임 목록 (풍선 터뜨리기),게임 로비 소개 문장,,200,차례대로 1~3번씩 풍선에 바람을 불어요. 언제 터질지는 아무도 몰라요. 터뜨린 사람이 당첨!,Take turns blowing into the balloon 1–3 times. No one knows when it will pop. Whoever pops it is picked!,順番に風船へ1〜3回ずつ空気を入れます。いつ割れるかは誰にも分かりません。割った人が当たり！,轮流给气球吹1~3次气。谁也不知道它什么时候会爆。吹爆的人被选中！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.players,메인·로비 > 게임 목록 (풍선 터뜨리기),인원,,18,2~12명,2–12 players,2〜12人,2~12人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.minutes,메인·로비 > 게임 목록 (풍선 터뜨리기),플레이 시간,,18,1~3분,1–3 min,1〜3分,1~3分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.balloon.aliases,메인·로비 > 게임 목록 (풍선 터뜨리기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,풍선|풍선 터트리기|풍선 불기|balloon,balloon|pump,風船|ふうせん,气球,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.name,메인·로비 > 게임 목록 (보물 찾기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,보물 찾기,Treasure Hunt,宝探し,寻宝,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.tagline,메인·로비 > 게임 목록 (보물 찾기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,보물에 가장 가까이 고르면 당첨,Pick the cell closest to the treasure to win,宝に一番近いマスを選んだ人の勝ち,选得离宝藏最近的人获胜,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.lead,메인·로비 > 게임 목록 (보물 찾기),게임 로비 소개 문장,,200,모두 동시에 몰래 한 칸씩 골라요. 보물에 가장 가까운 사람이 당첨! 같은 거리면 다시 골라요.,Everyone secretly picks one cell at the same time. Closest to the treasure wins! Ties pick again.,全員が同時にこっそり1マスを選びます。宝に一番近い人の勝ち！同じ距離なら選び直し。,所有人同时悄悄选一格。离宝藏最近的人获胜！距离相同则重选。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.players,메인·로비 > 게임 목록 (보물 찾기),인원,,18,2~12명,2–12 players,2〜12人,2~12人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.minutes,메인·로비 > 게임 목록 (보물 찾기),플레이 시간,,18,1~2분,1–2 min,1〜2分,1~2分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.treasure.aliases,메인·로비 > 게임 목록 (보물 찾기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,보물찾기|보물 찾기|treasure hunt,treasure hunt|treasure,宝|宝さがし,找宝|藏宝,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.name,메인·로비 > 게임 목록 (요트 주사위),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,요트 주사위,Yacht Dice,ヨットダイス,快艇骰子,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.tagline,메인·로비 > 게임 목록 (요트 주사위),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,주사위 5개로 12칸을 채워 점수를 겨뤄요,Fill 12 boxes with five dice and compete on score,サイコロ5個で12マスを埋めて得点を競おう,用5颗骰子填满12格，比拼得分,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.lead,메인·로비 > 게임 목록 (요트 주사위),게임 로비 소개 문장,,200,한 차례에 3번까지 굴려 12가지 족보 중 빈칸 하나에 기록해요. 합계가 가장 높은 사람이 이겨요.,Roll up to 3 times per turn and score in one empty box of 12 categories. Highest total wins.,1ターンに最大3回振り、12種類の役のうち空いている1マスに記録します。合計が最も高い人の勝ち。,每回合最多掷3次，把结果记入12种牌型中的一个空格。总分最高的人获胜。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.players,메인·로비 > 게임 목록 (요트 주사위),인원,,18,2~4명,2–4 players,2〜4人,2~4人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.minutes,메인·로비 > 게임 목록 (요트 주사위),플레이 시간,,18,8~12분,8–12 min,8〜12分,8~12分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.yacht.aliases,메인·로비 > 게임 목록 (요트 주사위),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,요트|요트 다이스|야추|야찌|야추 다이스|yacht,yacht|yacht dice|dice,ヨット|ダイス,快艇|骰子,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.name,메인·로비 > 게임 목록 (세 번 굴리기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,세 번 굴리기,Three Rolls,三回振り,三次掷骰,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.tagline,메인·로비 > 게임 목록 (세 번 굴리기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,주사위를 세 번까지 굴려 합계를 겨뤄요,Roll up to three times and compare totals,サイコロを最大3回振って合計を競おう,最多掷三次骰子，比拼点数总和,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.lead,메인·로비 > 게임 목록 (세 번 굴리기),게임 로비 소개 문장,,200,"제한 시간 안에 주사위 5개를 최대 3번 굴려요. 마음에 드는 눈은 고정하고, 합계가 가장 큰 사람이 이겨요.",Roll five dice up to 3 times within the time limit. Hold the faces you like; the highest total wins.,制限時間内にサイコロ5個を最大3回振ります。気に入った目は固定して、合計が最も大きい人の勝ち。,在限时内最多掷3次5颗骰子。可以锁定满意的点数，总和最大的人获胜。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.players,메인·로비 > 게임 목록 (세 번 굴리기),인원,,18,2~8명,2–8 players,2〜8人,2~8人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.minutes,메인·로비 > 게임 목록 (세 번 굴리기),플레이 시간,,18,1~2분,1–2 min,1〜2分,1~2分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.three-rolls.aliases,메인·로비 > 게임 목록 (세 번 굴리기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,주사위 세 번|주사위 합계|세번굴리기|주사위 굴리기|three rolls|dice,three rolls|dice|roll,サイコロ|三回,骰子|三次,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.name,메인·로비 > 게임 목록 (홀로 작은 수),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,홀로 작은 수,Lowest Unique,最小ユニーク数,唯一最小数,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.tagline,메인·로비 > 게임 목록 (홀로 작은 수),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,혼자만 고른 가장 작은 숫자가 이겨요,The lowest number nobody else picked wins,1人だけが選んだ最も小さい数字の勝ち,只有自己选的最小数字获胜,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.lead,메인·로비 > 게임 목록 (홀로 작은 수),게임 로비 소개 문장,,200,모두 동시에 숫자 하나를 몰래 골라요. 다른 사람과 겹치지 않은 숫자 중 가장 작은 숫자를 고른 사람이 라운드 승자!,"Everyone secretly picks one number at the same time. Of the numbers nobody else chose, the lowest one wins the round!",全員が同時に数字を1つこっそり選びます。他の人と重ならなかった数字のうち最も小さい数字を選んだ人がラウンドの勝者！,所有人同时悄悄选一个数字。在没有和别人重复的数字中，选最小数字的人赢得本回合！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.players,메인·로비 > 게임 목록 (홀로 작은 수),인원,,18,3~12명,3–12 players,3〜12人,3~12人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.minutes,메인·로비 > 게임 목록 (홀로 작은 수),플레이 시간,,18,2~4분,2–4 min,2〜4分,2~4分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.lowest-unique.aliases,메인·로비 > 게임 목록 (홀로 작은 수),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,최저 고유 숫자|작은 수|숫자 심리전|홀로 작은수|lowest unique|unique,lowest unique|unique|lowest,ユニーク|最小,唯一|最小,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.name,메인·로비 > 게임 목록 (도둑잡기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,도둑잡기,Old Maid,ババ抜き,抽鬼牌,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.tagline,메인·로비 > 게임 목록 (도둑잡기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,조커를 마지막까지 들고 있으면 당첨,Whoever holds the Joker at the end is picked,最後までジョーカーを持っていた人が当たり,最后拿着小丑牌的人被选中,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.lead,메인·로비 > 게임 목록 (도둑잡기),게임 로비 소개 문장,,200,다음 사람의 패에서 한 장씩 뽑아 같은 숫자 짝을 내려놓아요. 조커를 끝까지 든 한 명이 당첨!,Draw one card from the next player's hand and discard matching pairs. The one left holding the Joker is picked!,次の人の手札から1枚ずつ引き、同じ数字のペアを捨てます。最後までジョーカーを持っていた1人が当たり！,从下家的手牌里抽一张，把相同数字的对子打出。最后拿着小丑牌的那个人被选中！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.players,메인·로비 > 게임 목록 (도둑잡기),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.minutes,메인·로비 > 게임 목록 (도둑잡기),플레이 시간,,18,2~4분,2–4 min,2〜4分,2~4分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.thief.aliases,메인·로비 > 게임 목록 (도둑잡기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,도둑 잡기|조커 뽑기|올드메이드|old maid,old maid|joker thief|joker,ババ|ジジ抜き|ジョーカー,鬼牌|抓小丑,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.name,메인·로비 > 게임 목록 (다우트),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,다우트,Doubt,ダウト,质疑牌,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.tagline,메인·로비 > 게임 목록 (다우트),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,엎어 낸 카드가 거짓이면 의심해요,Call out facedown cards you think are lies,伏せて出したカードが嘘なら疑おう,怀疑扣着打出的牌是假的,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.lead,메인·로비 > 게임 목록 (다우트),게임 로비 소개 문장,,200,정해진 숫자를 말하며 카드를 엎어서 내요. 거짓말은 해도 되지만 들키면 쌓인 카드를 전부 가져가요. 패를 먼저 다 내면 승리!,"Play cards facedown while naming the required number. Lying is allowed, but if you're caught you take the whole pile. First to empty your hand wins!",決められた数字を宣言しながらカードを伏せて出します。嘘をついてもいいですが、見破られると積まれたカードを全部引き取ります。手札を先に出し切れば勝ち！,说出规定的数字，同时把牌扣着打出。可以说谎，但被识破就要拿走桌上所有的牌。先出完手牌的人获胜！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.players,메인·로비 > 게임 목록 (다우트),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.minutes,메인·로비 > 게임 목록 (다우트),플레이 시간,,18,5~10분,5–10 min,5〜10分,5~10分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.doubt.aliases,메인·로비 > 게임 목록 (다우트),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,거짓말 카드|치트|cheat|bluff,doubt|cheat|bs|i doubt it|bluff,嘘|ブラフ,怀疑|吹牛|抓谎,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.name,메인·로비 > 게임 목록 (빙고),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,빙고,Bingo,ビンゴ,宾果,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.tagline,메인·로비 > 게임 목록 (빙고),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,내 판의 숫자를 지워 먼저 3줄을 만들어요,Cross off your numbers and be first to make 3 lines,自分の盤の数字を消して先に3ラインを作ろう,划掉自己盘上的数字，先连成3条线,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.lead,메인·로비 > 게임 목록 (빙고),게임 로비 소개 문장,,200,"1~25로 나만의 5×5 판을 만들고, 차례대로 숫자를 불러요. 부른 숫자는 모두의 판에서 지워지고 가로·세로·대각선 3줄을 먼저 만들면 승리!","Build your own 5×5 board with 1–25 and take turns calling numbers. Called numbers are crossed off everyone's board; first to make 3 lines (row, column, or diagonal) wins!",1〜25で自分だけの5×5盤を作り、順番に数字を宣言します。宣言した数字は全員の盤から消え、縦・横・斜めで先に3ラインを作った人の勝ち！,用1~25排出自己的5×5盘，轮流报数字。报出的数字会在所有人的盘上划掉，先连成横、竖、斜共3条线的人获胜！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.players,메인·로비 > 게임 목록 (빙고),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.minutes,메인·로비 > 게임 목록 (빙고),플레이 시간,,18,3~6분,3–6 min,3〜6分,3~6分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.bingo.aliases,메인·로비 > 게임 목록 (빙고),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,bingo,bingo,ビンゴ,宾果,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.name,메인·로비 > 게임 목록 (사선 결투),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,사선 결투,Line Duel,射線決闘,射线对决,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.tagline,메인·로비 > 게임 목록 (사선 결투),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,몰래 정한 위치와 방향으로 사선을 쏴요,Fire along a secretly chosen position and direction,こっそり決めた位置と向きで射線を撃とう,按悄悄选好的位置和方向射出射线,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.lead,메인·로비 > 게임 목록 (사선 결투),게임 로비 소개 문장,,200,"모두 동시에 판 위의 위치 하나와 방향 하나를 몰래 골라요. 공개하면 사선 위에 서 있던 사람이 탈락하고, 마지막까지 남은 사람이 이겨요!","Everyone secretly picks one position on the board and one direction. When revealed, anyone standing on a shot line is out; the last one standing wins!",全員が同時に盤上の位置1つと向き1つをこっそり選びます。公開すると射線上にいた人は脱落し、最後まで残った人の勝ち！,所有人同时悄悄选盘上的一个位置和一个方向。公布后，站在射线上的人被淘汰，留到最后的人获胜！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.players,메인·로비 > 게임 목록 (사선 결투),인원,,18,2~8명,2–8 players,2〜8人,2~8人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.minutes,메인·로비 > 게임 목록 (사선 결투),플레이 시간,,18,3~6분,3–6 min,3〜6分,3~6分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.duel.aliases,메인·로비 > 게임 목록 (사선 결투),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,결투|사선|사격|레이저|방향 맞히기|duel|line of fire,line duel|duel|laser,決闘|レーザー,决斗|激光,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.name,메인·로비 > 게임 목록 (높낮이 맞히기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,높낮이 맞히기,Higher or Lower,ハイ＆ロー,猜高低,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.tagline,메인·로비 > 게임 목록 (높낮이 맞히기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,다음 카드가 높을지 낮을지 길게 이어 맞혀요,Guess higher or lower and build the longest streak,次のカードが高いか低いかを連続で当てよう,连续猜中下一张牌是高还是低,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.lead,메인·로비 > 게임 목록 (높낮이 맞히기),게임 로비 소개 문장,,200,"모두 같은 순서의 카드를 각자 풀어요. 다음 카드가 높은지 낮은지 맞히고, 가장 길게 이어 맞힌 사람이 이겨요!",Everyone plays through the same card order on their own. Guess whether the next card is higher or lower; the longest streak wins!,全員が同じ順番のカードをそれぞれ進めます。次のカードが高いか低いかを当て、最も長く連続で当てた人の勝ち！,所有人各自翻同样顺序的牌。猜下一张牌比上一张高还是低，连续猜中最长的人获胜！,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.players,메인·로비 > 게임 목록 (높낮이 맞히기),인원,,18,2~8명,2–8 players,2〜8人,2~8人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.minutes,메인·로비 > 게임 목록 (높낮이 맞히기),플레이 시간,,18,1~5분,1–5 min,1〜5分,1~5分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.highlow.aliases,메인·로비 > 게임 목록 (높낮이 맞히기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,높낮이|하이로우|카드 맞히기|다음 카드|연속 맞히기|highlow|higher lower,higher or lower|high low|higher lower|highlow,ハイロー|大小,高低|猜牌,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.name,메인·로비 > 게임 목록 (장애물 달리기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,장애물 달리기,Obstacle Runner,障害物ランナー,障碍跑酷,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.tagline,메인·로비 > 게임 목록 (장애물 달리기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,장애물을 뛰어넘어 가장 멀리 달려요,Jump the obstacles and run the farthest,障害物を飛び越えて一番遠くまで走ろう,跳过障碍，跑得最远,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.lead,메인·로비 > 게임 목록 (장애물 달리기),게임 로비 소개 문장,,200,"탭해서 점프! 모두 같은 코스를 함께 달려요. 부딪히면 끝이고, 가장 멀리 간 사람이 이겨요.",Tap to jump! Everyone runs the same course together. Hit an obstacle and you're done; whoever goes farthest wins.,タップでジャンプ！全員が同じコースを一緒に走ります。ぶつかったら終わり、一番遠くまで行った人の勝ち。,点击跳跃！大家一起跑同一条赛道。撞上就结束，跑得最远的人获胜。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.players,메인·로비 > 게임 목록 (장애물 달리기),인원,,18,2~8명,2–8 players,2〜8人,2~8人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.minutes,메인·로비 > 게임 목록 (장애물 달리기),플레이 시간,,18,1~2분,1–2 min,1〜2分,1~2分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.runner.aliases,메인·로비 > 게임 목록 (장애물 달리기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,러너|달리기|점프|런|runner|run,runner|run|jump,ラン|ジャンプ,跑酷|跳跃,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.name,메인·로비 > 게임 목록 (탑 쌓기),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,탑 쌓기,Tower Stack,タワー積み,堆塔,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.tagline,메인·로비 > 게임 목록 (탑 쌓기),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,움직이는 블록을 맞춰 가장 높이 쌓아요,Line up the moving block and stack the highest,動くブロックを合わせて一番高く積もう,对准移动的方块，叠得最高,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.lead,메인·로비 > 게임 목록 (탑 쌓기),게임 로비 소개 문장,,200,"탭해서 블록을 놓아요! 어긋난 부분은 잘려 나가고, 한 층도 못 걸치면 끝이에요. 가장 높이 쌓은 사람이 이겨요.","Tap to drop the block! Overhanging parts are cut off, and if you miss the tower entirely it's over. The highest tower wins.",タップでブロックを置こう！はみ出した部分は切り落とされ、1段も重ならなければ終了です。一番高く積んだ人の勝ち。,点击放下方块！错位的部分会被切掉，一层都没叠上就结束。叠得最高的人获胜。,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.players,메인·로비 > 게임 목록 (탑 쌓기),인원,,18,2~8명,2–8 players,2〜8人,2~8人,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.minutes,메인·로비 > 게임 목록 (탑 쌓기),플레이 시간,,18,1~2분,1–2 min,1〜2分,1~2分钟,draft,draft,draft,src/games/catalogText.ts:8
+catalog.tower.aliases,메인·로비 > 게임 목록 (탑 쌓기),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,쌓기|블록 쌓기|타워|tower,tower|stack|blocks,タワー|積み|ブロック,叠高|积木,draft,draft,draft,src/games/catalogText.ts:8
+catalog.category.party,메인 > 카테고리 칩,,,10,파티,Party,パーティー,派对,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+catalog.category.challenge,메인 > 카테고리 칩,,,10,챌린지,Challenge,チャレンジ,挑战,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+catalog.category.board,메인 > 카테고리 칩,,,10,보드,Board,ボード,棋盘,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+catalog.category.card,메인 > 카테고리 칩,,,10,카드,Card,カード,卡牌,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+catalog.category.dice,메인 > 카테고리 칩,,,10,주사위,Dice,ダイス,骰子,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+catalog.category.number,메인 > 카테고리 칩,,,10,숫자,Number,数字,数字,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
+site.description,메인 > 머리말 설명,링크 미리보기 설명은 빌드에서 ko 사전을 읽어 한국어로 고정 (명세 1장),,60,링크 하나로 친구와 바로 하는 미니게임.,"Instant minigames with friends, one link away.",リンクひとつで、友だちとすぐ遊べるミニゲーム。,一条链接，立刻和朋友玩迷你游戏。,draft,draft,draft,src/games/catalogText.ts:24

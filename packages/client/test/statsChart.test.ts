@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axisTicks, labelIndexes, longDate, niceStep, shortDate } from '../src/statsChart.js';
 import { httpBase } from '../src/statsApi.js';
-import { CATALOG } from '../src/games/catalog.js';
+import { GAMES as CATALOG } from '../src/games/registry.js';
 import { parseRoute } from '../src/routes.js';
 
 describe('통계 그래프 계산 (docs/specs/stats.md)', () => {

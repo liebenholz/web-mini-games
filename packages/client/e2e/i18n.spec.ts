@@ -68,11 +68,8 @@ test('L1: 영어로 바꾸면 메인·로비·대기실·오류 문구와 봇 �
   await page.goto('/');
   await page.getByTestId('lang-en').click();
   await expect(page.getByTestId('hub-count')).toContainText('games');
-  await expect(
-    page
-      .getByRole('button', { name: "Play Liar's Dice" })
-      .or(page.getByRole('button', { name: /^Play / }).first()),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: "Play Liar's Dice" })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play Old Maid' })).toBeVisible();
 
   await page.goto('/liars-dice');
   await expect(page.getByRole('button', { name: 'Create room' })).toBeVisible();
@@ -89,6 +86,33 @@ test('L1: 영어로 바꾸면 메인·로비·대기실·오류 문구와 봇 �
   await expect(page.locator('.seats .name', { hasText: 'Bot 1' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
   await expect(page.locator('.options h2')).toHaveText('Room options');
+});
+
+test('L4: 언어마다 그 언어의 이름·별칭으로 게임을 찾는다', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wmg.locale', 'en'));
+  await page.goto('/');
+  await page.getByTestId('hub-search').fill('othello');
+  await expect(page.getByTestId('game-reversi')).toBeVisible();
+  await expect(page.getByTestId('game-gomoku')).toHaveCount(0);
+  // 야추는 한국어 전용 별칭이라 영어 화면에서는 찾지 않는다
+  await page.getByTestId('hub-search').fill('야추');
+  await expect(page.getByTestId('game-yacht')).toHaveCount(0);
+
+  await page.getByTestId('lang-ja').click();
+  // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.ja);
+  await page.getByTestId('hub-search').fill('オセロ');
+  await expect(page.getByTestId('game-reversi')).toBeVisible();
+  await page.getByTestId('hub-search').fill('ババ');
+  await expect(page.getByTestId('game-thief')).toBeVisible();
+
+  await page.getByTestId('lang-zh').click();
+  // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+  await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.zh);
+  await page.getByTestId('hub-search').fill('1A2B');
+  await expect(page.getByTestId('game-bulls-and-cows')).toBeVisible();
 });
 
 test('L1: 한국어 화면에서 봇 이름은 서버가 보낸 "봇 N" 그대로다', async ({ page }) => {
@@ -117,5 +141,23 @@ for (const locale of ['en', 'ja', 'zh'] as const) {
       const box = await button.boundingBox();
       if (box) expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
     }
+  });
+}
+
+for (const locale of ['en', 'ja', 'zh'] as const) {
+  test(`L4: ${locale} 메인 카드가 360px에서 가로로 넘치지 않는다`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem('wmg.locale', l), locale);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByTestId('game-liars-dice')).toBeVisible();
+    const over = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cards = [...document.querySelectorAll<HTMLElement>('.game-card')];
+      return {
+        page: root.scrollWidth - root.clientWidth,
+        cards: cards.filter((c) => c.scrollWidth > c.clientWidth + 1).length,
+      };
+    });
+    expect(over).toEqual({ page: 0, cards: 0 });
   });
 }

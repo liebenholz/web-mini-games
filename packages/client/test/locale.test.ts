@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG } from '../src/games/catalog.js';
+import { GAMES as CATALOG } from '../src/games/registry.js';
 import { matchLanguage, nameCollator, parseEnabled, pickLocale } from '../src/i18n/locale.js';
 
 describe('이름 정렬 (다국어 대비)', () => {
