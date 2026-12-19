@@ -5,3 +5,7 @@ packages:
 allowBuilds:
   esbuild: true
   msgpackr-extract: false
+
+# semver ReDoS(Dependabot #5): @pm2/io가 끌어오는 7.5.4를 고친 버전으로 올린다 (같은 7.x)
+overrides:
+  semver@7.5.4: 7.8.6
