@@ -273,10 +273,10 @@ export class TableScene extends Phaser.Scene {
     this.#layer.add(g);
     const label =
       player.isBot && player.nickname.startsWith('봇')
-        ? player.nickname.replace(/\D+/g, '') || '봇'
+        ? player.nickname.replace(/\D+/g, '') || t('common.bot')
         : ([...player.nickname.trim()][0] ?? '?');
-    const t = this.#text(x, y + 1, label, Math.round(r * 0.85), tone.fgCss, 800);
-    if (dim) t.setAlpha(0.5);
+    const txt = this.#text(x, y + 1, label, Math.round(r * 0.85), tone.fgCss, 800);
+    if (dim) txt.setAlpha(0.5);
   }
 
   #drawSeat(

@@ -206,7 +206,7 @@ liars.table.outRank,거짓말쟁이 주사위 > 테이블 > 탈락과 순위,,ra
 liars.table.out,거짓말쟁이 주사위 > 테이블 > 탈락,,,,탈락,,,,,,,src/game/TableScene.ts:474
 liars.table.myTurn,거짓말쟁이 주사위 > 테이블 > 내 차례 라벨,,,,내 차례,,,,,,,src/game/TableScene.ts:517
 liars.table.myDice,거짓말쟁이 주사위 > 테이블 > 내 주사위 라벨,,,,내 주사위,,,,,,,src/game/TableScene.ts:517
-common.bot,거짓말쟁이 주사위 > 공통 > 봇 표시,,,6,봇,,,,,,,src/screens/game.ts:424
+common.bot,거짓말쟁이 주사위 > 공통 > 봇 표시,,,6,봇,,,,,,,src/game/TableScene.ts:276 src/screens/game.ts:424
 balloon.rules.step1.title,풍선 터뜨리기 > 규칙 시트 > 1단계 제목,,,,풍선이 언제 터질지 몰라요,,,,,,,src/games/balloon/rules.ts:7
 balloon.rules.step1.body,풍선 터뜨리기 > 규칙 시트 > 1단계 설명,,,,풍선은 정해진 횟수(인원에 따라 5번부터 인원 × 4 + 12번 사이)에서 터져요. 정확한 횟수는 아무도 몰라요. 화면에는 지금까지 분 횟수와 터질 수 있는 범위만 보여요.,,,,,,,src/games/balloon/rules.ts:7
 balloon.rules.step2.title,풍선 터뜨리기 > 규칙 시트 > 2단계 제목,,,,차례마다 1~3번 불어요,,,,,,,src/games/balloon/rules.ts:9
