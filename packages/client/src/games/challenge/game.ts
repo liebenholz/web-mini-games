@@ -2,7 +2,7 @@ import { challenge } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ChallengePlayerView, ChallengeSession, ChallengeSnapshot } from './session.js';
-import { playerName } from '../../i18n/names.js';
+import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
 /** 캔버스 해상도 배율. 논리 크기를 2배로 그리고 CSS가 가로에 맞춘다 */
@@ -365,7 +365,7 @@ export function mountChallengeGame(
         h(
           'span',
           { class: `avatar tone-${slot(p)}`, 'aria-hidden': 'true' },
-          isMe ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
+          isMe ? t('waiting.metaMe') : initialOf(p),
         ),
         h('span', { class: 'nm' }, nm(p), state ? h('em', {}, state) : null),
         h('span', { class: 'tr' }, fill),
@@ -415,7 +415,7 @@ export function mountChallengeGame(
             h(
               'span',
               { class: `avatar tone-${slot(p)}`, 'aria-hidden': 'true' },
-              p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
+              p.id === snap.me ? t('waiting.metaMe') : initialOf(p),
             ),
             h('span', { class: 'who' }, h('b', {}, nm(p)), h('small', {}, adapter.endText[p.reason] ?? '')),
             h('span', { class: 'sc' }, adapter.unit(p.score)),

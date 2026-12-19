@@ -2,7 +2,7 @@ import { treasure } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { TreasurePlayerView, TreasureSession, TreasureSnapshot } from './session.js';
-import { playerName } from '../../i18n/names.js';
+import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -193,7 +193,7 @@ export function mountTreasureGame(
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : initialOf(p),
           ),
           h('span', { class: 'nm' }, nm(p)),
           tag

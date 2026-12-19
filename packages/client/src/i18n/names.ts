@@ -14,6 +14,11 @@ export function playerName(p: { readonly nickname: string; readonly isBot: boole
   return m ? t('common.botName', { n: m[1] as string }) : p.nickname;
 }
 
+/** 아바타 첫 글자. 봇은 화면 언어의 이름("Bot 2" 등)에서 따서 한국어 "봇"이 다른 언어 화면에 남지 않는다 */
+export function initialOf(p: { readonly nickname: string; readonly isBot: boolean }): string {
+  return [...playerName(p)][0] ?? '';
+}
+
 /**
  * 주어 표시. 한국어는 이름 뒤에 이/가를 붙이고, 조사가 없는 언어는 이름 그대로 쓴다.
  * 문구 시트의 {who} 자리에 넣는다 (한국어 전용 로직은 여기에 가둔다, LC-06).
