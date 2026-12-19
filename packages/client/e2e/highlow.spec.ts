@@ -78,7 +78,8 @@ test('HA-09: 360px에서 카드·높음/낮음·막대가 첫 화면에 있고, 
 test('여러 라운드: 라운드 결과를 거쳐 다음 라운드로 가고 최종 결과가 나온다', async ({ page }) => {
   await startVsBots(page, { rounds: '3' });
   const roundResult = page.getByTestId('hl-round-result');
-  await expect(roundResult.or(page.getByTestId('result'))).toBeVisible({ timeout: 60_000 });
+  // 라운드 결과와 최종 결과가 같은 순간에 DOM에 있을 수 있어 첫 번째만 본다 (엄격 모드 위반 방지)
+  await expect(roundResult.or(page.getByTestId('result')).first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 120_000 });
   await expect(page.getByTestId('result')).toContainText('3라운드');
 });
