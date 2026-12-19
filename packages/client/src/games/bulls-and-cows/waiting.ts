@@ -3,15 +3,18 @@ import { h } from '../../dom.js';
 import { segmented, toggle } from '../../screens/waitingParts.js';
 import { renderWaitingShell } from '../../screens/waitingShell.js';
 import type { BullsOptionsView, BullsSession, BullsSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
 
-const attemptsLabel = (n: bulls.MaxAttempts) => (n === 0 ? '제한 없음' : String(n));
+const attemptsLabel = (n: bulls.MaxAttempts) => (n === 0 ? t('bullsAndCows.waiting.01') : String(n));
 
 /** "3자리 · 시도 10번 · 턴 60초" (옵션 요약) */
 export function optionsSummary(o: BullsOptionsView): string {
   return [
-    `${o.digits}자리`,
-    o.maxAttempts === 0 ? '시도 제한 없음' : `시도 ${o.maxAttempts}번`,
-    `턴 ${o.turnSeconds}초`,
+    t('bullsAndCows.waiting.02', { digits: o.digits }),
+    o.maxAttempts === 0
+      ? t('bullsAndCows.waiting.03')
+      : t('bullsAndCows.waiting.04', { maxAttempts: o.maxAttempts }),
+    t('bullsAndCows.waiting.05', { turnSeconds: o.turnSeconds }),
   ].join(' · ');
 }
 
@@ -41,38 +44,34 @@ export function renderBullsWaiting(
     summary: optionsSummary(o),
     optionControls: [
       segmented(
-        '자릿수',
+        t('bullsAndCows.waiting.06'),
         bulls.DIGIT_CHOICES,
         o.digits,
         isHost,
         (v) => setOptions({ digits: v }),
-        (v) => `${v}자리`,
+        (v) => t('bullsAndCows.waiting.07', { v }),
       ),
       segmented(
-        '시도 제한',
+        t('bullsAndCows.waiting.08'),
         bulls.MAX_ATTEMPT_CHOICES,
         o.maxAttempts,
         isHost,
         (v) => setOptions({ maxAttempts: v }),
         attemptsLabel,
       ),
-      segmented(
-        '턴 제한(초) · 넘기면 그 턴을 넘겨요',
-        bulls.BULLS_TURN_SECONDS_CHOICES,
-        o.turnSeconds,
-        isHost,
-        (v) => setOptions({ turnSeconds: v }),
+      segmented(t('bullsAndCows.waiting.09'), bulls.BULLS_TURN_SECONDS_CHOICES, o.turnSeconds, isHost, (v) =>
+        setOptions({ turnSeconds: v }),
       ),
-      toggle('빈자리 봇으로 채우기', o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
-      toggle('비공개 방', o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
+      toggle(t('waiting.fillBots'), o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
+      toggle(t('waiting.private'), o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
       h(
         'div',
         { class: 'fixed-rules', 'data-testid': 'fixed-rules' },
-        h('b', {}, '규칙'),
-        h('span', {}, '0~9, 숫자 중복 없음 · 맨 앞 0 가능'),
-        h('span', {}, '비밀 숫자는 60초 안에 (못 정하면 무작위)'),
-        h('span', {}, '선공이 맞히면 후공에게 마지막 기회'),
-        h('span', {}, '3자리 1S 2B · OUT / 4자리 1B 2C · 0B 0C'),
+        h('b', {}, t('bullsAndCows.waiting.10')),
+        h('span', {}, t('bullsAndCows.waiting.11')),
+        h('span', {}, t('bullsAndCows.waiting.12')),
+        h('span', {}, t('bullsAndCows.waiting.13')),
+        h('span', {}, t('bullsAndCows.waiting.14')),
       ),
     ],
     onLeave,

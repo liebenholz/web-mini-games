@@ -2,6 +2,8 @@ import { yacht } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { dieSvg, icons } from '../../icons.js';
 import type { YachtPlayerView, YachtSession, YachtSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
 const FLASH_MS = 3500;
@@ -11,6 +13,25 @@ const ROLL_ANIM_MS = 450;
  * 요트 주사위 게임 화면 (yacht.md 8장, 시안 2026-11-28).
  * 키보드: 1~5 = 그 주사위 고정/해제, R = 굴리기, ↑↓ = 칸 선택, Enter 또는 Space = 기록
  */
+const CAT_KEYS = [
+  () => t('yacht.cat.0'),
+  () => t('yacht.cat.1'),
+  () => t('yacht.cat.2'),
+  () => t('yacht.cat.3'),
+  () => t('yacht.cat.4'),
+  () => t('yacht.cat.5'),
+  () => t('yacht.cat.6'),
+  () => t('yacht.cat.7'),
+  () => t('yacht.cat.8'),
+  () => t('yacht.cat.9'),
+  () => t('yacht.cat.10'),
+  () => t('yacht.cat.11'),
+] as const;
+const catName = (cat: number): string => CAT_KEYS[cat]?.() ?? '';
+
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit: () => void): () => void {
   let snap: YachtSnapshot = session.snapshot;
   let raf = 0;
@@ -21,10 +42,15 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
   let lastRollNo = 0;
   let rollingUntil = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('yacht.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -41,7 +67,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
   }
 
   function nameOf(id: string): string {
-    return snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+    return nm(snap.view.players.find((p) => p.id === id));
   }
 
   function myTurn(): boolean {
@@ -121,10 +147,11 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
     const list = seated();
     return h(
       'div',
-      { class: `yt-players n${list.length}`, 'aria-label': '참가자' },
+      { class: `yt-players n${list.length}`, 'aria-label': t('waiting.players') },
       ...list.map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot ? t('party.tagBotTook') : !p.connected ? t('party.tagOffline') : '';
         return h(
           'div',
           {
@@ -134,10 +161,10 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
-          tag ? h('span', { class: `ud-tag${tag === '끊김' ? ' off' : ''}` }, tag) : null,
+          h('span', { class: 'nm' }, nm(p)),
+          tag ? h('span', { class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}` }, tag) : null,
           h('span', { class: 'tot', 'data-testid': 'yt-total' }, String(p.total)),
           active ? h('span', { class: 't', 'data-timer': '' }, h('i')) : null,
         );
@@ -147,7 +174,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
 
   function noteView(): HTMLElement | null {
     const v = snap.view;
-    if (v.phase === 'STARTING') return h('div', { class: 'yt-note', role: 'status' }, '곧 시작합니다');
+    if (v.phase === 'STARTING') return h('div', { class: 'yt-note', role: 'status' }, t('party.starting'));
     const f = snap.flash;
     const now = Date.now();
     if (f && now - f.at < FLASH_MS) {
@@ -156,14 +183,18 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           'div',
           { class: 'yt-note bot', role: 'status' },
           svg(icons.robot),
-          me()?.autopilot
-            ? '봇이 대신 기록하고 있어요. 직접 누르면 돌려받아요'
-            : '시간이 지나 대신 기록했어요. 한 번 더 지나면 봇이 이어서 해요',
+          me()?.autopilot ? t('yacht.game.02') : t('yacht.game.03'),
         );
       return h(
         'div',
         { class: 'yt-note', role: 'status' },
-        `${nameOf(f.playerId)} · ${yacht.CATEGORY_NAMES[f.category] ?? ''} ${f.points}점${f.isAuto ? ' (대신)' : ''}`,
+        f.isAuto
+          ? t('yacht.note.scoredAuto', {
+              name: nameOf(f.playerId),
+              cat: catName(f.category),
+              points: f.points,
+            })
+          : t('yacht.note.scored', { name: nameOf(f.playerId), cat: catName(f.category), points: f.points }),
       );
     }
     const n = snap.notice;
@@ -174,18 +205,17 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           'div',
           { class: 'yt-note bot', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('yacht.game.04', { nickname: nm(n) }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'yt-note off', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김`,
+          t('yacht.game.05', { nickname: nm(n) }),
         );
     }
-    if (myTurn() && !hasRolled())
-      return h('div', { class: 'yt-note', role: 'status' }, '내 차례예요. 주사위를 굴려요');
+    if (myTurn() && !hasRolled()) return h('div', { class: 'yt-note', role: 'status' }, t('yacht.game.06'));
     return null;
   }
 
@@ -206,18 +236,22 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           type: 'button',
           disabled: !canToggle(),
           'aria-pressed': mine && hasRolled() ? String(held) : null,
-          'aria-label': rolled ? `${i + 1}번 주사위 ${value}${held ? ', 고정됨' : ''}` : `${i + 1}번 주사위`,
+          'aria-label': rolled
+            ? held
+              ? t('yacht.aria.dieHeld', { i: i + 1, value: value ?? 0 })
+              : t('yacht.aria.die', { i: i + 1, value: value ?? 0 })
+            : t('yacht.game.07', { i: i + 1 }),
           'data-testid': `yt-die-${i}`,
         },
         face,
-        held ? h('span', { class: 'hold' }, '고정') : null,
+        held ? h('span', { class: 'hold' }, t('yacht.game.08')) : null,
       );
       btn.addEventListener('click', () => toggleDie(i));
       return btn;
     });
     return h(
       'section',
-      { class: 'yt-tray', 'aria-label': '주사위' },
+      { class: 'yt-tray', 'aria-label': t('yacht.game.09') },
       h('div', { class: 'yt-dice' }, ...dice),
       comboView(),
       controlsView(),
@@ -236,12 +270,12 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
       pts: yacht.scoreCategory(v.dice, cat),
       done: done(cat),
     }));
-    const who = mine ? '' : `${nameOf(v.currentTurn)} 님: `;
+    const who = mine ? '' : t('yacht.game.10', { currentTurn: nameOf(v.currentTurn) });
     if (made.length === 0)
       return h(
         'p',
         { class: 'yt-combo none', role: 'status', 'data-testid': 'yt-combo' },
-        `${who}만들어진 족보가 없어요`,
+        t('yacht.game.11', { who }),
       );
     return h(
       'p',
@@ -249,10 +283,10 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
       who,
       ...made.flatMap((m, i) => [
         i > 0 ? ' · ' : '',
-        h('b', {}, yacht.CATEGORY_NAMES[m.cat] ?? ''),
-        ` ${m.pts}점${m.done ? ' (이미 기록함)' : ''}`,
+        h('b', {}, catName(m.cat)),
+        m.done ? t('yacht.combo.ptsDone', { pts: m.pts }) : t('yacht.combo.pts', { pts: m.pts }),
       ]),
-      ' 달성!',
+      t('yacht.game.12'),
     );
   }
 
@@ -270,23 +304,27 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           ? h(
               'span',
               {},
-              h('b', {}, current?.nickname ?? ''),
-              ' 님 차례',
+              h('b', {}, nm(current)),
+              t('yacht.game.13'),
               h('br'),
               h(
                 'span',
                 { class: 'hint' },
-                ahead > 0 ? `내 차례는 ${ahead}명 뒤` : m && m.seat >= 0 ? '' : '관전 중',
+                ahead > 0 ? t('yacht.game.14', { ahead }) : m && m.seat >= 0 ? '' : t('party.spectating'),
               ),
             )
-          : h('span', {}, '준비하는 중이에요'),
+          : h('span', {}, t('yacht.game.15')),
       );
     }
     const left = rollsLeft();
     const btn = h(
       'button',
       { class: 'btn btn-primary', type: 'button', disabled: !canRoll(), 'data-testid': 'yt-roll' },
-      left === 0 ? '굴리기 끝' : hasRolled() ? `다시 굴리기 (${left}번 남음)` : `굴리기 (${left}번 남음)`,
+      left === 0
+        ? t('yacht.game.16')
+        : hasRolled()
+          ? t('yacht.game.17', { left })
+          : t('yacht.game.18', { left }),
     );
     btn.addEventListener('click', roll);
     const pips = h(
@@ -312,7 +350,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
             type: 'button',
             class: `${sel === cat ? 'sel' : ''}${pts === 0 ? ' zero' : ''}`,
             'aria-pressed': String(sel === cat),
-            'aria-label': `${yacht.CATEGORY_NAMES[cat]} ${pts}점`,
+            'aria-label': t('yacht.game.19', { cat: catName(cat), pts }),
             'data-testid': `yt-cell-${cat}`,
           },
           // 0점 미리보기는 비워 둔다: 기록한 0과 구분하기 위해 (아직 기록 안 한 칸은 공란)
@@ -327,17 +365,12 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
       return h('td', { class: isMe ? 'me' : '' }, '');
     };
     const row = (cat: number) =>
-      h(
-        'tr',
-        {},
-        h('th', { class: 'lab', scope: 'row' }, yacht.CATEGORY_NAMES[cat] ?? ''),
-        ...players.map((p) => cell(p, cat)),
-      );
+      h('tr', {}, h('th', { class: 'lab', scope: 'row' }, catName(cat)), ...players.map((p) => cell(p, cat)));
     const upper = Array.from({ length: 6 }, (_, c) => c);
     const lower = Array.from({ length: 6 }, (_, c) => c + 6);
     return h(
       'section',
-      { class: 'yt-sheet', 'aria-label': '점수표' },
+      { class: 'yt-sheet', 'aria-label': t('yacht.game.20') },
       h(
         'table',
         {},
@@ -352,7 +385,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
               h(
                 'th',
                 { class: p.id === snap.me ? 'me' : '', scope: 'col' },
-                p.id === snap.me ? '나' : p.nickname,
+                p.id === snap.me ? t('waiting.metaMe') : nm(p),
               ),
             ),
           ),
@@ -364,13 +397,17 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           h(
             'tr',
             { class: 'sum' },
-            h('th', { class: 'lab', scope: 'row' }, `위쪽 ${yacht.BONUS_THRESHOLD}↑`),
+            h(
+              'th',
+              { class: 'lab', scope: 'row' },
+              t('yacht.game.21', { BONUS_THRESHOLD: yacht.BONUS_THRESHOLD }),
+            ),
             ...players.map((p) => h('td', { class: p.id === snap.me ? 'me' : '' }, `${p.upperSum}`)),
           ),
           h(
             'tr',
             { class: 'sum' },
-            h('th', { class: 'lab', scope: 'row' }, `보너스 +${yacht.BONUS_POINTS}`),
+            h('th', { class: 'lab', scope: 'row' }, t('yacht.game.22', { BONUS_POINTS: yacht.BONUS_POINTS })),
             ...players.map((p) =>
               h(
                 'td',
@@ -383,7 +420,7 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
           h(
             'tr',
             { class: 'total' },
-            h('th', { class: 'lab', scope: 'row' }, '합계'),
+            h('th', { class: 'lab', scope: 'row' }, t('yacht.game.23')),
             ...players.map((p) => h('td', { class: p.id === snap.me ? 'me' : '' }, String(p.total))),
           ),
         ),
@@ -395,12 +432,14 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
   function dockView(): HTMLElement | null {
     const m = me();
     if (!m || !myTurn() || !hasRolled()) return null;
-    let label = '기록할 칸을 골라요';
+    let label = t('yacht.game.24');
     if (sel !== null) {
       const pts = points(sel);
       const reach =
         sel < 6 && m.upperSum < yacht.BONUS_THRESHOLD && m.upperSum + pts >= yacht.BONUS_THRESHOLD;
-      label = `${yacht.CATEGORY_NAMES[sel]}에 ${pts}점 기록${reach ? ` (보너스 +${yacht.BONUS_POINTS}!)` : ''}`;
+      label = reach
+        ? t('yacht.btn.recordBonus', { cat: catName(sel), pts, bonus: yacht.BONUS_POINTS })
+        : t('yacht.btn.record', { cat: catName(sel), pts });
     }
     const b = h(
       'button',
@@ -424,10 +463,11 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
       .sort((a, b) => a.rank - b.rank || a.p.seat - b.p.seat);
     const mine = rows.find((r) => r.p.id === snap.me);
     const joint = (r: number) => rows.filter((x) => x.rank === r).length > 1;
-    const label = (r: number) => `${joint(r) ? '공동 ' : ''}${r}위`;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const label = (r: number) =>
+      joint(r) ? t('yacht.rank.joint', { rank: r }) : t('yacht.rank.single', { rank: r });
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const top = rows[0];
     return h(
@@ -439,21 +479,29 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
         h(
           'p',
           { class: 't' },
-          mine ? label(mine.rank) : `${top?.p.nickname ?? ''} 님 ${top ? label(top.rank) : ''}`,
+          mine
+            ? label(mine.rank)
+            : t('yacht.game.25', { nickname: nm(top?.p), rank: top ? label(top.rank) : '' }),
         ),
-        mine ? h('p', { class: 's' }, `합계 ${mine.p.total}점`) : null,
+        mine ? h('p', { class: 's' }, t('yacht.game.26', { total: mine.p.total })) : null,
       ),
       h(
         'section',
-        { class: 'yt-rank', 'aria-label': '순위' },
+        { class: 'yt-rank', 'aria-label': t('yacht.game.27') },
         ...rows.map((r) =>
           h(
             'div',
             { class: `row${r.rank === 1 ? ' first' : ''}` },
             h('span', { class: 'no' }, String(r.rank)),
-            h('span', { class: 'nm' }, r.p.id === snap.me ? `${r.p.nickname} (나)` : r.p.nickname),
-            r.rank === 1 ? h('span', { class: 'tag' }, joint(1) ? '공동 1위' : '1위') : null,
-            h('span', { class: 'pt' }, `${r.p.total}점`),
+            h(
+              'span',
+              { class: 'nm' },
+              r.p.id === snap.me ? t('yacht.game.28', { nickname: nm(r.p) }) : nm(r.p),
+            ),
+            r.rank === 1
+              ? h('span', { class: 'tag' }, joint(1) ? t('yacht.game.29') : t('yacht.game.30'))
+              : null,
+            h('span', { class: 'pt' }, t('yacht.game.31', { total: r.p.total })),
           ),
         ),
       ),
@@ -477,7 +525,10 @@ export function mountYachtGame(root: HTMLElement, session: YachtSession, onExit:
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
     count.textContent =
       v.phase === 'PLAYING'
-        ? `${Math.floor(v.turnsDone / Math.max(1, seated().length)) + 1}/${yacht.CATEGORY_COUNT}라운드`
+        ? t('yacht.game.32', {
+            seated: Math.floor(v.turnsDone / Math.max(1, seated().length)) + 1,
+            CATEGORY_COUNT: yacht.CATEGORY_COUNT,
+          })
         : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'yt-col over';
