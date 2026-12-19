@@ -2,6 +2,8 @@ import { balloon } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { BalloonPlayerView, BalloonSession, BalloonSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
+import { playerName } from '../../i18n/names.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const URGENT_MS = 5000;
@@ -77,15 +79,15 @@ function popSvg(): SVGElement {
     p.setAttribute('stroke-linecap', 'round');
     node.append(p);
   }
-  const t = document.createElementNS(NS, 'text');
-  t.setAttribute('x', '120');
-  t.setAttribute('y', '108');
-  t.setAttribute('text-anchor', 'middle');
-  t.setAttribute('font-size', '30');
-  t.setAttribute('font-weight', '800');
-  t.setAttribute('fill', 'var(--danger)');
-  t.textContent = '펑!';
-  node.append(t);
+  const label = document.createElementNS(NS, 'text');
+  label.setAttribute('x', '120');
+  label.setAttribute('y', '108');
+  label.setAttribute('text-anchor', 'middle');
+  label.setAttribute('font-size', '30');
+  label.setAttribute('font-weight', '800');
+  label.setAttribute('fill', 'var(--danger)');
+  label.textContent = t('balloon.pop');
+  node.append(label);
   return node;
 }
 
@@ -97,10 +99,15 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
   let snap: BalloonSnapshot = session.snapshot;
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('balloon.leaveConfirm'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -117,7 +124,8 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
   }
 
   function nameOf(id: string): string {
-    return snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+    const found = snap.view.players.find((p) => p.id === id);
+    return found ? playerName(found) : '';
   }
 
   function myTurn(): boolean {
@@ -158,11 +166,11 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
       'div',
       {
         class: `ud-players${seated().length > 6 ? ' ten' : ''}${seated().length > 10 ? ' twelve' : ''}`,
-        'aria-label': '참가자',
+        'aria-label': t('party.players'),
       },
       ...seated().map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag = p.replaced || p.autopilot ? 'took' : p.isBot ? 'bot' : !p.connected ? 'off' : '';
         return h(
           'div',
           {
@@ -172,14 +180,18 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('party.me') : ([...playerName(p)][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
+          h('span', { class: 'nm' }, playerName(p)),
           tag
             ? h(
                 'span',
-                { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
-                tag,
+                { class: `ud-tag${tag === 'off' ? ' off' : ''}${tag === 'bot' ? ' plain' : ''}` },
+                tag === 'took'
+                  ? t('party.tagBotTook')
+                  : tag === 'bot'
+                    ? t('party.tagBot')
+                    : t('party.tagOffline'),
               )
             : null,
           active ? h('span', { class: 'ud-t', 'data-timer': '' }, h('i')) : null,
@@ -193,19 +205,19 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
     const safe = Math.min(100, (v.total / Math.max(1, v.maxPops)) * 100);
     return h(
       'section',
-      { class: 'bl-stage', 'aria-label': `풍선, 지금까지 ${v.total}번 불었어요` },
+      { class: 'bl-stage', 'aria-label': t('balloon.stage.aria', { n: v.total }) },
       h(
         'div',
         { class: 'lab' },
-        h('span', {}, '풍선'),
-        h('span', {}, `${balloon.MIN_THRESHOLD}~${v.maxPops}번 사이에서 터져요`),
+        h('span', {}, t('balloon.stage.title')),
+        h('span', {}, t('balloon.stage.range', { min: balloon.MIN_THRESHOLD, max: v.maxPops })),
       ),
       h('div', { class: 'bl-air', key: String(v.total) }, balloonSvg(v.total, v.maxPops)),
       h(
         'div',
         { class: 'bl-count', 'data-testid': 'bl-total' },
         String(v.total),
-        h('small', {}, '번 불었어요'),
+        h('small', {}, t('balloon.stage.pumped')),
       ),
       h(
         'div',
@@ -217,8 +229,8 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
         'p',
         { class: 'bl-range' },
         ...(v.total >= balloon.MIN_THRESHOLD
-          ? ['지금부터는 ', h('b', {}, '언제든 터질 수 있어요')]
-          : [`아직은 터지지 않아요 (${balloon.MIN_THRESHOLD}번부터 터질 수 있어요)`]),
+          ? [t('balloon.stage.anytimeLead'), h('b', {}, t('balloon.stage.anytime'))]
+          : [t('balloon.stage.safe', { min: balloon.MIN_THRESHOLD })]),
       ),
     );
   }
@@ -226,7 +238,7 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
   function dots(n: number): HTMLElement {
     return h(
       'div',
-      { class: 'bl-dots', 'aria-label': `이번 차례 ${n}번` },
+      { class: 'bl-dots', 'aria-label': t('balloon.dots', { n }) },
       ...[0, 1, 2].map((i) => h('i', { class: i < n ? 'on' : '' })),
     );
   }
@@ -238,7 +250,7 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
       const current = v.players.find((p) => p.id === v.currentTurn);
       const n = seated().length;
       const ahead = m && current ? (m.seat - current.seat + n) % n : -1;
-      const sub = !m || m.seat < 0 || ahead < 0 ? '관전 중' : `내 차례는 ${ahead}명 뒤`;
+      const sub = !m || m.seat < 0 || ahead < 0 ? t('party.spectating') : t('party.ahead', { n: ahead });
       return h(
         'div',
         { class: 'ud-wait bl-wait', role: 'status' },
@@ -246,10 +258,10 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
           'div',
           {},
           v.phase === 'STARTING'
-            ? h('b', {}, '곧 시작합니다')
-            : h('span', {}, h('b', {}, current?.nickname ?? ''), ' 님이 부는 중'),
+            ? h('b', {}, t('party.starting'))
+            : h('span', {}, h('b', {}, current ? playerName(current) : ''), t('balloon.blowing')),
           h('br'),
-          h('span', { class: 'hint' }, v.phase === 'STARTING' ? '풍선을 준비하는 중이에요' : sub),
+          h('span', { class: 'hint' }, v.phase === 'STARTING' ? t('balloon.preparing') : sub),
         ),
       );
     }
@@ -257,13 +269,13 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
     const pumpBtn = h(
       'button',
       { class: 'btn btn-primary bl-pump', type: 'button', disabled: !canPump(), 'data-testid': 'bl-pump' },
-      `바람 넣기 (${left}번 남음)`,
+      t('balloon.pump', { left }),
     );
     pumpBtn.addEventListener('click', pump);
     const endBtn = h(
       'button',
       { class: 'btn', type: 'button', disabled: !canEnd(), 'data-testid': 'bl-end' },
-      '넘기기',
+      t('balloon.pass'),
     );
     endBtn.addEventListener('click', endTurn);
     return h('div', { class: 'bl-controls' }, h('div', { class: 'bl-actions' }, pumpBtn, endBtn));
@@ -280,20 +292,14 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
         'div',
         { class: 'ud-flash bot', role: 'status' },
         svg(icons.robot),
-        h(
-          'span',
-          {},
-          m?.autopilot
-            ? '봇이 대신 불고 있어요. 직접 누르면 돌려받아요'
-            : '시간이 지나 대신 불었어요. 한 번 더 지나면 봇이 이어서 해요',
-        ),
+        h('span', {}, m?.autopilot ? t('balloon.flash.botTook') : t('balloon.flash.auto')),
       );
     if (f && now - f.at < FLASH_MS && f.playerId !== snap.me)
       return h(
         'div',
         { class: 'ud-flash up', role: 'status' },
         svg(icons.arrowUp),
-        h('span', {}, `${nameOf(f.playerId)} · ${f.turnPumps}번째 바람을 불었어요`),
+        h('span', {}, t('balloon.flash.pumped', { name: nameOf(f.playerId), n: f.turnPumps })),
       );
     const n = snap.notice;
     if (n && n.playerId !== snap.me) {
@@ -303,14 +309,14 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
           'div',
           { class: 'ud-flash bot', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('party.leftNotice', { name: n.nickname }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'ud-flash off', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김 · 시간이 지나면 대신 불어요`,
+          t('balloon.flash.offline', { name: n.nickname }),
         );
     }
     return null;
@@ -320,25 +326,31 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
     const rows = [...snap.view.history].reverse();
     return h(
       'section',
-      { class: 'ud-log', 'aria-label': '기록' },
-      h('h3', {}, '기록'),
+      { class: 'ud-log', 'aria-label': t('party.logTitle') },
+      h('h3', {}, t('party.logTitle')),
       rows.length === 0
-        ? h('p', { class: 'hint' }, '아직 아무도 불지 않았어요')
+        ? h('p', { class: 'hint' }, t('balloon.log.empty'))
         : h(
             'ol',
             { 'data-testid': 'bl-log' },
-            ...rows.map((t, i) =>
+            ...rows.map((turn, i) =>
               h(
                 'li',
                 { class: `ud-row${i === 0 ? ' fresh' : ''}` },
                 h(
                   'span',
                   { class: 'who' },
-                  t.playerId === snap.me ? `${nameOf(t.playerId)} (나)` : nameOf(t.playerId),
+                  turn.playerId === snap.me
+                    ? t('party.meTag', { name: nameOf(turn.playerId) })
+                    : nameOf(turn.playerId),
                 ),
-                t.isAuto ? h('span', { class: 'ud-auto' }, '대신') : null,
-                h('span', { class: 'n' }, `${t.pumps}번`),
-                h('span', { class: `res ${t.popped ? 'bomb' : 'up'}` }, t.popped ? '펑!' : '넘김'),
+                turn.isAuto ? h('span', { class: 'ud-auto' }, t('party.autoTag')) : null,
+                h('span', { class: 'n' }, t('balloon.log.pumps', { n: turn.pumps })),
+                h(
+                  'span',
+                  { class: `res ${turn.popped ? 'bomb' : 'up'}` },
+                  turn.popped ? t('balloon.log.popped') : t('balloon.log.passed'),
+                ),
               ),
             ),
           ),
@@ -351,43 +363,47 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
     const mine = me();
     const played = Boolean(mine && mine.seat >= 0);
     const hit = v.loserId === snap.me;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const card = hit
       ? h(
           'section',
           { class: 'ud-hit', 'data-testid': 'result' },
           h('div', { class: 'bl-air pop' }, popSvg()),
-          h('div', { class: 'ud-bombnum' }, `${v.threshold}번째`),
-          h('p', { class: 'title' }, '당첨!'),
-          h('p', { class: 'sub' }, `터지는 횟수는 ${v.threshold}번이었어요`),
+          h('div', { class: 'ud-bombnum' }, t('balloon.result.nth', { n: v.threshold })),
+          h('p', { class: 'title' }, t('party.win')),
+          h('p', { class: 'sub' }, t('balloon.result.sub', { n: v.threshold })),
         )
       : h(
           'section',
           { class: 'ud-hit pass', 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 'title' }, played ? '통과!' : `${loser?.nickname ?? ''} 님 당첨`),
+          h(
+            'p',
+            { class: 'title' },
+            played ? t('party.pass') : t('party.winner', { name: loser ? playerName(loser) : '' }),
+          ),
           h(
             'span',
             { class: `avatar tone-${((loser?.seat ?? 0) % 6) + 1}`, 'aria-hidden': 'true' },
-            [...(loser?.nickname ?? '?')][0] ?? '?',
+            [...(loser ? playerName(loser) : '?')][0] ?? '?',
           ),
           h(
             'p',
             { class: 'sub' },
-            h('b', {}, loser?.nickname ?? ''),
-            ' 님 당첨 · 터지는 횟수 ',
+            h('b', {}, loser ? playerName(loser) : ''),
+            t('balloon.result.afterLead'),
             h('b', { class: 'bombtext' }, String(v.threshold)),
-            '번',
+            t('balloon.result.afterTail'),
           ),
         );
     return h(
       'div',
       { class: 'ud-result' },
       card,
-      h('p', { class: 'ud-sum' }, `${v.history.length}차례 · 전체 ${v.threshold}번`),
+      h('p', { class: 'ud-sum' }, t('balloon.result.sum', { turns: v.history.length, total: v.threshold })),
       h('div', { class: 'result-actions' }, leave, again),
       logView(),
     );
@@ -396,7 +412,7 @@ export function mountBalloonGame(root: HTMLElement, session: BalloonSession, onE
   function paint(): void {
     const v = snap.view;
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    count.textContent = v.phase === 'PLAYING' ? `${v.history.length + 1}번째 차례` : '';
+    count.textContent = v.phase === 'PLAYING' ? t('balloon.turnNo', { n: v.history.length + 1 }) : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'ud-body over';
       body.replaceChildren(resultView());
