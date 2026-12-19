@@ -5,6 +5,9 @@ import type { HighlowPlayerView, HighlowSession, HighlowSnapshot } from './sessi
 import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
 
+/** 진행 표시 메시지의 최소 간격 (ms) */
+const MIN_PROGRESS_GAP_MS = 250;
+
 const SUIT_CHAR = ['♠', '♥', '♦', '♣'] as const;
 /** 이어서 진행할 수 있는 최대 지각(틱). 이보다 늦게 화면을 열면 이어서 하지 않고 지켜본다 (RN-13) */
 const LATE_JOIN_TICKS = 30;
@@ -469,7 +472,8 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
       return;
     }
     // RN-14: 표시용 진행 (1초에 한 번, 시간 배율을 따른다). 값은 지금까지의 최장 연속
-    const every = v.tickMs * challenge.TICK_RATE;
+    // 시간 배율이 작은 E2E에서도 서버 제한(초당 10회, E-14)에 걸리지 않게 최소 간격을 둔다
+    const every = Math.max(v.tickMs * challenge.TICK_RATE, MIN_PROGRESS_GAP_MS);
     if (now - lastProgressAt >= every && tick > 0) {
       lastProgressAt = now;
       session.send('progress', { score: run.best });
