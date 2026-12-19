@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CATALOG, SITE } from './src/games/catalog.js';
+import ko from './src/i18n/messages/ko.json' with { type: 'json' };
 import { headersFile } from './src/securityHeaders.js';
 
 /**
@@ -9,6 +10,10 @@ import { headersFile } from './src/securityHeaders.js';
  * 메인은 index.html, 게임은 <게임>.html을 만들어 제목과 설명만 바꾼다.
  * 이미지는 절대 주소여야 해서 배포할 때 SITE_URL(예: https://wmg-play.pages.dev)을 넘긴다.
  */
+/** 링크 미리보기는 정적이라 한국어 사전(시트의 ko 열)으로 고정한다 (명세 1장) */
+const text = (id: string, field: string): string =>
+  (ko as Record<string, string>)[`catalog.${id}.${field}`] ?? '';
+
 function linkPreviews(): Plugin {
   const siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
   const meta = (title: string, description: string, path: string) => {
@@ -35,7 +40,7 @@ function linkPreviews(): Plugin {
     // Vite가 index.html을 만든 뒤에 게임별 HTML을 만든다
     enforce: 'post',
     transformIndexHtml(html) {
-      return html.replace(MARKER, meta(`${SITE.name} · ${SITE.fullName}`, SITE.description, '/'));
+      return html.replace(MARKER, meta(`${SITE.name} · ${SITE.fullName}`, ko['site.description'], '/'));
     },
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
@@ -51,8 +56,8 @@ function linkPreviews(): Plugin {
         const source =
           html.slice(0, start) +
           meta(
-            `${game.name} · ${SITE.name}`,
-            `${game.tagline} · ${game.players} · ${game.minutes}`,
+            `${text(game.id, 'name')} · ${SITE.name}`,
+            `${text(game.id, 'tagline')} · ${text(game.id, 'players')} · ${text(game.id, 'minutes')}`,
             `/${game.id}`,
           ) +
           html.slice(tail);

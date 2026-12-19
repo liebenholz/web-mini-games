@@ -1,4 +1,5 @@
-import { CATEGORY_LABEL, CATEGORY_ORDER, type GameCategory } from '../games/catalog.js';
+import { CATEGORY_ORDER, type GameCategory } from '../games/catalog.js';
+import { categoryLabel } from '../games/catalogText.js';
 
 /**
  * 메인 화면 검색·필터의 순수 계산 (2026-11-28). DOM을 쓰지 않아 단위 테스트가 쉽다.
@@ -80,7 +81,7 @@ export function hubQueryString(query: HubQuery): string {
 /** 한 낱말이 이 게임과 맞는지. 소개와 카테고리는 글자 그대로, 이름과 별칭은 초성·띄어쓰기 무시까지 */
 function wordMatches(g: Searchable, w: string, withAliases: boolean): boolean {
   if (matchesNameLike(g.name, w)) return true;
-  if (normalizeQuery(`${g.tagline} ${CATEGORY_LABEL[g.category]}`).includes(w)) return true;
+  if (normalizeQuery(`${g.tagline} ${categoryLabel(g.category)}`).includes(w)) return true;
   return withAliases && (g.aliases ?? []).some((a) => matchesNameLike(a, w));
 }
 

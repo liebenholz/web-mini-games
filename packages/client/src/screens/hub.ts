@@ -1,5 +1,6 @@
 import { h, svg } from '../dom.js';
-import { CATEGORY_LABEL, CATEGORY_ORDER, SITE } from '../games/catalog.js';
+import { CATEGORY_ORDER, SITE } from '../games/catalog.js';
+import { categoryLabel, siteDescription } from '../games/catalogText.js';
 import type { GameCategory, GameInfo } from '../games/registry.js';
 import { currentLocale, nameCollator, type Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
@@ -167,7 +168,7 @@ export function renderHub(
     const chip = h(
       'button',
       { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-testid': `chip-${key || 'all'}` },
-      key === '' ? t('hub.all') : CATEGORY_LABEL[key],
+      key === '' ? t('hub.all') : categoryLabel(key),
       h('small', {}, String(counts[key])),
     );
     chip.addEventListener('click', () => update({ ...query, c: key === query.c ? '' : key }));
@@ -243,7 +244,7 @@ export function renderHub(
       { class: 'hub-hero' },
       h('p', { class: 'eyebrow' }, SITE.name),
       h('h1', {}, SITE.fullName),
-      h('p', { class: 'muted' }, SITE.description),
+      h('p', { class: 'muted' }, siteDescription()),
     ),
     h('div', { class: 'hub-find' }, box, chips),
     status,
