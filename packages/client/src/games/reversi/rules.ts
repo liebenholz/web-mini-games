@@ -9,7 +9,11 @@ function ruleSteps() {
     { title: t('reversi.rules.step3.title'), body: t('reversi.rules.step3.body'), spec: ['RV-04', 'RV-05'] },
     { title: t('reversi.rules.step4.title'), body: t('reversi.rules.step4.body'), spec: ['RV-06', 'RV-07'] },
     { title: t('reversi.rules.step5.title'), body: t('reversi.rules.step5.body'), spec: ['RV-11', 'RV-12'] },
-    { title: t('reversi.rules.step6.title'), body: t('reversi.rules.step6.body'), spec: ['6장'] },
+    {
+      title: t('reversi.rules.step6.title'),
+      body: t('reversi.rules.step6.body'),
+      spec: [t('reversi.rules.01')],
+    },
   ] as const;
 }
 

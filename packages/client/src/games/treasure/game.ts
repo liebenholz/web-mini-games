@@ -2,6 +2,8 @@ import { treasure } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { TreasurePlayerView, TreasureSession, TreasureSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const N = treasure.GRID_SIZE;
@@ -48,6 +50,9 @@ const clampFree = (v: number) => Math.min(FREE, Math.max(0, Math.round(v)));
  * 보물 찾기 게임 화면 (treasure.md 8장, 시안 2026-11-28). 업다운·풍선과 같은 틀(참가자 칩, 파티 공통 결과).
  * 키보드: 방향키로 칸 이동, Enter로 선택, Space로 확정
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountTreasureGame(
   root: HTMLElement,
   session: TreasureSession,
@@ -67,11 +72,16 @@ export function mountTreasureGame(
   /** 위치 이름: 칸 모드는 "E4", 자유 모드는 이름이 없다 */
   const spotName = (x: number, y: number) => (isFree() ? '' : label(x, y));
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'PICKING' || snap.view.phase === 'REVEAL') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('treasure.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -84,7 +94,7 @@ export function mountTreasureGame(
   }
 
   const seated = () => snap.view.players.filter((p) => p.seat >= 0).sort((a, b) => a.seat - b.seat);
-  const nameOf = (id: string) => snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(snap.view.players.find((p) => p.id === id));
 
   /** 내 현재 선택 (서버가 받은 값, 아니면 방금 누른 값) */
   function myCell(): { x: number; y: number; locked: boolean } | null {
@@ -155,27 +165,43 @@ export function mountTreasureGame(
       'div',
       {
         class: `ud-players${seated().length > 6 ? ' ten' : ''}${seated().length > 10 ? ' twelve' : ''}`,
-        'aria-label': '참가자',
+        'aria-label': t('waiting.players'),
       },
       ...seated().map((p) => {
         const out = picking && v.replay > 0 && !p.inRound;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot
+            ? t('party.tagBotTook')
+            : p.isBot
+              ? t('waiting.metaBot')
+              : !p.connected
+                ? t('party.tagOffline')
+                : '';
         return h(
           'div',
           {
             class: `ud-p${out ? ' pass' : ''}${p.id === snap.me ? ' me' : ''}`,
-            'aria-label': `${p.nickname}${p.locked ? ', 확정함' : ''}${out ? ', 이번에는 쉬어요' : ''}`,
+            'aria-label':
+              p.locked && out
+                ? t('treasure.aria.chipLockedOut', { name: nm(p) })
+                : p.locked
+                  ? t('treasure.aria.chipLocked', { name: nm(p) })
+                  : out
+                    ? t('treasure.aria.chipOut', { name: nm(p) })
+                    : t('treasure.aria.chip', { name: nm(p) }),
           },
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
+          h('span', { class: 'nm' }, nm(p)),
           tag
             ? h(
                 'span',
-                { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
+                {
+                  class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}${tag === t('waiting.metaBot') ? ' plain' : ''}`,
+                },
                 tag,
               )
             : null,
@@ -197,7 +223,7 @@ export function mountTreasureGame(
         const k = `${p.x},${p.y}`;
         byCell.set(k, [...(byCell.get(k) ?? []), p]);
       }
-    const grid = h('div', { class: 'th-grid', role: 'grid', 'aria-label': '보물 찾기 판 9×9' });
+    const grid = h('div', { class: 'th-grid', role: 'grid', 'aria-label': t('treasure.game.02') });
     const enabled = !reveal && canPick();
     for (let y = 0; y < N; y += 1)
       for (let x = 0; x < N; x += 1) {
@@ -213,13 +239,23 @@ export function mountTreasureGame(
           type: 'button',
           disabled: !enabled,
           'data-cell': `${x},${y}`,
-          'aria-label': `${label(x, y)}${isMine ? ', 내 선택' : ''}${isTreasure ? ', 보물' : ''}`,
+          'aria-label':
+            isMine && isTreasure
+              ? t('treasure.aria.cellMineTreasure', { label: label(x, y) })
+              : isMine
+                ? t('treasure.aria.cellMine', { label: label(x, y) })
+                : isTreasure
+                  ? t('treasure.aria.cellTreasure', { label: label(x, y) })
+                  : t('treasure.aria.cell', { label: label(x, y) }),
           'aria-pressed': isMine ? 'true' : null,
         });
         if (isMine) cell.append(h('span', {}, '●'));
         else if (!reveal && x === 0) cell.append(String(y + 1));
         if (isTreasure)
-          cell.append(gemSvg('gem'), h('span', { class: 'th-tlab', 'aria-hidden': 'true' }, '보물'));
+          cell.append(
+            gemSvg('gem'),
+            h('span', { class: 'th-tlab', 'aria-hidden': 'true' }, t('treasure.game.03')),
+          );
         for (const p of picks) {
           const seat = snap.view.players.find((q) => q.id === p.playerId)?.seat ?? 0;
           cell.append(
@@ -229,7 +265,7 @@ export function mountTreasureGame(
                 class: `avatar dot tone-${(seat % 6) + 1}${near.has(p.playerId) ? ' near' : ''}${isTreasure ? ' corner' : ''}`,
                 'aria-hidden': 'true',
               },
-              p.playerId === snap.me ? '나' : ([...nameOf(p.playerId)][0] ?? ''),
+              p.playerId === snap.me ? t('waiting.metaMe') : ([...nameOf(p.playerId)][0] ?? ''),
             ),
           );
         }
@@ -264,8 +300,7 @@ export function mountTreasureGame(
       role: 'group',
       tabindex: enabled ? '0' : null,
       'data-testid': 'th-free',
-      'aria-label':
-        '보물 찾기 판. 눌러서 점을 놓고 끌어서 맞춰요. 방향키로 10씩, Shift와 방향키로 1씩 움직이고 Enter로 놓아요',
+      'aria-label': t('treasure.game.04'),
     });
     const at = (x: number, y: number) => `left:${x / 10}%;top:${y / 10}%`;
     const pt = h('span', { class: 'th-pt', 'aria-hidden': 'true', 'data-testid': 'th-pt' });
@@ -291,7 +326,11 @@ export function mountTreasureGame(
       board.append(
         h(
           'span',
-          { class: 'th-gem', style: at(v.reveal.treasureX, v.reveal.treasureY), 'aria-label': '보물' },
+          {
+            class: 'th-gem',
+            style: at(v.reveal.treasureX, v.reveal.treasureY),
+            'aria-label': t('treasure.game.03'),
+          },
           gemSvg('gem'),
         ),
       );
@@ -305,7 +344,7 @@ export function mountTreasureGame(
               style: at(p.x, p.y),
               'aria-hidden': 'true',
             },
-            p.playerId === snap.me ? '나' : ([...nameOf(p.playerId)][0] ?? ''),
+            p.playerId === snap.me ? t('waiting.metaMe') : ([...nameOf(p.playerId)][0] ?? ''),
           ),
         );
       }
@@ -417,8 +456,10 @@ export function mountTreasureGame(
     const done = inRound.filter((p) => p.locked).length;
     const text =
       v.phase === 'PICKING'
-        ? `${v.replay > 0 ? `재대결 ${v.replay}번째 · ` : ''}고르는 중 · ${done}/${inRound.length} 확정`
-        : '공개';
+        ? v.replay > 0
+          ? t('treasure.head.pickingReplay', { n: v.replay, done, total: inRound.length })
+          : t('treasure.head.picking', { done, total: inRound.length })
+        : t('treasure.game.05');
     return h(
       'div',
       { class: 'th-head' },
@@ -442,27 +483,27 @@ export function mountTreasureGame(
       return h(
         'button',
         { class: 'btn th-confirm', type: 'button', disabled: true },
-        m && m.seat >= 0 ? '이번에는 쉬어요 · 지켜보는 중' : '관전 중',
+        m && m.seat >= 0 ? t('treasure.game.06') : t('party.spectating'),
       );
     }
     if (v.phase !== 'PICKING')
-      return h('button', { class: 'btn th-confirm', type: 'button', disabled: true }, '공개 중…');
+      return h('button', { class: 'btn th-confirm', type: 'button', disabled: true }, t('treasure.game.07'));
     if (mine?.locked)
       return h(
         'button',
         { class: 'btn th-confirm', type: 'button', disabled: true, 'data-testid': 'th-locked' },
-        `확정했어요 · 기다리는 중 (${done}/${inRound.length})`,
+        t('treasure.game.08', { done, inRound: inRound.length }),
       );
     const btn = h(
       'button',
       { class: 'btn btn-primary th-confirm', type: 'button', disabled: !mine, 'data-testid': 'th-confirm' },
       mine
         ? isFree()
-          ? '이 위치로 확정'
-          : `${label(mine.x, mine.y)}로 확정`
+          ? t('treasure.game.09')
+          : t('treasure.game.10', { y: label(mine.x, mine.y) })
         : isFree()
-          ? '판을 눌러 점을 놓아 주세요'
-          : '칸을 골라 주세요',
+          ? t('treasure.game.11')
+          : t('treasure.game.12'),
     );
     btn.addEventListener('click', lockPick);
     return btn;
@@ -483,17 +524,20 @@ export function mountTreasureGame(
           h(
             'span',
             { class: `avatar tone-${(seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.playerId === snap.me ? '나' : ([...nameOf(p.playerId)][0] ?? ''),
+            p.playerId === snap.me ? t('waiting.metaMe') : ([...nameOf(p.playerId)][0] ?? ''),
           ),
           h('span', { class: 'nm' }, nameOf(p.playerId)),
-          p.isAuto ? h('span', { class: 'ud-auto' }, '대신') : null,
+          p.isAuto ? h('span', { class: 'ud-auto' }, t('party.autoTag')) : null,
           isNear && p.distSq === (v.reveal.picks[0]?.distSq ?? -1)
-            ? h('span', { class: 'tag' }, '가장 가까워요')
+            ? h('span', { class: 'tag' }, t('treasure.game.13'))
             : null,
           h(
             'span',
             { class: 'd' },
-            `${spotName(p.x, p.y) ? `${spotName(p.x, p.y)} · ` : ''}${km(p.distSq)}칸`,
+            t('treasure.game.14', {
+              y: spotName(p.x, p.y) ? `${spotName(p.x, p.y)} · ` : '',
+              distSq: km(p.distSq),
+            }),
           ),
         );
       }),
@@ -502,14 +546,10 @@ export function mountTreasureGame(
 
   function noteView(): HTMLElement | null {
     const v = snap.view;
-    const names = (ids: string[]) => ids.map(nameOf).join(' 님과 ');
+    const names = (ids: string[]) => ids.map(nameOf).join(t('treasure.game.15'));
     if (v.phase === 'REVEAL' && v.hasReveal && v.reveal.tie) {
       const ids = v.reveal.near.split(',').filter(Boolean);
-      return h(
-        'div',
-        { class: 'th-note', role: 'status' },
-        `${names(ids)} 님이 같은 거리예요. 새 보물로 다시 고릅니다`,
-      );
+      return h('div', { class: 'th-note', role: 'status' }, t('treasure.game.16', { ids: names(ids) }));
     }
     if (v.phase === 'REVEAL' && v.hasReveal) {
       const win = v.reveal.picks[0];
@@ -517,27 +557,25 @@ export function mountTreasureGame(
         return h(
           'div',
           { class: 'th-note th-won', role: 'status', 'data-testid': 'th-won' },
-          h('b', {}, win.playerId === snap.me ? '내가' : `${nameOf(win.playerId)} 님이`),
-          ` 보물과 가장 가까워요 · ${km(win.distSq)}칸`,
+          h(
+            'b',
+            {},
+            win.playerId === snap.me
+              ? t('treasure.game.17')
+              : t('treasure.game.18', { playerId: nameOf(win.playerId) }),
+          ),
+          t('treasure.game.19', { distSq: km(win.distSq) }),
         );
     }
     if (v.phase === 'PICKING' && v.replay > 0) {
       const ids = seated()
         .filter((p) => p.inRound)
         .map((p) => p.id);
-      return h(
-        'div',
-        { class: 'th-note', role: 'status' },
-        `${names(ids)} 님이 같은 거리였어요. 새 보물로 다시 고릅니다`,
-      );
+      return h('div', { class: 'th-note', role: 'status' }, t('treasure.game.20', { ids: names(ids) }));
     }
     const m = me();
     if (v.phase === 'PICKING' && m?.autopilot)
-      return h(
-        'div',
-        { class: 'th-note', role: 'status' },
-        '못 골라서 봇이 대신 고르고 있어요. 직접 고르면 돌려받아요',
-      );
+      return h('div', { class: 'th-note', role: 'status' }, t('treasure.game.21'));
     return null;
   }
 
@@ -548,9 +586,9 @@ export function mountTreasureGame(
     const played = Boolean(mine && mine.seat >= 0);
     const hit = v.loserId === snap.me;
     const spot = spotName(v.reveal.treasureX, v.reveal.treasureY);
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const maxPick = v.reveal.picks.find((p) => p.playerId === v.loserId);
     const card = hit
@@ -558,23 +596,27 @@ export function mountTreasureGame(
           'section',
           { class: 'th-hit', 'data-testid': 'result' },
           h('div', { class: 'gemb' }, gemSvg('gem')),
-          h('p', { class: 't', style: 'color:var(--danger)' }, '당첨!'),
+          h('p', { class: 't', style: 'color:var(--danger)' }, t('party.win')),
           h(
             'p',
             { class: 's' },
-            `보물${spot ? ` ${spot}` : ''}에 가장 가까이 골랐어요${maxPick ? ` (${km(maxPick.distSq)}칸)` : ''}${v.tieBreak ? ' · 같은 거리라 무작위로 정해졌어요' : ''}`,
+            (spot ? t('treasure.hit.baseSpot', { spot }) : t('treasure.hit.base')) +
+              (maxPick ? t('treasure.hit.dist', { km: km(maxPick.distSq) }) : '') +
+              (v.tieBreak ? t('treasure.hit.tie') : ''),
           ),
         )
       : h(
           'section',
           { class: 'th-hit pass', 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 't' }, played ? '통과!' : `${loser?.nickname ?? ''} 님 당첨`),
+          h('p', { class: 't' }, played ? t('party.pass') : t('treasure.game.22', { nickname: nm(loser) })),
           h(
             'p',
             { class: 's' },
-            h('b', {}, loser?.nickname ?? ''),
-            ` 님이 보물에 가장 가까이 골랐어요${spot ? ` · 보물 ${spot}` : ''}${v.tieBreak ? ' · 무작위로 정해졌어요' : ''}`,
+            h('b', {}, nm(loser)),
+            t('treasure.pass.rest') +
+              (spot ? t('treasure.pass.spot', { spot }) : '') +
+              (v.tieBreak ? t('treasure.pass.tie') : ''),
           ),
         );
     return h(
@@ -582,7 +624,7 @@ export function mountTreasureGame(
       { class: 'ud-result' },
       card,
       h('div', { class: 'result-actions' }, leave, again),
-      h('p', { class: 'ud-sum' }, `${v.replay + 1}번째 단계에서 끝났어요`),
+      h('p', { class: 'ud-sum' }, t('treasure.game.23', { replay: v.replay + 1 })),
       rankView(),
     );
   }
@@ -591,7 +633,11 @@ export function mountTreasureGame(
     const v = snap.view;
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
     count.textContent =
-      v.phase === 'PICKING' ? `${v.replay + 1}번째 선택` : v.phase === 'REVEAL' ? '공개' : '';
+      v.phase === 'PICKING'
+        ? t('treasure.game.24', { replay: v.replay + 1 })
+        : v.phase === 'REVEAL'
+          ? t('treasure.game.05')
+          : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'ud-body over';
       body.replaceChildren(resultView());
@@ -605,7 +651,11 @@ export function mountTreasureGame(
       playersView(),
       noteView() ?? '',
       reveal
-        ? h('div', { class: 'th-head' }, h('div', { class: 'th-lab' }, h('span', {}, '공개'), h('span', {})))
+        ? h(
+            'div',
+            { class: 'th-head' },
+            h('div', { class: 'th-lab' }, h('span', {}, t('treasure.game.05')), h('span', {})),
+          )
         : headView(),
       boardView(reveal),
       reveal ? rankView() : confirmView(),
@@ -623,7 +673,7 @@ export function mountTreasureGame(
       const left = Math.max(0, v.deadline - session.serverNow());
       timer.style.transform = `scaleX(${Math.min(1, left / (v.options.pickSeconds * 1000))})`;
       timer.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('treasure.game.25', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }
