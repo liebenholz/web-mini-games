@@ -1,6 +1,8 @@
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { LowestUniquePlayerView, LowestUniqueSession, LowestUniqueSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
+import { playerName } from '../../i18n/names.js';
 
 const URGENT_MS = 5000;
 
@@ -8,6 +10,9 @@ const URGENT_MS = 5000;
  * 홀로 작은 수 게임 화면 (lowest-unique.md 7장, 시안 2026-12-01). 참가자 칩은 업다운(ud-*), 타이머는 보물 찾기(th-*)를 같이 쓴다.
  * 키보드: ←→로 숫자 이동, Space로 선택, Enter로 확정
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountLowestUniqueGame(
   root: HTMLElement,
   session: LowestUniqueSession,
@@ -19,11 +24,16 @@ export function mountLowestUniqueGame(
   let cursor = 1;
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'CHOOSING' || snap.view.phase === 'REVEAL') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('lowestUnique.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -35,14 +45,14 @@ export function mountLowestUniqueGame(
     return snap.view.players.find((p) => p.id === snap.me);
   }
   const seated = () => snap.view.players.filter((p) => p.seat >= 0).sort((a, b) => a.seat - b.seat);
-  const nameOf = (id: string) => snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(snap.view.players.find((p) => p.id === id));
   const seatOf = (id: string) => snap.view.players.find((p) => p.id === id)?.seat ?? 0;
-  const initial = (id: string) => (id === snap.me ? '나' : ([...nameOf(id)][0] ?? ''));
+  const initial = (id: string) => (id === snap.me ? t('waiting.metaMe') : ([...nameOf(id)][0] ?? ''));
   const roundText = () => {
     const v = snap.view;
     return v.suddenDeath > 0
-      ? `서든데스${v.suddenDeath > 1 ? ` ${v.suddenDeath}` : ''}`
-      : `${v.round} / ${v.options.rounds}라운드`;
+      ? t('lowestUnique.game.02', { suddenDeath: v.suddenDeath > 1 ? ` ${v.suddenDeath}` : '' })
+      : t('lowestUnique.game.03', { v: v.round, rounds: v.options.rounds });
   };
 
   /** 서버가 받아 둔 내 확정 숫자 */
@@ -100,9 +110,16 @@ export function mountLowestUniqueGame(
     const choosing = v.phase === 'CHOOSING';
     return h(
       'div',
-      { class: 'lu-others', 'aria-label': '참가자' },
+      { class: 'lu-others', 'aria-label': t('waiting.players') },
       ...seated().map((p) => {
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot
+            ? t('party.tagBotTook')
+            : p.isBot
+              ? t('waiting.metaBot')
+              : !p.connected
+                ? t('party.tagOffline')
+                : '';
         const done = choosing && p.inRound && p.locked;
         const out = choosing && v.suddenDeath > 0 && !p.inRound;
         return h(
@@ -110,21 +127,38 @@ export function mountLowestUniqueGame(
           {
             class: `tr-oc${done ? ' done' : ''}${out ? ' out' : ''}${p.id === snap.me ? ' me' : ''}`,
             'data-testid': 'lu-chip',
-            'aria-label': `${p.nickname}, ${p.score}점${done ? ', 확정함' : ''}${out ? ', 이번에는 쉬어요' : ''}`,
+            'aria-label':
+              done && out
+                ? t('lowestUnique.aria.chipDoneOut', { name: playerName(p), score: p.score })
+                : done
+                  ? t('lowestUnique.aria.chipDone', { name: playerName(p), score: p.score })
+                  : out
+                    ? t('lowestUnique.aria.chipOut', { name: playerName(p), score: p.score })
+                    : t('lowestUnique.aria.chip', { name: playerName(p), score: p.score }),
           },
           h(
             'b',
             {},
-            p.id === snap.me ? '나' : p.nickname,
+            p.id === snap.me ? t('waiting.metaMe') : nm(p),
             tag
               ? h(
                   'span',
-                  { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
+                  {
+                    class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}${tag === t('waiting.metaBot') ? ' plain' : ''}`,
+                  },
                   tag,
                 )
               : null,
           ),
-          h('span', { class: 'st' }, out ? '쉬는 중' : `${p.score}점${done ? ' · 확정' : ''}`),
+          h(
+            'span',
+            { class: 'st' },
+            out
+              ? t('lowestUnique.game.04')
+              : done
+                ? t('lowestUnique.chip.scoreDone', { score: p.score })
+                : t('lowestUnique.chip.score', { score: p.score }),
+          ),
         );
       }),
     );
@@ -143,7 +177,7 @@ export function mountLowestUniqueGame(
         h(
           'span',
           { 'data-testid': 'lu-status' },
-          `${roundText()} · 범위 1~${v.range} · ${done}/${alive.length} 확정`,
+          t('lowestUnique.game.05', { roundText: roundText(), range: v.range, done, alive: alive.length }),
         ),
         h('span', { 'data-seconds': '' }),
       ),
@@ -160,7 +194,7 @@ export function mountLowestUniqueGame(
       return h(
         'div',
         { class: 'lu-stage lu-watch' },
-        h('p', { class: 'lu-sub' }, m && m.seat >= 0 ? '이번에는 쉬어요 · 지켜보는 중' : '지켜보는 중'),
+        h('p', { class: 'lu-sub' }, m && m.seat >= 0 ? t('lowestUnique.game.06') : t('lowestUnique.game.07')),
       );
     }
     const chosen = locked ?? (sel && sel.roundId === v.roundId ? sel.n : null);
@@ -168,7 +202,11 @@ export function mountLowestUniqueGame(
     const cols = Math.min(6, v.range);
     const grid = h(
       'div',
-      { class: `lu-nums c${cols}`, role: 'group', 'aria-label': `숫자 1부터 ${v.range}` },
+      {
+        class: `lu-nums c${cols}`,
+        role: 'group',
+        'aria-label': t('lowestUnique.game.08', { range: v.range }),
+      },
       ...Array.from({ length: v.range }, (_, i) => {
         const n = i + 1;
         const isLocked = locked === n;
@@ -193,7 +231,7 @@ export function mountLowestUniqueGame(
       ? h(
           'button',
           { class: 'btn lu-confirm', type: 'button', disabled: true, 'data-testid': 'lu-locked' },
-          `확정했어요 · 기다리는 중 (${done}/${alive.length})`,
+          t('lowestUnique.game.09', { done, alive: alive.length }),
         )
       : h(
           'button',
@@ -203,7 +241,7 @@ export function mountLowestUniqueGame(
             disabled: !enabled || chosen === null,
             'data-testid': 'lu-confirm',
           },
-          chosen === null ? '숫자를 골라 주세요' : `${chosen}로 확정`,
+          chosen === null ? t('lowestUnique.game.10') : t('lowestUnique.game.11', { chosen }),
         );
     btn.addEventListener('click', confirmChoice);
     return h(
@@ -212,12 +250,8 @@ export function mountLowestUniqueGame(
       h(
         'div',
         { class: 'lu-stage' },
-        h('h3', {}, locked ? '확정했어요' : '숨은 숫자를 골라 주세요'),
-        h(
-          'p',
-          { class: 'lu-sub' },
-          locked ? '다른 사람을 기다리는 중' : '혼자만 고른 숫자 중 가장 작은 숫자가 이겨요',
-        ),
+        h('h3', {}, locked ? t('lowestUnique.game.12') : t('lowestUnique.game.13')),
+        h('p', { class: 'lu-sub' }, locked ? t('lowestUnique.game.14') : t('lowestUnique.game.15')),
         grid,
       ),
       btn,
@@ -238,7 +272,14 @@ export function mountLowestUniqueGame(
         const picks = v.reveal.picks.filter((p) => p.n === n);
         const isWin = winner?.n === n;
         const cls = k === 0 ? 'empty' : isWin ? 'win uni' : uniques.has(n) ? 'uni' : 'dup';
-        const tag = k === 0 ? '' : isWin ? '고유 · 승자' : uniques.has(n) ? '고유' : '겹침';
+        const tag =
+          k === 0
+            ? ''
+            : isWin
+              ? t('lowestUnique.game.16')
+              : uniques.has(n)
+                ? t('lowestUnique.game.17')
+                : t('lowestUnique.game.18');
         return h(
           'div',
           { class: `lu-hrow ${cls}`, 'data-n': String(n) },
@@ -272,31 +313,29 @@ export function mountLowestUniqueGame(
         return h(
           'div',
           { class: 'lu-note none', role: 'status', 'data-testid': 'lu-note' },
-          '혼자 고른 숫자가 없어요 · 이번 라운드는 승자가 없어요',
+          t('lowestUnique.game.19'),
         );
       return h(
         'div',
         { class: 'lu-note', role: 'status', 'data-testid': 'lu-note' },
-        win.playerId === snap.me ? '내가 이겼어요' : `${nameOf(win.playerId)} 님이 이겼어요`,
-        ` · 혼자 고른 가장 작은 수는 ${win.n}`,
+        win.playerId === snap.me
+          ? t('lowestUnique.game.20')
+          : t('lowestUnique.game.21', { playerId: nameOf(win.playerId) }),
+        t('lowestUnique.game.22', { n: win.n }),
       );
     }
     if (v.phase === 'CHOOSING' && v.suddenDeath > 0) {
       const names = seated()
         .filter((p) => p.inRound)
-        .map((p) => (p.id === snap.me ? '나' : p.nickname));
+        .map((p) => (p.id === snap.me ? t('waiting.metaMe') : nm(p)));
       return h(
         'div',
         { class: 'lu-note sd', role: 'status', 'data-testid': 'lu-sd' },
-        `점수가 같아요. ${names.join(', ')}이(가) 범위 1~${v.range}로 한 번 더 해요`,
+        t('lowestUnique.game.23', { join: names.join(', '), range: v.range }),
       );
     }
     if (v.phase === 'CHOOSING' && me()?.autopilot)
-      return h(
-        'div',
-        { class: 'lu-note none', role: 'status' },
-        '못 골라서 봇이 대신 고르고 있어요. 직접 고르면 돌려받아요',
-      );
+      return h('div', { class: 'lu-note none', role: 'status' }, t('lowestUnique.game.24'));
     return null;
   }
 
@@ -307,9 +346,9 @@ export function mountLowestUniqueGame(
     const rank = mine?.rank ?? 0;
     const ranked = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
     const winners = ranked.filter((p) => p.rank === 1);
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const won = played && rank === 1;
     const card = won
@@ -317,8 +356,8 @@ export function mountLowestUniqueGame(
           'section',
           { class: 'th-hit pass', 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 't' }, winners.length > 1 ? '공동 1위!' : '1위!'),
-          h('p', { class: 's' }, `${mine?.score ?? 0}점으로 가장 높아요`),
+          h('p', { class: 't' }, winners.length > 1 ? t('lowestUnique.game.25') : t('lowestUnique.game.26')),
+          h('p', { class: 's' }, t('lowestUnique.game.27', { score: mine?.score ?? 0 })),
         )
       : h(
           'section',
@@ -326,9 +365,11 @@ export function mountLowestUniqueGame(
           h(
             'p',
             { class: 't' },
-            played ? `${rank}위` : `${winners.map((p) => p.nickname).join(', ')} 님 1위`,
+            played
+              ? t('lowestUnique.game.28', { rank })
+              : t('lowestUnique.game.29', { join: winners.map((p) => nm(p)).join(', ') }),
           ),
-          h('p', { class: 's' }, `1위는 ${winners.map((p) => p.nickname).join(', ')} 님이에요`),
+          h('p', { class: 's' }, t('lowestUnique.game.30', { join: winners.map((p) => nm(p)).join(', ') })),
         );
     void v;
     return h(
@@ -345,8 +386,8 @@ export function mountLowestUniqueGame(
             { class: `tr-row${p.rank === 1 ? ' first' : ''}` },
             h('span', { class: 'n' }, String(p.rank)),
             h('span', { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' }, initial(p.id)),
-            h('div', { class: 'mid' }, h('b', {}, p.nickname)),
-            h('span', { class: 's' }, `${p.score}점`),
+            h('div', { class: 'mid' }, h('b', {}, nm(p))),
+            h('span', { class: 's' }, t('lowestUnique.game.31', { score: p.score })),
           ),
         ),
       ),
@@ -382,7 +423,12 @@ export function mountLowestUniqueGame(
           ? h(
               'div',
               { class: 'th-head' },
-              h('div', { class: 'th-lab' }, h('span', {}, `${roundText()} 공개`), h('span', {})),
+              h(
+                'div',
+                { class: 'th-lab' },
+                h('span', {}, t('lowestUnique.game.32', { roundText: roundText() })),
+                h('span', {}),
+              ),
             )
           : headView(),
         reveal ? revealView() : stageView(),
@@ -400,7 +446,7 @@ export function mountLowestUniqueGame(
       const left = Math.max(0, v.deadline - session.serverNow());
       timer.style.transform = `scaleX(${Math.min(1, left / (v.options.roundSeconds * 1000))})`;
       timer.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('lowestUnique.game.33', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }

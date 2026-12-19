@@ -2,18 +2,24 @@ import { bulls } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { BullsPlayerView, BullsSession, BullsSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
+import { playerName } from '../../i18n/names.js';
 
 const URGENT_MS = 5000;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 /** 메모판: 0 = ?, 1 = 없음, 2 = 있음 (8장) */
 type Mark = 0 | 1 | 2;
-const MARK_LABEL: Record<Mark, string> = { 0: '모름', 1: '없음', 2: '있음' };
+const markLabel = (mark: Mark): string =>
+  mark === 0 ? t('bulls.mark.0') : mark === 1 ? t('bulls.mark.1') : t('bulls.mark.2');
 
 /**
  * 숫자야구 게임 화면 (bulls-and-cows.md 8장, 시안 3~6).
  * 비밀 숫자 단계: 칸 + 키패드 + 무작위 / 추측 단계: 두 사람 카드, 내 비밀 숫자, 추측 기록, 메모판, 입력.
  * 키보드(0~9, Backspace, Enter)로도 입력할 수 있다.
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit: () => void): () => void {
   let snap: BullsSnapshot = session.snapshot;
   let secretInput = '';
@@ -22,11 +28,16 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
   let lastPhase = '';
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'PLAYING' || snap.view.phase === 'SECRET') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('bullsAndCows.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const right = h('span', { class: 'bc-right', 'data-testid': 'bc-status' });
@@ -97,7 +108,7 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
       {
         class: `bc-slots${small ? ' small' : ''}`,
         'data-testid': testid,
-        'aria-label': `입력 ${value || '없음'}`,
+        'aria-label': value ? t('bulls.aria.input', { value }) : t('bulls.aria.inputEmpty'),
       },
       ...Array.from({ length: digits() }, (_, i) =>
         h(
@@ -135,35 +146,43 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
       h(
         'div',
         { class: 'bc-ready-row' },
-        h('span', {}, p.id === snap.me ? `나(${p.nickname})` : p.nickname),
-        h('span', { class: `pill ${p.secretSet ? 'ok' : 'wait'}` }, p.secretSet ? '정했어요' : '정하는 중'),
+        h('span', {}, p.id === snap.me ? t('bullsAndCows.game.02', { nickname: nm(p) }) : nm(p)),
+        h(
+          'span',
+          { class: `pill ${p.secretSet ? 'ok' : 'wait'}` },
+          p.secretSet ? t('bullsAndCows.game.03') : t('bullsAndCows.game.04'),
+        ),
       ),
     );
     if (!m || m.seat < 0)
       return h(
         'section',
         { class: 'bc-secret' },
-        h('p', { class: 'bc-title' }, '두 사람이 비밀 숫자를 정하는 중'),
+        h('p', { class: 'bc-title' }, t('bullsAndCows.game.05')),
         ...players,
       );
     if (m.secretSet)
       return h(
         'section',
         { class: 'bc-secret' },
-        h('p', { class: 'bc-title' }, '비밀 숫자를 정했어요'),
+        h('p', { class: 'bc-title' }, t('bullsAndCows.game.06')),
         h(
           'p',
           { class: 'bc-mysecret big', 'data-testid': 'my-secret' },
-          '내 숫자 ',
+          t('bullsAndCows.game.07'),
           h('b', {}, snap.secret || '•••'),
         ),
-        h('p', { class: 'hint center' }, '상대가 정하면 바로 시작해요'),
+        h('p', { class: 'hint center' }, t('bullsAndCows.game.08')),
         timerBar(),
         ...players,
       );
-    const erase1 = h('button', { class: 'btn', type: 'button' }, '⌫ 지우기');
+    const erase1 = h('button', { class: 'btn', type: 'button' }, t('bullsAndCows.game.09'));
     erase1.addEventListener('click', () => erase());
-    const random = h('button', { class: 'btn', type: 'button', 'data-testid': 'random-secret' }, '무작위로');
+    const random = h(
+      'button',
+      { class: 'btn', type: 'button', 'data-testid': 'random-secret' },
+      t('bullsAndCows.game.10'),
+    );
     random.addEventListener('click', () => session.send('random_secret', {}));
     const done = h(
       'button',
@@ -173,14 +192,14 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
         'data-testid': 'set-secret',
         disabled: secretInput.length !== digits(),
       },
-      '정하기',
+      t('bullsAndCows.game.11'),
     );
     done.addEventListener('click', submit);
     return h(
       'section',
       { class: 'bc-secret' },
-      h('p', { class: 'bc-title' }, '내 비밀 숫자를 정하세요'),
-      h('p', { class: 'hint center' }, `0~9를 겹치지 않게 ${digits()}개 · 상대에게는 안 보여요`),
+      h('p', { class: 'bc-title' }, t('bullsAndCows.game.12')),
+      h('p', { class: 'hint center' }, t('bullsAndCows.game.13', { digits: digits() })),
       timerBar(),
       slots(secretInput, 'secret-slots'),
       keypad(secretInput, true),
@@ -203,12 +222,18 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
     const limit = v.options.maxAttempts;
     const cards = seated().map((p) => {
       const turn = v.phase === 'PLAYING' && v.currentTurn === p.id;
-      const name = p.id === snap.me ? `나 (${p.nickname})` : p.nickname;
+      const name = p.id === snap.me ? t('bullsAndCows.game.14', { nickname: nm(p) }) : nm(p);
       const sub = [
-        p.seat === 0 ? '선공' : '후공',
-        `${p.attempts}번`,
-        turn ? (p.id === snap.me ? '내 차례' : '차례') : '',
-        p.replaced ? '봇이 대신' : p.autopilot ? '자동 진행' : !p.connected ? '연결 끊김' : '',
+        p.seat === 0 ? t('bullsAndCows.game.15') : t('bullsAndCows.game.16'),
+        t('bullsAndCows.game.17', { attempts: p.attempts }),
+        turn ? (p.id === snap.me ? t('bullsAndCows.game.18') : t('bullsAndCows.game.19')) : '',
+        p.replaced
+          ? t('party.tagBotTook')
+          : p.autopilot
+            ? t('bullsAndCows.game.20')
+            : !p.connected
+              ? t('waiting.metaOffline')
+              : '',
       ].filter(Boolean);
       return h(
         'div',
@@ -218,13 +243,13 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
       );
     });
     const nameOf = (id: string) =>
-      id === snap.me ? '나' : (v.players.find((p) => p.id === id)?.nickname ?? '');
+      id === snap.me ? t('waiting.metaMe') : (v.players.find((p) => p.id === id)?.nickname ?? '');
     const log = h(
       'ol',
-      { class: 'bc-log', 'data-testid': 'guess-log', 'aria-label': '추측 기록' },
+      { class: 'bc-log', 'data-testid': 'guess-log', 'aria-label': t('bullsAndCows.game.21') },
       ...v.history.map((g) => {
         const solved = !g.skipped && g.strikes === digits();
-        const text = g.skipped ? '시간 초과' : bulls.formatScore(g, digits());
+        const text = g.skipped ? t('bullsAndCows.game.22') : bulls.formatScore(g, digits());
         const kind = g.skipped || (g.strikes === 0 && g.balls === 0) ? 'out' : solved ? 'win' : 's';
         return h(
           'li',
@@ -243,7 +268,9 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
         h(
           'div',
           { class: 'bc-banner', 'data-testid': 'last-chance' },
-          `${first?.id === snap.me ? '내가' : `${first?.nickname ?? ''} 님이`} 맞혔어요! 같은 횟수로 마지막 기회 · 맞히면 무승부`,
+          first?.id === snap.me
+            ? t('bulls.last.me')
+            : t('bulls.last.byOther', { name: first ? playerName(first) : '' }),
         ),
       );
     }
@@ -252,7 +279,7 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
         h(
           'p',
           { class: 'bc-mysecret', 'data-testid': 'my-secret' },
-          '내 비밀 숫자 ',
+          t('bullsAndCows.game.23'),
           h('b', {}, snap.secret),
         ),
       );
@@ -267,12 +294,21 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
           'data-testid': 'guess',
           disabled: !myTurn() || guessInput.length !== digits(),
         },
-        '추측하기',
+        t('bullsAndCows.game.24'),
       );
       go.addEventListener('click', submit);
-      const back = h('button', { class: 'bc-key fn', type: 'button', 'aria-label': '한 칸 지우기' }, '⌫');
+      const turnPlayer = v.players.find((p) => p.id === v.currentTurn);
+      const back = h(
+        'button',
+        { class: 'bc-key fn', type: 'button', 'aria-label': t('bullsAndCows.game.25') },
+        '⌫',
+      );
       back.addEventListener('click', () => erase());
-      const clear = h('button', { class: 'bc-key fn', type: 'button', 'aria-label': '모두 지우기' }, '전체');
+      const clear = h(
+        'button',
+        { class: 'bc-key fn', type: 'button', 'aria-label': t('bullsAndCows.game.26') },
+        t('bullsAndCows.game.27'),
+      );
       clear.addEventListener('click', () => erase(true));
       parts.push(
         h(
@@ -283,22 +319,30 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
             'p',
             { class: 'hint' },
             myTurn()
-              ? `내 차례 · ${limit === 0 ? '시도 제한 없음' : `남은 시도 ${limit - (m?.attempts ?? 0)}번`}`
-              : `${v.players.find((p) => p.id === v.currentTurn)?.nickname ?? '상대'} 님 차례`,
+              ? limit === 0
+                ? t('bulls.turn.noLimit')
+                : t('bulls.turn.left', { left: limit - (m?.attempts ?? 0) })
+              : turnPlayer
+                ? t('bulls.turn.byOther', { name: playerName(turnPlayer) })
+                : t('bulls.turn.byOtherUnknown'),
           ),
           h('div', { class: 'bc-row' }, slots(guessInput, 'guess-slots', true), go),
           keypad(guessInput, myTurn(), [back, clear]),
         ),
       );
     } else if (!amPlayer) {
-      parts.push(h('p', { class: 'hint center' }, '관전 중이에요'));
+      parts.push(h('p', { class: 'hint center' }, t('bullsAndCows.game.28')));
     }
     return h('section', { class: 'bc-play' }, ...parts);
   }
 
   /** 8장: 누를 때마다 ? → 없음 → 있음. 내 화면 전용 (서버로 보내지 않는다) */
   function memoPad(): HTMLElement {
-    const clear = h('button', { class: 'btn btn-ghost bc-memo-clear', type: 'button' }, '지우기');
+    const clear = h(
+      'button',
+      { class: 'btn btn-ghost bc-memo-clear', type: 'button' },
+      t('bullsAndCows.game.29'),
+    );
     clear.addEventListener('click', () => {
       memo = DIGITS.map(() => 0);
       paint();
@@ -306,7 +350,7 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
     return h(
       'div',
       { class: 'bc-memo', 'data-testid': 'memo' },
-      h('div', { class: 'bc-memo-head' }, h('span', {}, '메모 · 누를 때마다 ? → 없음 → 있음'), clear),
+      h('div', { class: 'bc-memo-head' }, h('span', {}, t('bullsAndCows.game.30')), clear),
       h(
         'div',
         { class: 'bc-memo-keys' },
@@ -318,7 +362,7 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
               class: `bc-mark m${mark}`,
               type: 'button',
               'data-memo': d,
-              'aria-label': `${d} ${MARK_LABEL[mark]}`,
+              'aria-label': `${d} ${markLabel(mark)}`,
             },
             d,
           );
@@ -338,11 +382,14 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
     const v = snap.view;
     const m = me();
     if (v.phase === 'SECRET')
-      right.textContent = `남은 시간 ${Math.max(0, Math.ceil((v.phaseEndsAt - session.serverNow()) / 1000))}초`;
+      right.textContent = t('bullsAndCows.game.31', {
+        serverNow: Math.max(0, Math.ceil((v.phaseEndsAt - session.serverNow()) / 1000)),
+      });
     else if (v.phase === 'PLAYING' || v.phase === 'GAME_OVER') {
       const limit = v.options.maxAttempts;
       const mine = m && m.seat >= 0 ? m.attempts : Math.max(0, ...seated().map((p) => p.attempts));
-      right.textContent = limit === 0 ? `시도 ${mine}번` : `시도 ${mine}/${limit}`;
+      right.textContent =
+        limit === 0 ? t('bullsAndCows.game.32', { mine }) : t('bullsAndCows.game.33', { mine, limit });
     } else right.textContent = '';
   }
 
@@ -355,13 +402,13 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
       const p = v.players.find((x) => x.id === n.playerId);
       const age = Date.now() - n.at;
       if (n.reason === 'left' && age < 8000) {
-        text = `${n.nickname} 님이 나가서 봇이 이어서 합니다.`;
+        text = t('bullsAndCows.game.34', { nickname: nm(n) });
         kind = 'bot';
       } else if (n.reason === 'disconnected' && p && !p.connected) {
-        text = `${n.nickname} 님 연결 끊김 · 차례가 오면 시간이 지나 넘어가요`;
+        text = t('bullsAndCows.game.35', { nickname: nm(n) });
         kind = 'off';
       } else if (n.reason === 'returned' && age < 4000) {
-        text = `${n.nickname} 님이 다시 연결됐어요.`;
+        text = t('bullsAndCows.game.36', { nickname: nm(n) });
         kind = 'ok';
       }
     }
@@ -376,8 +423,8 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
       result.hidden = false;
       result.className = 'gomoku-result starting';
       result.replaceChildren(
-        h('p', { class: 'result-title' }, '곧 시작합니다'),
-        h('p', { class: 'hint' }, `${v.options.digits}자리 · 비밀 숫자를 정할 준비를 하세요`),
+        h('p', { class: 'result-title' }, t('party.starting')),
+        h('p', { class: 'hint' }, t('bullsAndCows.game.37', { digits: v.options.digits })),
       );
       return;
     }
@@ -390,32 +437,38 @@ export function mountBullsGame(root: HTMLElement, session: BullsSession, onExit:
     const winner = v.players.find((p) => p.id === v.winnerId);
     const title =
       v.result === 'draw'
-        ? '무승부'
+        ? t('bullsAndCows.game.38')
         : !amPlayer
-          ? `${winner?.nickname ?? ''} 님 승리`
+          ? t('bullsAndCows.game.39', { nickname: nm(winner) })
           : v.winnerId === snap.me
-            ? '이겼어요!'
-            : '졌어요';
+            ? t('bullsAndCows.game.40')
+            : t('bullsAndCows.game.41');
     const anySolved = v.history.some((g) => !g.skipped && g.strikes === v.options.digits);
     const reason =
       v.result === 'draw'
         ? anySolved
-          ? '둘 다 맞혔어요 (마지막 기회 성공)'
-          : '둘 다 시도 안에 못 맞혔어요'
+          ? t('bullsAndCows.game.42')
+          : t('bullsAndCows.game.43')
         : winner?.seat === 1
-          ? '후공이 먼저 맞혀서 바로 승리'
-          : '선공이 맞히고 후공이 마지막 기회를 놓쳤어요';
+          ? t('bullsAndCows.game.44')
+          : t('bullsAndCows.game.45');
     const reveal = seated().map((p) =>
       h(
         'div',
         { class: `bc-reveal${p.id === v.winnerId ? ' w' : ''}` },
-        h('b', {}, `${p.id === snap.me ? '내' : `${p.nickname}의`} 숫자 · ${p.attempts}번`),
+        h(
+          'b',
+          {},
+          p.id === snap.me
+            ? t('bulls.reveal.mine', { n: p.attempts })
+            : t('bulls.reveal.theirs', { name: playerName(p), n: p.attempts }),
+        ),
         h('span', {}, p.revealed || snap.over?.secrets[p.id] || '—'),
       ),
     );
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     result.hidden = false;
     result.className = `gomoku-result ${v.winnerId === snap.me ? 'win' : ''}`;

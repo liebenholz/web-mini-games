@@ -2,6 +2,8 @@ import { threeRolls } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ThreeRollsPlayerView, ThreeRollsSession, ThreeRollsSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const URGENT_MS = 5000;
@@ -64,6 +66,9 @@ const parseDice = (s: string): number[] => s.split(',').map(Number).filter(three
  * 세 번 굴리기 게임 화면 (three-rolls.md 7장, 시안 2026-12-01). 참가자 칩은 업다운(ud-*)과 같은 틀을 쓴다.
  * 키보드: 1~5 고정, Space 다시 굴리기, K 멈추기
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountThreeRollsGame(
   root: HTMLElement,
   session: ThreeRollsSession,
@@ -78,11 +83,16 @@ export function mountThreeRollsGame(
   let raf = 0;
   let rollTimer = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'ROLLING' || snap.view.phase === 'REVEAL') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('threeRolls.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -94,10 +104,11 @@ export function mountThreeRollsGame(
     return snap.view.players.find((p) => p.id === snap.me);
   }
   const seated = () => snap.view.players.filter((p) => p.seat >= 0).sort((a, b) => a.seat - b.seat);
-  const nameOf = (id: string) => snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(snap.view.players.find((p) => p.id === id));
   const seatOf = (id: string) => snap.view.players.find((p) => p.id === id)?.seat ?? 0;
-  const initial = (id: string) => (id === snap.me ? '나' : ([...nameOf(id)][0] ?? ''));
-  const modeText = () => (snap.view.options.mode === 'survival' ? '서바이벌' : '단판');
+  const initial = (id: string) => (id === snap.me ? t('waiting.metaMe') : ([...nameOf(id)][0] ?? ''));
+  const modeText = () =>
+    snap.view.options.mode === 'survival' ? t('threeRolls.game.02') : t('threeRolls.game.03');
 
   /** 내 주사위 (서버가 알려 준 값) */
   function myDice() {
@@ -167,29 +178,38 @@ export function mountThreeRollsGame(
       .filter((p) => p.id !== snap.me)
       .map((p) => {
         const live = v.phase === 'ROLLING' && p.inRound;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot
+            ? t('party.tagBotTook')
+            : p.isBot
+              ? t('waiting.metaBot')
+              : !p.connected
+                ? t('party.tagOffline')
+                : '';
         const status = p.eliminated
-          ? '탈락'
+          ? t('threeRolls.game.04')
           : live
             ? p.confirmed
-              ? `총합 ${p.sum} · 확정`
-              : `총합 ${p.sum} · ${p.rerollsLeft}번 남음`
+              ? t('threeRolls.game.05', { sum: p.sum })
+              : t('threeRolls.game.06', { sum: p.sum, rerollsLeft: p.rerollsLeft })
             : '';
         return h(
           'div',
           {
             class: `tr-oc${live && p.confirmed ? ' done' : ''}${p.eliminated ? ' out' : ''}`,
             'data-testid': 'tr-chip',
-            'aria-label': `${p.nickname}${status ? `, ${status}` : ''}`,
+            'aria-label': `${nm(p)}${status ? `, ${status}` : ''}`,
           },
           h(
             'b',
             {},
-            p.nickname,
+            nm(p),
             tag
               ? h(
                   'span',
-                  { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
+                  {
+                    class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}${tag === t('waiting.metaBot') ? ' plain' : ''}`,
+                  },
                   tag,
                 )
               : null,
@@ -197,15 +217,15 @@ export function mountThreeRollsGame(
           h('span', { class: 'st' }, status || ' '),
         );
       });
-    return h('div', { class: 'tr-others', 'aria-label': '다른 참가자' }, ...chips);
+    return h('div', { class: 'tr-others', 'aria-label': t('threeRolls.game.07') }, ...chips);
   }
 
   function headView(): HTMLElement {
     const v = snap.view;
     const alive = seated().filter((p) => p.inRound);
     const done = alive.filter((p) => p.confirmed).length;
-    const round = v.options.mode === 'survival' ? `${v.round}라운드 · ` : '';
-    const redo = v.redo > 0 ? '같은 합계라 다시 · ' : '';
+    const round = v.options.mode === 'survival' ? t('threeRolls.game.08', { v: v.round }) : '';
+    const redo = v.redo > 0 ? t('threeRolls.game.09') : '';
     return h(
       'div',
       { class: 'th-head' },
@@ -215,7 +235,7 @@ export function mountThreeRollsGame(
         h(
           'span',
           { 'data-testid': 'tr-status' },
-          `${round}${redo}${modeText()} · ${done}/${alive.length} 확정`,
+          t('threeRolls.game.10', { v: round, redo, modeText: modeText(), done, alive: alive.length }),
         ),
         h('span', { 'data-seconds': '' }),
       ),
@@ -234,7 +254,7 @@ export function mountThreeRollsGame(
         h(
           'p',
           { class: 'tr-left' },
-          m && m.seat >= 0 && m.eliminated ? '탈락했어요 · 지켜보는 중' : '지켜보는 중',
+          m && m.seat >= 0 && m.eliminated ? t('threeRolls.game.11') : t('threeRolls.game.12'),
         ),
       );
     }
@@ -242,12 +262,12 @@ export function mountThreeRollsGame(
     const sum = threeRolls.sumOf(d.dice);
     const left = confirmed
       ? d.rerollsLeft === 0
-        ? '다시 굴리기를 모두 썼어요 · 확정했어요'
-        : '확정했어요 · 다른 사람을 기다려요'
-      : `다시 굴리기 ${d.rerollsLeft}번 남음 · 1~5번 키로 고정`;
+        ? t('threeRolls.game.13')
+        : t('threeRolls.game.14')
+      : t('threeRolls.game.15', { rerollsLeft: d.rerollsLeft });
     const dice = h(
       'div',
-      { class: 'tr-dice', role: 'group', 'aria-label': '내 주사위' },
+      { class: 'tr-dice', role: 'group', 'aria-label': t('threeRolls.game.16') },
       ...d.dice.map((value, i) => {
         const isHeld = held[i] === true && !confirmed;
         const b = h(
@@ -258,11 +278,13 @@ export function mountThreeRollsGame(
             disabled: !canAct(),
             'data-testid': `tr-die-${i}`,
             'aria-pressed': String(isHeld),
-            'aria-label': `${i + 1}번 주사위 ${value}${isHeld ? ', 고정됨' : ''}`,
+            'aria-label': isHeld
+              ? t('threeRolls.aria.dieHeld', { i: i + 1, value })
+              : t('threeRolls.aria.die', { i: i + 1, value }),
           },
           h('span', { class: 'no', 'aria-hidden': 'true' }, String(i + 1)),
           faceSvg(value),
-          isHeld ? h('span', { class: 'tg', 'aria-hidden': 'true' }, '고정') : null,
+          isHeld ? h('span', { class: 'tg', 'aria-hidden': 'true' }, t('threeRolls.game.17')) : null,
         );
         b.addEventListener('click', () => toggleHold(i));
         return b;
@@ -275,7 +297,7 @@ export function mountThreeRollsGame(
       h(
         'div',
         { class: 'tr-sum', 'aria-live': 'polite' },
-        '총합',
+        t('threeRolls.game.18'),
         h('b', { 'data-testid': 'tr-sum' }, String(sum)),
       ),
       h('p', { class: `tr-left${confirmed ? ' ok' : ''}`, 'data-testid': 'tr-left' }, left),
@@ -286,12 +308,12 @@ export function mountThreeRollsGame(
     const reroll = h(
       'button',
       { class: 'btn btn-primary', type: 'button', disabled: !canReroll(), 'data-testid': 'tr-reroll' },
-      '나머지 다시 굴리기',
+      t('threeRolls.game.19'),
     );
     const stand = h(
       'button',
       { class: 'btn', type: 'button', disabled: !canAct(), 'data-testid': 'tr-stand' },
-      myDice()?.confirmed ? '확정함' : '이대로 멈추기',
+      myDice()?.confirmed ? t('threeRolls.game.20') : t('threeRolls.game.21'),
     );
     reroll.addEventListener('click', doReroll);
     stand.addEventListener('click', doStand);
@@ -322,9 +344,14 @@ export function mountThreeRollsGame(
           h(
             'div',
             { class: 'mid' },
-            h('b', {}, nameOf(r.playerId), r.isAuto ? h('span', { class: 'ud-auto' }, '대신') : null),
+            h(
+              'b',
+              {},
+              nameOf(r.playerId),
+              r.isAuto ? h('span', { class: 'ud-auto' }, t('party.autoTag')) : null,
+            ),
             h('div', { class: 'ds' }, ...parseDice(r.dice).map((x) => die(x, { mini: true }))),
-            out.has(r.playerId) ? h('small', {}, '가장 낮은 합계 · 탈락') : null,
+            out.has(r.playerId) ? h('small', {}, t('threeRolls.game.22')) : null,
           ),
           h('span', { class: 's' }, String(r.sum)),
         ),
@@ -335,28 +362,19 @@ export function mountThreeRollsGame(
   function noteView(): HTMLElement | null {
     const v = snap.view;
     if (v.phase === 'REVEAL' && v.hasReveal) {
-      if (v.reveal.redo)
-        return h(
-          'div',
-          { class: 'tr-note', role: 'status' },
-          '모두 같은 합계예요. 아무도 탈락하지 않고 다시 해요',
-        );
+      if (v.reveal.redo) return h('div', { class: 'tr-note', role: 'status' }, t('threeRolls.game.23'));
       const out = v.reveal.out.split(',').filter(Boolean);
       if (out.length > 0)
         return h(
           'div',
           { class: 'tr-note danger', role: 'status', 'data-testid': 'tr-out' },
-          `${out.map(nameOf).join(', ')} 님이 탈락했어요`,
+          t('threeRolls.game.24', { join: out.map(nameOf).join(', ') }),
         );
     }
     if (v.phase === 'ROLLING' && v.redo > 0)
-      return h('div', { class: 'tr-note', role: 'status' }, '같은 합계라 이번 라운드를 다시 해요');
+      return h('div', { class: 'tr-note', role: 'status' }, t('threeRolls.game.25'));
     if (v.phase === 'ROLLING' && me()?.autopilot)
-      return h(
-        'div',
-        { class: 'tr-note', role: 'status' },
-        '아무것도 못 해서 봇이 대신 하고 있어요. 직접 누르면 돌려받아요',
-      );
+      return h('div', { class: 'tr-note', role: 'status' }, t('threeRolls.game.26'));
     return null;
   }
 
@@ -367,9 +385,9 @@ export function mountThreeRollsGame(
     const rank = mine?.rank ?? 0;
     const ranked = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
     const winners = ranked.filter((p) => p.rank === 1);
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const won = played && rank === 1;
     const card = won
@@ -377,11 +395,11 @@ export function mountThreeRollsGame(
           'section',
           { class: 'th-hit pass', 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 't' }, winners.length > 1 ? '공동 1위!' : '1위!'),
+          h('p', { class: 't' }, winners.length > 1 ? t('threeRolls.game.27') : t('threeRolls.game.28')),
           h(
             'p',
             { class: 's' },
-            v.options.mode === 'survival' ? '마지막까지 남았어요' : '합계가 가장 컸어요',
+            v.options.mode === 'survival' ? t('threeRolls.game.29') : t('threeRolls.game.30'),
           ),
         )
       : h(
@@ -390,12 +408,14 @@ export function mountThreeRollsGame(
           h(
             'p',
             { class: 't' },
-            played ? `${rank}위` : `${winners.map((p) => p.nickname).join(', ')} 님 1위`,
+            played
+              ? t('threeRolls.game.31', { rank })
+              : t('threeRolls.game.32', { join: winners.map((p) => nm(p)).join(', ') }),
           ),
           h(
             'p',
             { class: 's' },
-            winners.length > 0 ? `1위는 ${winners.map((p) => p.nickname).join(', ')} 님이에요` : '',
+            winners.length > 0 ? t('threeRolls.game.33', { join: winners.map((p) => nm(p)).join(', ') }) : '',
           ),
         );
     return h(
@@ -413,7 +433,7 @@ export function mountThreeRollsGame(
             { class: `tr-row${p.rank === 1 ? ' first' : ''}` },
             h('span', { class: 'n' }, String(p.rank)),
             h('span', { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' }, initial(p.id)),
-            h('div', { class: 'mid' }, h('b', {}, p.nickname)),
+            h('div', { class: 'mid' }, h('b', {}, nm(p))),
             h('span', { class: 's' }, v.options.mode === 'single' && r ? String(r.sum) : ''),
           );
         }),
@@ -435,7 +455,7 @@ export function mountThreeRollsGame(
     count.textContent =
       v.phase === 'ROLLING' || v.phase === 'REVEAL'
         ? v.options.mode === 'survival'
-          ? `${v.round}라운드`
+          ? t('threeRolls.game.34', { v: v.round })
           : modeText()
         : '';
     if (v.phase === 'GAME_OVER') {
@@ -455,7 +475,7 @@ export function mountThreeRollsGame(
           ? h(
               'div',
               { class: 'th-head' },
-              h('div', { class: 'th-lab' }, h('span', {}, '공개'), h('span', {})),
+              h('div', { class: 'th-lab' }, h('span', {}, t('threeRolls.game.35')), h('span', {})),
             )
           : headView(),
         reveal ? revealView() : stageView(),
@@ -474,7 +494,7 @@ export function mountThreeRollsGame(
       const left = Math.max(0, v.deadline - session.serverNow());
       timer.style.transform = `scaleX(${Math.min(1, left / (v.options.roundSeconds * 1000))})`;
       timer.parentElement?.classList.toggle('urgent', left <= URGENT_MS);
-      if (secs) secs.textContent = `${Math.ceil(left / 1000)}초 남음`;
+      if (secs) secs.textContent = t('threeRolls.game.36', { left: Math.ceil(left / 1000) });
     }
     raf = requestAnimationFrame(tick);
   }
