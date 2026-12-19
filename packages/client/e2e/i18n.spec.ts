@@ -99,12 +99,18 @@ test('L4: 언어마다 그 언어의 이름·별칭으로 게임을 찾는다', 
   await expect(page.getByTestId('game-yacht')).toHaveCount(0);
 
   await page.getByTestId('lang-ja').click();
+  // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.ja);
   await page.getByTestId('hub-search').fill('オセロ');
   await expect(page.getByTestId('game-reversi')).toBeVisible();
   await page.getByTestId('hub-search').fill('ババ');
   await expect(page.getByTestId('game-thief')).toBeVisible();
 
   await page.getByTestId('lang-zh').click();
+  // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+  await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.zh);
   await page.getByTestId('hub-search').fill('1A2B');
   await expect(page.getByTestId('game-bulls-and-cows')).toBeVisible();
 });
