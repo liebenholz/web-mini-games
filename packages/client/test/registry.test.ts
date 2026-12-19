@@ -2,6 +2,10 @@ import { GAME_ID } from '@wmg/rules';
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../src/games/catalog.js';
 import { findGame, GAMES, gameByRoomType } from '../src/games/registry.js';
+import ko from '../src/i18n/messages/ko.json';
+import en from '../src/i18n/messages/en.json';
+import ja from '../src/i18n/messages/ja.json';
+import zh from '../src/i18n/messages/zh.json';
 
 describe('게임 목록', () => {
   it('구현된 게임은 모두 플레이할 수 있다', () => {
@@ -62,5 +66,36 @@ describe('게임 목록', () => {
 
   it('확정 문구', () => {
     expect(findGame('liars-dice')?.tagline).toBe('내 주사위를 단서로 거짓말을 잡아내요');
+  });
+});
+
+describe('게임 목록 문구 (시트의 catalog.* 키)', () => {
+  const FIELDS = ['name', 'tagline', 'lead', 'players', 'minutes', 'aliases'] as const;
+  const dictionaries = { ko, en, ja, zh } as Record<string, Record<string, string>>;
+
+  for (const [locale, dict] of Object.entries(dictionaries)) {
+    it(`${locale}: 모든 게임에 이름·소개·인원·시간·별칭이 있고 카테고리 이름도 있다`, () => {
+      for (const g of CATALOG) {
+        for (const f of FIELDS) expect(dict[`catalog.${g.id}.${f}`], `${g.id}.${f}`).toBeTruthy();
+      }
+      for (const c of ['party', 'challenge', 'board', 'card', 'dice', 'number']) {
+        expect(dict[`catalog.category.${c}`], c).toBeTruthy();
+      }
+      expect(dict['site.description']).toBeTruthy();
+    });
+  }
+
+  it('야추·야찌는 한국어 전용 별칭이다 (다른 언어에는 그 나라의 별칭을 따로 둔다)', () => {
+    expect(ko['catalog.yacht.aliases']).toContain('야추');
+    for (const d of [en, ja, zh]) {
+      expect(d['catalog.yacht.aliases']).not.toMatch(/야추|야찌|yahtzee|ヤッツィー/i);
+    }
+  });
+
+  it('표시 이름에 다른 회사 게임 이름을 쓰지 않는다 (LC-06)', () => {
+    const banned = /othello|オセロ|奥赛罗|yahtzee|ヤッツィー|perudo|ヌメロン|numer0n|uno\b/i;
+    for (const d of [ko, en, ja, zh] as Record<string, string>[]) {
+      for (const g of CATALOG) expect(d[`catalog.${g.id}.name`]).not.toMatch(banned);
+    }
   });
 });

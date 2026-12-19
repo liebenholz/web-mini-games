@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG } from '../src/games/catalog.js';
+import { GAMES as CATALOG } from '../src/games/registry.js';
 import {
   aliasHit,
   categoryCounts,

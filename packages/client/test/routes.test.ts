@@ -6,6 +6,12 @@ import { invitePath, lobbyPath, parseRoute } from '../src/routes.js';
 const games: GameInfo[] = [
   ...CATALOG.map((g) => ({
     ...g,
+    name: g.id,
+    tagline: '',
+    lead: '',
+    players: '',
+    minutes: '',
+    aliases: [],
     roomType: g.status === 'available' ? g.id : null,
     rules: null,
     loadFlow: null,
@@ -18,6 +24,7 @@ const games: GameInfo[] = [
     lead: '',
     players: '2명',
     minutes: '5분',
+    aliases: [],
     category: 'board' as const,
     status: 'coming-soon' as const,
     roomType: null,
