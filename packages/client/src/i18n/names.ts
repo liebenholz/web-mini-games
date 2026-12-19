@@ -1,4 +1,5 @@
-import { t } from './t.js';
+import { withSubject } from '../josa.js';
+import { messagesLocale, t } from './t.js';
 
 /** 서버가 봇에게 붙이는 이름 형식. LobbyMatch의 `봇 ${번호}` */
 const SERVER_BOT_NAME = /^봇 (\d+)$/;
@@ -11,4 +12,12 @@ export function playerName(p: { readonly nickname: string; readonly isBot: boole
   if (!p.isBot) return p.nickname;
   const m = SERVER_BOT_NAME.exec(p.nickname);
   return m ? t('common.botName', { n: m[1] as string }) : p.nickname;
+}
+
+/**
+ * 주어 표시. 한국어는 이름 뒤에 이/가를 붙이고, 조사가 없는 언어는 이름 그대로 쓴다.
+ * 문구 시트의 {who} 자리에 넣는다 (한국어 전용 로직은 여기에 가둔다, LC-06).
+ */
+export function subjectOf(name: string): string {
+  return messagesLocale() === 'ko' ? withSubject(name) : name;
 }

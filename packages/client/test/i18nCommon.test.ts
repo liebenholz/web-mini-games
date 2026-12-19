@@ -57,3 +57,13 @@ describe('봇 이름 (LC-05)', () => {
     expect(playerName({ nickname: '지민', isBot: true })).toBe('지민');
   });
 });
+
+describe('L2: 거짓말쟁이 주사위 판정 문구', () => {
+  it('한국어는 이름 뒤에 이/가를 붙이고, 다른 언어는 이름 그대로 쓴다', async () => {
+    const { subjectOf } = await import('../src/i18n/names.js');
+    expect(subjectOf('민준')).toBe('민준이'.replace('이', '이'));
+    expect(subjectOf('봇 2')).toBe('봇 2가');
+    useMessages('en', {});
+    expect(subjectOf('Bot 2')).toBe('Bot 2');
+  });
+});

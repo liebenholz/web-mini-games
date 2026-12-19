@@ -3,6 +3,8 @@ import type { DieFace } from '@wmg/rules';
 import type { BidView, PlayerView, RevealView } from '../net.js';
 import { renderScale } from './renderScale.js';
 import { seatPoints } from './seatLayout.js';
+import { t } from '../i18n/t.js';
+import { playerName } from '../i18n/names.js';
 
 /** Phaser 테이블에 넘기는 공개 정보 + 내 주사위. 다른 사람의 눈은 reveal이 온 뒤에만 들어온다 (S-01). */
 export interface TableModel {
@@ -296,7 +298,7 @@ export class TableScene extends Phaser.Scene {
     this.#spots.set(player.id, { player, x, y, ring: { x, y: avatarY, r: r + 4 } });
 
     const nameColor = player.eliminated ? p.css.ink3 : active ? p.css.accent : p.css.ink;
-    const name = this.#text(x, y + 6, player.nickname, compact ? 13 : 15, nameColor, 700, slotWidth - 8);
+    const name = this.#text(x, y + 6, playerName(player), compact ? 13 : 15, nameColor, 700, slotWidth - 8);
     if (player.eliminated) {
       const strike = this.add.graphics();
       strike.lineStyle(1.5, p.lineStrong, 1);
@@ -306,9 +308,9 @@ export class TableScene extends Phaser.Scene {
     // 처음부터 봇이면 이름이 "봇 N"이다. 이탈해 봇이 이어받은 사람과 자동 진행만 표시한다 (S-07, S-10)
     const replaced = player.isBot && !player.nickname.startsWith('봇');
     const tags = [
-      replaced ? '봇이 대신' : '',
-      player.autopilot ? '자동' : '',
-      !player.connected && !player.isBot ? '끊김' : '',
+      replaced ? t('liars.table.botTook') : '',
+      player.autopilot ? t('liars.table.auto') : '',
+      !player.connected && !player.isBot ? t('liars.table.offline') : '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -331,7 +333,7 @@ export class TableScene extends Phaser.Scene {
       for (let i = 0; i < player.diceCount; i += 1)
         this.#die(x - total / 2 + size / 2 + i * (size + gap), rowY, size, 0, false);
     } else if (player.rank > 0) {
-      this.#text(x, rowY, `${player.rank}위`, 12, p.css.ink3, 700);
+      this.#text(x, rowY, t('liars.table.rank', { rank: player.rank }), 12, p.css.ink3, 700);
     }
 
     if (m.reveal && m.reveal.loserId === player.id) this.#stamp(x + r + 14, avatarY - 4, compact);
@@ -365,7 +367,7 @@ export class TableScene extends Phaser.Scene {
       this.#text(
         cx,
         cy - (compact ? 38 : 48),
-        m.revealText?.bidPart ?? `${r.bid.quantity}개 × ${r.bid.face} 선언`,
+        m.revealText?.bidPart ?? t('liars.table.bid', { quantity: r.bid.quantity, face: r.bid.face }),
         compact ? 13 : 15,
         p.css.ink2,
         600,
@@ -381,7 +383,7 @@ export class TableScene extends Phaser.Scene {
       const verdict = this.#text(
         cx,
         cy + (compact ? 40 : 50),
-        r.bidSucceeded ? '선언 성공' : '거짓말!',
+        r.bidSucceeded ? t('liars.reveal.success') : t('liars.reveal.lie'),
         compact ? 15 : 17,
         r.bidSucceeded ? p.css.success : p.css.danger,
         800,
@@ -411,14 +413,16 @@ export class TableScene extends Phaser.Scene {
         this.#text(
           cx,
           cy,
-          starter?.id === m.me ? '첫 선언을 하세요' : `${starter?.nickname ?? ''} 님이 첫 선언`,
+          starter?.id === m.me
+            ? t('liars.table.firstMine')
+            : t('liars.table.first', { name: starter ? playerName(starter) : '' }),
           compact ? 15 : 17,
           p.css.ink2,
           600,
           this.#view.width * 0.6,
         );
       } else if (m.phase === 'STARTING') {
-        this.#text(cx, cy, '곧 시작합니다', compact ? 18 : 22, p.css.accent, 800);
+        this.#text(cx, cy, t('liars.table.starting'), compact ? 18 : 22, p.css.accent, 800);
       }
       return;
     }
@@ -434,7 +438,8 @@ export class TableScene extends Phaser.Scene {
     this.#layer.add(card);
 
     const bidder = m.players.find((x) => x.id === last.playerId);
-    const who = `${bidder?.id === m.me ? '나' : (bidder?.nickname ?? '')}${last.isAuto ? ' · 자동' : ''}`;
+    const bidderName = bidder?.id === m.me ? t('liars.table.mineWho') : bidder ? playerName(bidder) : '';
+    const who = last.isAuto ? t('liars.table.autoSuffix', { who: bidderName }) : bidderName;
     this.#text(cx, cy - cardH / 2 + 16, who, compact ? 12 : 13, p.css.ink3, 600, cardW - 20);
     const size = compact ? 36 : 44;
     const qty = this.#text(cx - size * 0.6, cy + 8, String(last.quantity), compact ? 40 : 50, p.css.ink, 800);
@@ -459,11 +464,18 @@ export class TableScene extends Phaser.Scene {
     const me = m.players.find((x) => x.id === m.me);
     const y = H - (compact ? 38 : 50);
     if (!me || me.spectator) {
-      this.#text(W / 2, y, '관전 중', 15, p.css.ink3, 700);
+      this.#text(W / 2, y, t('liars.table.spectating'), 15, p.css.ink3, 700);
       return;
     }
     if (me.eliminated) {
-      this.#text(W / 2, y, me.rank > 0 ? `탈락 · ${me.rank}위` : '탈락', 15, p.css.ink3, 700);
+      this.#text(
+        W / 2,
+        y,
+        me.rank > 0 ? t('liars.table.outRank', { rank: me.rank }) : t('liars.table.out'),
+        15,
+        p.css.ink3,
+        700,
+      );
       return;
     }
     this.#spots.set(me.id, { player: me, x: W / 2, y, ring: null });
@@ -502,7 +514,7 @@ export class TableScene extends Phaser.Scene {
     this.#text(
       W / 2,
       y - trayH / 2 - 12,
-      active ? '내 차례' : '내 주사위',
+      active ? t('liars.table.myTurn') : t('liars.table.myDice'),
       12,
       active ? p.css.accent : p.css.ink3,
       700,
