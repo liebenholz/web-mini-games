@@ -1,15 +1,21 @@
 import { oneCard } from '@wmg/rules';
 import { h } from '../../dom.js';
+import { t } from '../../i18n/t.js';
 
 const SYMBOL: Record<oneCard.Suit, string> = { S: '♠', H: '♥', D: '◆', C: '♣' };
-const SUIT_NAME: Record<oneCard.Suit, string> = { S: '스페이드', H: '하트', D: '다이아', C: '클로버' };
 
 export function suitSymbol(s: oneCard.Suit): string {
   return SYMBOL[s];
 }
 
 export function suitName(s: oneCard.Suit): string {
-  return SUIT_NAME[s];
+  return s === 'S'
+    ? t('oneCard.suit.S')
+    : s === 'H'
+      ? t('oneCard.suit.H')
+      : s === 'D'
+        ? t('oneCard.suit.D')
+        : t('oneCard.suit.C');
 }
 
 export function isRed(card: string): boolean {
@@ -19,9 +25,10 @@ export function isRed(card: string): boolean {
 
 /** 화면 읽기용 이름: "하트 9", "흑백 조커" */
 export function cardName(card: string): string {
-  if (oneCard.isJoker(card)) return oneCard.cardLabel(card);
+  if (oneCard.isJoker(card))
+    return card === oneCard.COLOR_JOKER ? t('oneCard.joker.color') : t('oneCard.joker.black');
   const s = oneCard.suitOf(card);
-  return s ? `${SUIT_NAME[s]} ${oneCard.rankOf(card) ?? ''}` : card;
+  return s ? t('oneCard.cardName', { suit: suitName(s), rank: oneCard.rankOf(card) ?? '' }) : card;
 }
 
 /** 카드 한 장 (앞면). 조커는 별 */
@@ -31,7 +38,7 @@ export function cardFace(card: string, extra = ''): HTMLElement {
     return h(
       'span',
       { class: `oc-card joker ${color ? 'color' : 'mono'} ${extra}`, 'data-card': card },
-      h('span', { class: 'oc-corner' }, color ? '컬러' : '흑백'),
+      h('span', { class: 'oc-corner' }, color ? t('oneCard.cards.01') : t('oneCard.cards.02')),
       h('span', { class: 'oc-pip', 'aria-hidden': 'true' }, '★'),
     );
   }
@@ -48,13 +55,13 @@ export function cardFace(card: string, extra = ''): HTMLElement {
 export function playHint(topCard: string, chosenSuit: string, attack: number): string {
   if (!topCard) return '';
   if (attack > 0) {
-    if (topCard === oneCard.COLOR_JOKER) return '받아칠 수 없어요';
-    if (topCard === oneCard.BLACK_JOKER) return '컬러 조커로만 받아쳐요';
+    if (topCard === oneCard.COLOR_JOKER) return t('oneCard.cards.03');
+    if (topCard === oneCard.BLACK_JOKER) return t('oneCard.cards.04');
     const s = oneCard.suitOf(topCard) as oneCard.Suit;
-    return `${SYMBOL[s]} 또는 ${oneCard.rankOf(topCard)}의 2·A, 조커`;
+    return t('oneCard.cards.05', { s: SYMBOL[s], topCard: oneCard.rankOf(topCard) ?? '' });
   }
-  if (oneCard.isJoker(topCard)) return '아무 카드나';
-  if (chosenSuit) return `${SYMBOL[chosenSuit as oneCard.Suit]} 또는 7`;
+  if (oneCard.isJoker(topCard)) return t('oneCard.cards.06');
+  if (chosenSuit) return t('oneCard.cards.07', { Suit: SYMBOL[chosenSuit as oneCard.Suit] });
   const s = oneCard.suitOf(topCard) as oneCard.Suit;
-  return `${SYMBOL[s]} 또는 ${oneCard.rankOf(topCard)}`;
+  return t('oneCard.cards.08', { s: SYMBOL[s], topCard: oneCard.rankOf(topCard) ?? '' });
 }
