@@ -74,7 +74,7 @@ waiting.copyCode,대기실 > 방 코드 복사 버튼,,,14,코드 복사,Copy co
 waiting.codeCopied,대기실 > 방 코드 복사 알림,,,30,방 코드를 복사했습니다.,Room code copied.,ルームコードをコピーしました。,已复制房间码。,draft,draft,draft,src/screens/waiting.ts:55 src/screens/waitingShell.ts:86
 waiting.copyLink,대기실 > 초대 링크 복사 버튼,,,18,초대 링크 복사,Copy invite link,招待リンクをコピー,复制邀请链接,draft,draft,draft,src/screens/waiting.ts:60 src/screens/waitingShell.ts:91
 waiting.linkCopied,대기실 > 초대 링크 복사 알림,,,30,초대 링크를 복사했습니다.,Invite link copied.,招待リンクをコピーしました。,已复制邀请链接。,draft,draft,draft,src/screens/waiting.ts:62 src/screens/waitingShell.ts:95
-waiting.leave,대기실 > 나가기 버튼,,,8,나가기,Leave,退出,离开,draft,draft,draft,src/screens/game.ts:464 src/screens/waiting.ts:64 src/screens/waitingShell.ts:97
+waiting.leave,대기실 > 나가기 버튼,,,8,나가기,Leave,退出,离开,draft,draft,draft,src/games/balloon/game.ts:102 src/games/balloon/game.ts:363 src/games/updown-bomb/game.ts:30 src/games/updown-bomb/game.ts:351 src/screens/game.ts:483 src/screens/waiting.ts:64 src/screens/waitingShell.ts:97
 waiting.options,대기실 > 방 옵션 제목,,,14,방 옵션,Room options,ルーム設定,房间设置,draft,draft,draft,src/screens/waiting.ts:74 src/screens/waitingShell.ts:106
 waiting.hostOnly,대기실 > 방 옵션 > 방장만 바꿀 수 있다는 안내,,,30,방장만 바꿀 수 있어요,Only the host can change these,ホストだけが変更できます,只有房主可以修改,draft,draft,draft,src/screens/waiting.ts:75 src/screens/waitingShell.ts:107
 waiting.jumpHost,대기실 > 옵션 요약 > 방장에게 보이는 안내,,,26,아래로 내려 방 옵션 바꾸기,Scroll down to change options,下にスクロールして設定を変更,向下滚动修改房间设置,draft,draft,draft,src/screens/waitingShell.ts:121
@@ -112,47 +112,47 @@ waiting.kickAria,대기실 > 추방 버튼 (화면 읽기 이름),,name,30,{name
 waiting.kickTitle,대기실 > 추방 확인 팝업 제목,,name,40,{name} 님을 추방할까요?,Kick {name}?,{name}さんを追放しますか？,要将{name}踢出房间吗？,draft,draft,draft,src/screens/waitingParts.ts:187
 waiting.kickBody,대기실 > 추방 확인 팝업 설명,,,70,"추방하면 이 방에서 바로 나가고, 이 방에는 다시 들어올 수 없어요.",They’ll leave this room right away and won’t be able to rejoin it.,追放するとすぐにこのルームから退出し、再参加できなくなります。,踢出后对方会立即离开房间，且无法再次加入。,draft,draft,draft,src/screens/waitingParts.ts:188
 waiting.kickConfirm,대기실 > 추방 확인 버튼,,,8,추방,Kick,追放,踢出,draft,draft,draft,src/screens/waitingParts.ts:189
-waiting.maxPlayers,대기실 > 방 옵션 이름 > 최대 인원,,,14,최대 인원,Max players,最大人数,最多人数,draft,draft,draft,src/screens/waiting.ts:77
+waiting.maxPlayers,대기실 > 방 옵션 이름 > 최대 인원,,,14,최대 인원,Max players,最大人数,最多人数,draft,draft,draft,src/games/balloon/waiting.ts:41 src/games/updown-bomb/waiting.ts:48 src/screens/waiting.ts:77
 waiting.turnSeconds,대기실 > 방 옵션 이름 > 턴 제한,,,16,턴 제한(초),Turn limit (sec),ターン制限（秒）,回合限时（秒）,draft,draft,draft,src/screens/waiting.ts:80
 waiting.startingDice,대기실 > 방 옵션 이름 > 시작 주사위 수 (거짓말쟁이 주사위),,,16,시작 주사위,Starting dice,開始時のサイコロ数,初始骰子数,draft,draft,draft,src/screens/waiting.ts:83
-waiting.fillBots,대기실 > 방 옵션 이름 > 빈자리 봇 채우기,,,24,빈자리 봇으로 채우기,Fill empty seats with bots,空席をボットで埋める,用机器人补满空位,draft,draft,draft,src/screens/waiting.ts:86
-waiting.private,대기실 > 방 옵션 이름 > 비공개 방,,,14,비공개 방,Private room,非公開ルーム,私密房间,draft,draft,draft,src/screens/waiting.ts:87
+waiting.fillBots,대기실 > 방 옵션 이름 > 빈자리 봇 채우기,,,24,빈자리 봇으로 채우기,Fill empty seats with bots,空席をボットで埋める,用机器人补满空位,draft,draft,draft,src/games/balloon/waiting.ts:47 src/games/updown-bomb/waiting.ts:54 src/screens/waiting.ts:86
+waiting.private,대기실 > 방 옵션 이름 > 비공개 방,,,14,비공개 방,Private room,非公開ルーム,私密房间,draft,draft,draft,src/games/balloon/waiting.ts:48 src/games/updown-bomb/waiting.ts:55 src/screens/waiting.ts:87
 common.botName,"공통 > 봇 이름 (서버가 ""봇 N""으로 보냄)","플레이어 이름이 서버가 만든 ""봇 N"" 형식일 때만 이 문구로 바꿔 보여 줌",n,12,봇 {n},Bot {n},ボット {n},机器人 {n},draft,draft,draft,src/i18n/names.ts:14
-liars.rules.intro,거짓말쟁이 주사위 > 규칙 시트 > 첫 문장,,,,마지막까지 주사위가 남은 1명이 이겨요. 라운드마다 누군가 주사위 1개를 잃어요.,,,,,,,src/games/liars-dice/rules.ts:70
+liars.rules.intro,거짓말쟁이 주사위 > 규칙 시트 > 첫 문장,,,,마지막까지 주사위가 남은 1명이 이겨요. 라운드마다 누군가 주사위 1개를 잃어요.,,,,,,,src/games/liars-dice/rules.ts:78
 liars.rules.step1.title,거짓말쟁이 주사위 > 규칙 시트 > 1단계 제목,,,,각자 주사위를 굴려요,,,,,,,src/games/liars-dice/rules.ts:19
 liars.rules.step1.body,거짓말쟁이 주사위 > 규칙 시트 > 1단계 설명,,,,"모두 동시에 굴리고, 내 주사위만 볼 수 있어요.",,,,,,,src/games/liars-dice/rules.ts:19
 liars.rules.step2.title,거짓말쟁이 주사위 > 규칙 시트 > 2단계 제목,,,,판 전체에 몇 개 있는지 선언해요,,,,,,,src/games/liars-dice/rules.ts:20
 liars.rules.step2.body,거짓말쟁이 주사위 > 규칙 시트 > 2단계 설명,,,,"""4가 3개 이상""처럼 모두의 주사위를 합친 개수를 불러요. 눈은 2~6만 부를 수 있어요.",,,,,,,src/games/liars-dice/rules.ts:20
-liars.rules.step3.title,거짓말쟁이 주사위 > 규칙 시트 > 3단계 제목,,,,더 높게 부르거나 라이어,,,,,,,src/games/liars-dice/rules.ts:21
-liars.rules.step3.body,거짓말쟁이 주사위 > 규칙 시트 > 3단계 설명,,,,"다음 사람은 개수를 늘리거나(눈은 자유), 같은 개수면 더 큰 눈을 불러요. 직전 선언을 못 믿겠으면 ""라이어!""",,,,,,,src/games/liars-dice/rules.ts:21
-liars.rules.step4.title,거짓말쟁이 주사위 > 규칙 시트 > 4단계 제목,,,,공개하고 세어요 · 1은 와일드,,,,,,,src/games/liars-dice/rules.ts:22
-liars.rules.step4.body,거짓말쟁이 주사위 > 규칙 시트 > 4단계 설명,,,,모든 주사위를 공개해 선언한 눈을 세요. 1은 어떤 눈으로도 함께 세요.,,,,,,,src/games/liars-dice/rules.ts:22
-liars.rules.step5.title,거짓말쟁이 주사위 > 규칙 시트 > 5단계 제목,,,,판정,,,,,,,src/games/liars-dice/rules.ts:23
-liars.rules.step5.body,거짓말쟁이 주사위 > 규칙 시트 > 5단계 설명,,,,"실제 개수가 선언 이상이면 라이어를 외친 사람이, 모자라면 선언한 사람이 주사위 1개를 잃어요.",,,,,,,src/games/liars-dice/rules.ts:23
-liars.rules.step6.title,거짓말쟁이 주사위 > 규칙 시트 > 6단계 제목,,,,다음 라운드,,,,,,,src/games/liars-dice/rules.ts:24
-liars.rules.step6.body,거짓말쟁이 주사위 > 규칙 시트 > 6단계 설명,,,,주사위를 잃은 사람이 먼저 선언해요. 주사위가 0개가 되면 탈락하고 관전해요.,,,,,,,src/games/liars-dice/rules.ts:24
-liars.rules.step7.title,거짓말쟁이 주사위 > 규칙 시트 > 7단계 제목,,,,시간 제한,,,,,,,src/games/liars-dice/rules.ts:25
-liars.rules.step7.body,거짓말쟁이 주사위 > 규칙 시트 > 7단계 설명,,seconds,,"한 턴은 {seconds}초예요(방 옵션). 시간이 지나면 가장 낮은 선언이 자동으로 나가고, 2번 연속이면 직접 누를 때까지 자동으로 진행돼요.",,,,,,,src/games/liars-dice/rules.ts:25
-liars.rules.tipLabel,거짓말쟁이 주사위 > 규칙 시트 > 팁 머리말,뒤에 본문이 이어 붙음,,,팁 ,,,,,,,src/games/liars-dice/rules.ts:72
-liars.rules.tip,거짓말쟁이 주사위 > 규칙 시트 > 팁,,,,모르는 주사위 하나가 특정 눈(1 포함)일 확률은 1/3이에요. 남의 주사위 수 ÷ 3을 어림잡아 보세요.,,,,,,,src/games/liars-dice/rules.ts:72
-liars.rules.exampleAria,거짓말쟁이 주사위 > 규칙 시트 > 와일드 예시 주사위 줄 (화면 읽기 이름),,dice,,공개된 주사위 {dice},,,,,,,src/games/liars-dice/rules.ts:34
-liars.rules.exampleText,거짓말쟁이 주사위 > 규칙 시트 > 와일드 예시 설명,,"face, quantity, count",,"""{face}가 {quantity}개""면 {face}와 1을 함께 세서 {count}개 → 선언 성공",,,,,,,src/games/liars-dice/rules.ts:48
-liars.reveal.bidderMine,거짓말쟁이 주사위 > 판정 요약 > 내 선언,,,,내 선언,,,,,,,src/revealSummary.ts:126
-liars.reveal.bidder,거짓말쟁이 주사위 > 판정 요약 > 남의 선언,,name,,{name}의 선언,,,,,,,src/revealSummary.ts:127
-liars.reveal.callerMine,거짓말쟁이 주사위 > 판정 요약 > 내가 라이어를 외침,,,,내가 라이어!,,,,,,,src/revealSummary.ts:129
-liars.reveal.caller,거짓말쟁이 주사위 > 판정 요약 > 남이 라이어를 외침 ({who}는 주어 표시),who: 한국어는 이름+이/가,who,,{who} 라이어!,,,,,,,src/revealSummary.ts:130
-liars.reveal.bidPart,거짓말쟁이 주사위 > 판정 요약 > 선언 내용 (예: 4가 9개 이상),"who: 눈 숫자. 한국어는 숫자+이/가, 다른 언어는 숫자 그대로","who, quantity",,{who} {quantity}개 이상,,,,,,,src/revealSummary.ts:131
-liars.reveal.success,거짓말쟁이 주사위 > 판정 요약 > 선언이 맞음,,,,선언 성공,,,,,,,src/game/TableScene.ts:387 src/revealSummary.ts:135
-liars.reveal.lie,거짓말쟁이 주사위 > 판정 요약 > 선언이 틀림,,,,거짓말!,,,,,,,src/game/TableScene.ts:387 src/revealSummary.ts:135
-liars.reveal.reasonOk,거짓말쟁이 주사위 > 판정 요약 > 맞았을 때 이유,,"actual, quantity",,{actual}개 ≥ 선언 {quantity}개라서 선언이 맞았어요.,,,,,,,src/revealSummary.ts:137
-liars.reveal.reasonBad,거짓말쟁이 주사위 > 판정 요약 > 틀렸을 때 이유,,"actual, quantity",,{actual}개 < 선언 {quantity}개라서 선언이 틀렸어요.,,,,,,,src/revealSummary.ts:138
-liars.reveal.outMine,거짓말쟁이 주사위 > 판정 요약 > 내가 탈락,,,,내가 탈락해요,,,,,,,src/revealSummary.ts:119
-liars.reveal.out,거짓말쟁이 주사위 > 판정 요약 > 남이 탈락,,who,,{who} 탈락해요,,,,,,,src/revealSummary.ts:120
-liars.reveal.loseMine,거짓말쟁이 주사위 > 판정 요약 > 내가 주사위를 잃음,,,,내가 주사위를 잃어요,,,,,,,src/revealSummary.ts:122
-liars.reveal.lose,거짓말쟁이 주사위 > 판정 요약 > 남이 주사위를 잃음,,who,,{who} 주사위를 잃어요,,,,,,,src/revealSummary.ts:123
-liars.reveal.gameEnds,거짓말쟁이 주사위 > 판정 요약 > 게임 끝,,,,게임이 끝나요,,,,,,,src/revealSummary.ts:142
-liars.reveal.nextMine,거짓말쟁이 주사위 > 판정 요약 > 다음 선이 나,,,,다음 선은 나,,,,,,,src/revealSummary.ts:144
-liars.reveal.next,거짓말쟁이 주사위 > 판정 요약 > 다음 선,,name,,다음 선은 {name},,,,,,,src/revealSummary.ts:145
+liars.rules.step3.title,거짓말쟁이 주사위 > 규칙 시트 > 3단계 제목,,,,더 높게 부르거나 라이어,,,,,,,src/games/liars-dice/rules.ts:22
+liars.rules.step3.body,거짓말쟁이 주사위 > 규칙 시트 > 3단계 설명,,,,"다음 사람은 개수를 늘리거나(눈은 자유), 같은 개수면 더 큰 눈을 불러요. 직전 선언을 못 믿겠으면 ""라이어!""",,,,,,,src/games/liars-dice/rules.ts:23
+liars.rules.step4.title,거짓말쟁이 주사위 > 규칙 시트 > 4단계 제목,,,,공개하고 세어요 · 1은 와일드,,,,,,,src/games/liars-dice/rules.ts:26
+liars.rules.step4.body,거짓말쟁이 주사위 > 규칙 시트 > 4단계 설명,,,,모든 주사위를 공개해 선언한 눈을 세요. 1은 어떤 눈으로도 함께 세요.,,,,,,,src/games/liars-dice/rules.ts:26
+liars.rules.step5.title,거짓말쟁이 주사위 > 규칙 시트 > 5단계 제목,,,,판정,,,,,,,src/games/liars-dice/rules.ts:27
+liars.rules.step5.body,거짓말쟁이 주사위 > 규칙 시트 > 5단계 설명,,,,"실제 개수가 선언 이상이면 라이어를 외친 사람이, 모자라면 선언한 사람이 주사위 1개를 잃어요.",,,,,,,src/games/liars-dice/rules.ts:27
+liars.rules.step6.title,거짓말쟁이 주사위 > 규칙 시트 > 6단계 제목,,,,다음 라운드,,,,,,,src/games/liars-dice/rules.ts:29
+liars.rules.step6.body,거짓말쟁이 주사위 > 규칙 시트 > 6단계 설명,,,,주사위를 잃은 사람이 먼저 선언해요. 주사위가 0개가 되면 탈락하고 관전해요.,,,,,,,src/games/liars-dice/rules.ts:30
+liars.rules.step7.title,거짓말쟁이 주사위 > 규칙 시트 > 7단계 제목,,,,시간 제한,,,,,,,src/games/liars-dice/rules.ts:34
+liars.rules.step7.body,거짓말쟁이 주사위 > 규칙 시트 > 7단계 설명,,seconds,,"한 턴은 {seconds}초예요(방 옵션). 시간이 지나면 가장 낮은 선언이 자동으로 나가고, 2번 연속이면 직접 누를 때까지 자동으로 진행돼요.",,,,,,,src/games/liars-dice/rules.ts:35
+liars.rules.tipLabel,거짓말쟁이 주사위 > 규칙 시트 > 팁 머리말,뒤에 본문이 이어 붙음,,,팁 ,,,,,,,src/games/liars-dice/rules.ts:80
+liars.rules.tip,거짓말쟁이 주사위 > 규칙 시트 > 팁,,,,모르는 주사위 하나가 특정 눈(1 포함)일 확률은 1/3이에요. 남의 주사위 수 ÷ 3을 어림잡아 보세요.,,,,,,,src/games/liars-dice/rules.ts:80
+liars.rules.exampleAria,거짓말쟁이 주사위 > 규칙 시트 > 와일드 예시 주사위 줄 (화면 읽기 이름),,dice,,공개된 주사위 {dice},,,,,,,src/games/liars-dice/rules.ts:46
+liars.rules.exampleText,거짓말쟁이 주사위 > 규칙 시트 > 와일드 예시 설명,,"face, quantity, count",,"""{face}가 {quantity}개""면 {face}와 1을 함께 세서 {count}개 → 선언 성공",,,,,,,src/games/liars-dice/rules.ts:57
+liars.reveal.bidderMine,거짓말쟁이 주사위 > 판정 요약 > 내 선언,,,,내 선언,,,,,,,src/revealSummary.ts:125
+liars.reveal.bidder,거짓말쟁이 주사위 > 판정 요약 > 남의 선언,,name,,{name}의 선언,,,,,,,src/revealSummary.ts:126
+liars.reveal.callerMine,거짓말쟁이 주사위 > 판정 요약 > 내가 라이어를 외침,,,,내가 라이어!,,,,,,,src/revealSummary.ts:128
+liars.reveal.caller,거짓말쟁이 주사위 > 판정 요약 > 남이 라이어를 외침 ({who}는 주어 표시),who: 한국어는 이름+이/가,who,,{who} 라이어!,,,,,,,src/revealSummary.ts:129
+liars.reveal.bidPart,거짓말쟁이 주사위 > 판정 요약 > 선언 내용 (예: 4가 9개 이상),"who: 눈 숫자. 한국어는 숫자+이/가, 다른 언어는 숫자 그대로","who, quantity",,{who} {quantity}개 이상,,,,,,,src/revealSummary.ts:130
+liars.reveal.success,거짓말쟁이 주사위 > 판정 요약 > 선언이 맞음,,,,선언 성공,,,,,,,src/game/TableScene.ts:386 src/revealSummary.ts:134
+liars.reveal.lie,거짓말쟁이 주사위 > 판정 요약 > 선언이 틀림,,,,거짓말!,,,,,,,src/game/TableScene.ts:386 src/revealSummary.ts:134
+liars.reveal.reasonOk,거짓말쟁이 주사위 > 판정 요약 > 맞았을 때 이유,,"actual, quantity",,{actual}개 ≥ 선언 {quantity}개라서 선언이 맞았어요.,,,,,,,src/revealSummary.ts:136
+liars.reveal.reasonBad,거짓말쟁이 주사위 > 판정 요약 > 틀렸을 때 이유,,"actual, quantity",,{actual}개 < 선언 {quantity}개라서 선언이 틀렸어요.,,,,,,,src/revealSummary.ts:137
+liars.reveal.outMine,거짓말쟁이 주사위 > 판정 요약 > 내가 탈락,,,,내가 탈락해요,,,,,,,src/revealSummary.ts:118
+liars.reveal.out,거짓말쟁이 주사위 > 판정 요약 > 남이 탈락,,who,,{who} 탈락해요,,,,,,,src/revealSummary.ts:119
+liars.reveal.loseMine,거짓말쟁이 주사위 > 판정 요약 > 내가 주사위를 잃음,,,,내가 주사위를 잃어요,,,,,,,src/revealSummary.ts:121
+liars.reveal.lose,거짓말쟁이 주사위 > 판정 요약 > 남이 주사위를 잃음,,who,,{who} 주사위를 잃어요,,,,,,,src/revealSummary.ts:122
+liars.reveal.gameEnds,거짓말쟁이 주사위 > 판정 요약 > 게임 끝,,,,게임이 끝나요,,,,,,,src/revealSummary.ts:141
+liars.reveal.nextMine,거짓말쟁이 주사위 > 판정 요약 > 다음 선이 나,,,,다음 선은 나,,,,,,,src/revealSummary.ts:143
+liars.reveal.next,거짓말쟁이 주사위 > 판정 요약 > 다음 선,,name,,다음 선은 {name},,,,,,,src/revealSummary.ts:144
 liars.calc.aria,거짓말쟁이 주사위 > 판정 요약 > 개수 계산 (화면 읽기 이름),,"face, faceCount, wildCount, actual",,"{face} {faceCount}개, 와일드 1 {wildCount}개, 합계 {actual}개",,,,,,,src/screens/game.ts:46
 liars.calc.count,거짓말쟁이 주사위 > 판정 요약 > 개수 칩,,n,8,{n}개,,,,,,,src/screens/game.ts:53 src/screens/game.ts:59 src/screens/game.ts:63
 liars.calc.wild,거짓말쟁이 주사위 > 판정 요약 > 1 와일드 표시,,,6,와일드,,,,,,,src/screens/game.ts:60
@@ -167,43 +167,290 @@ liars.status.turnOf,거짓말쟁이 주사위 > 선언 패널 > 남의 차례,,n
 liars.status.reveal,거짓말쟁이 주사위 > 선언 패널 > 공개 중,,,,공개!,,,,,,,src/screens/game.ts:272
 liars.status.starting,거짓말쟁이 주사위 > 선언 패널 > 시작 직전,,,,곧 시작,,,,,,,src/screens/game.ts:273
 liars.status.rolling,거짓말쟁이 주사위 > 선언 패널 > 주사위 굴리는 중,,,,주사위를 굴립니다,,,,,,,src/screens/game.ts:274
-liars.panel.autopilot,거짓말쟁이 주사위 > 선언 패널 > 자동 진행 안내,,,,자동 진행 중 · 직접 선언하면 돌아옵니다,,,,,,,src/screens/game.ts:282
-liars.panel.outSpectating,거짓말쟁이 주사위 > 선언 패널 > 탈락한 뒤 관전,,,,탈락 · 관전 중,,,,,,,src/screens/game.ts:294
-liars.panel.spectating,거짓말쟁이 주사위 > 선언 패널 > 관전,,,,관전 중,,,,,,,src/screens/game.ts:294
-liars.panel.qtyDown,거짓말쟁이 주사위 > 선언 패널 > 개수 줄이기 (화면 읽기 이름),,,,개수 줄이기,,,,,,,src/screens/game.ts:305
-liars.panel.qtyUp,거짓말쟁이 주사위 > 선언 패널 > 개수 늘리기 (화면 읽기 이름),,,,개수 늘리기,,,,,,,src/screens/game.ts:310
-liars.panel.qty,거짓말쟁이 주사위 > 선언 패널 > 개수 표시 (화면 읽기 이름),,,,개수,,,,,,,src/screens/game.ts:315
-liars.panel.face,거짓말쟁이 주사위 > 선언 패널 > 눈 선택 (화면 읽기 이름),,,,눈 선택,,,,,,,src/screens/game.ts:327
-liars.panel.bid,거짓말쟁이 주사위 > 선언 패널 > 선언 버튼,,,8,선언,,,,,,,src/screens/game.ts:350
-liars.panel.liar,거짓말쟁이 주사위 > 선언 패널 > 라이어 버튼,,,10,라이어!,,,,,,,src/screens/game.ts:363
-liars.panel.cannotRaise,거짓말쟁이 주사위 > 선언 패널 > 더 올릴 수 없을 때 안내,,,,더 올릴 수 없습니다,,,,,,,src/screens/game.ts:381
-liars.reconnect.title,거짓말쟁이 주사위 > 재접속 중 팝업 제목 (화면 읽기 이름도 같음),,,,재접속 중,,,,,,,src/screens/game.ts:399 src/screens/game.ts:404
-liars.reconnect.body,거짓말쟁이 주사위 > 재접속 중 팝업 설명,,,,자리는 60초 동안 유지됩니다.,,,,,,,src/screens/game.ts:405
-liars.result.me,거짓말쟁이 주사위 > 결과 > 내 이름 표시,,name,,{name} (나),,,,,,,src/screens/game.ts:416
-liars.result.again,거짓말쟁이 주사위 > 결과 > 다시 하기 버튼,,,12,다시 하기,,,,,,,src/screens/game.ts:421
-liars.result.lobby,거짓말쟁이 주사위 > 결과 > 로비로 버튼,,,12,로비로,,,,,,,src/screens/game.ts:423
-liars.result.aria,거짓말쟁이 주사위 > 결과 팝업 (화면 읽기 이름),,,,결과,,,,,,,src/screens/game.ts:428
-liars.result.youWin,거짓말쟁이 주사위 > 결과 > 내가 승리,,,,승리!,,,,,,,src/screens/game.ts:433
-liars.result.winner,거짓말쟁이 주사위 > 결과 > 남이 승리,,name,,{name} 님 승리,,,,,,,src/screens/game.ts:434
-liars.total,거짓말쟁이 주사위 > 상태 줄 > 판 위 주사위 수 ({n}이 숫자 자리),,n,,판 위 주사위 {n}개,,,,,,,src/screens/game.ts:446
-liars.leaveConfirm,거짓말쟁이 주사위 > 나가기 확인 알림,,,,게임에서 나갈까요? 남은 주사위는 봇이 이어받습니다.,,,,,,,src/screens/game.ts:466
-liars.describe.out,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 탈락한 사람,,name,,{name} 탈락,,,,,,,src/screens/game.ts:487
-liars.describe.dice,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 남은 주사위,,"name, n",,{name} {n}개,,,,,,,src/screens/game.ts:488
-liars.describe.mine,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 내 주사위,,dice,,내 주사위 {dice}.,,,,,,,src/screens/game.ts:490
-liars.describe.bid,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 현재 선언,,"quantity, face",,현재 선언 {quantity}개의 {face}.,,,,,,,src/screens/game.ts:491
+liars.panel.autopilot,거짓말쟁이 주사위 > 선언 패널 > 자동 진행 안내,,,,자동 진행 중 · 직접 선언하면 돌아옵니다,,,,,,,src/screens/game.ts:281
+liars.panel.outSpectating,거짓말쟁이 주사위 > 선언 패널 > 탈락한 뒤 관전,,,,탈락 · 관전 중,,,,,,,src/screens/game.ts:295
+liars.panel.spectating,거짓말쟁이 주사위 > 선언 패널 > 관전,,,,관전 중,,,,,,,src/screens/game.ts:295
+liars.panel.qtyDown,거짓말쟁이 주사위 > 선언 패널 > 개수 줄이기 (화면 읽기 이름),,,,개수 줄이기,,,,,,,src/screens/game.ts:307
+liars.panel.qtyUp,거짓말쟁이 주사위 > 선언 패널 > 개수 늘리기 (화면 읽기 이름),,,,개수 늘리기,,,,,,,src/screens/game.ts:312
+liars.panel.qty,거짓말쟁이 주사위 > 선언 패널 > 개수 표시 (화면 읽기 이름),,,,개수,,,,,,,src/screens/game.ts:317
+liars.panel.face,거짓말쟁이 주사위 > 선언 패널 > 눈 선택 (화면 읽기 이름),,,,눈 선택,,,,,,,src/screens/game.ts:329
+liars.panel.bid,거짓말쟁이 주사위 > 선언 패널 > 선언 버튼,,,8,선언,,,,,,,src/screens/game.ts:352
+liars.panel.liar,거짓말쟁이 주사위 > 선언 패널 > 라이어 버튼,,,10,라이어!,,,,,,,src/screens/game.ts:365
+liars.panel.cannotRaise,거짓말쟁이 주사위 > 선언 패널 > 더 올릴 수 없을 때 안내,,,,더 올릴 수 없습니다,,,,,,,src/screens/game.ts:384
+liars.reconnect.title,거짓말쟁이 주사위 > 재접속 중 팝업 제목 (화면 읽기 이름도 같음),,,,재접속 중,,,,,,,src/screens/game.ts:402 src/screens/game.ts:407
+liars.reconnect.body,거짓말쟁이 주사위 > 재접속 중 팝업 설명,,,,자리는 60초 동안 유지됩니다.,,,,,,,src/screens/game.ts:408
+liars.result.me,거짓말쟁이 주사위 > 결과 > 내 이름 표시,,name,,{name} (나),,,,,,,src/screens/game.ts:422
+liars.result.again,거짓말쟁이 주사위 > 결과 > 다시 하기 버튼,,,12,다시 하기,,,,,,,src/screens/game.ts:431
+liars.result.lobby,거짓말쟁이 주사위 > 결과 > 로비로 버튼,,,12,로비로,,,,,,,src/screens/game.ts:434
+liars.result.aria,거짓말쟁이 주사위 > 결과 팝업 (화면 읽기 이름),,,,결과,,,,,,,src/screens/game.ts:439
+liars.result.youWin,거짓말쟁이 주사위 > 결과 > 내가 승리,,,,승리!,,,,,,,src/screens/game.ts:447
+liars.result.winner,거짓말쟁이 주사위 > 결과 > 남이 승리,,name,,{name} 님 승리,,,,,,,src/screens/game.ts:448
+liars.total,거짓말쟁이 주사위 > 상태 줄 > 판 위 주사위 수 ({n}이 숫자 자리),,n,,판 위 주사위 {n}개,,,,,,,src/screens/game.ts:461
+liars.leaveConfirm,거짓말쟁이 주사위 > 나가기 확인 알림,,,,게임에서 나갈까요? 남은 주사위는 봇이 이어받습니다.,,,,,,,src/screens/game.ts:486
+liars.describe.out,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 탈락한 사람,,name,,{name} 탈락,,,,,,,src/screens/game.ts:508
+liars.describe.dice,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 남은 주사위,,"name, n",,{name} {n}개,,,,,,,src/screens/game.ts:509
+liars.describe.mine,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 내 주사위,,dice,,내 주사위 {dice}.,,,,,,,src/screens/game.ts:512
+liars.describe.bid,거짓말쟁이 주사위 > 테이블 요약 (화면 읽기) > 현재 선언,,"quantity, face",,현재 선언 {quantity}개의 {face}.,,,,,,,src/screens/game.ts:513
 liars.table.rank,거짓말쟁이 주사위 > 테이블 > 순위,,rank,6,{rank}위,,,,,,,src/game/TableScene.ts:336
-liars.table.bid,거짓말쟁이 주사위 > 테이블 > 가운데 선언 표시,,"quantity, face",20,{quantity}개 × {face} 선언,,,,,,,src/game/TableScene.ts:371
-liars.table.firstMine,거짓말쟁이 주사위 > 테이블 > 첫 선언 안내 (내가 선),,,,첫 선언을 하세요,,,,,,,src/game/TableScene.ts:418
-liars.table.first,거짓말쟁이 주사위 > 테이블 > 첫 선언 안내 (남이 선),,name,,{name} 님이 첫 선언,,,,,,,src/game/TableScene.ts:419
-liars.table.starting,거짓말쟁이 주사위 > 테이블 > 시작 직전,,,,곧 시작합니다,,,,,,,src/game/TableScene.ts:426
+liars.table.bid,거짓말쟁이 주사위 > 테이블 > 가운데 선언 표시,,"quantity, face",20,{quantity}개 × {face} 선언,,,,,,,src/game/TableScene.ts:370
+liars.table.firstMine,거짓말쟁이 주사위 > 테이블 > 첫 선언 안내 (내가 선),,,,첫 선언을 하세요,,,,,,,src/game/TableScene.ts:417
+liars.table.first,거짓말쟁이 주사위 > 테이블 > 첫 선언 안내 (남이 선),,name,,{name} 님이 첫 선언,,,,,,,src/game/TableScene.ts:418
+liars.table.starting,거짓말쟁이 주사위 > 테이블 > 시작 직전,,,,곧 시작합니다,,,,,,,src/game/TableScene.ts:425
 liars.table.botTook,거짓말쟁이 주사위 > 테이블 > 이탈한 사람 대신 봇이 플레이,,,8,봇이 대신,,,,,,,src/game/TableScene.ts:311
 liars.table.auto,거짓말쟁이 주사위 > 테이블 > 자동 진행,,,6,자동,,,,,,,src/game/TableScene.ts:312
 liars.table.offline,거짓말쟁이 주사위 > 테이블 > 연결 끊김,,,6,끊김,,,,,,,src/game/TableScene.ts:313
-liars.table.mineWho,거짓말쟁이 주사위 > 테이블 > 선언자 표시 (나),,,6,나,,,,,,,src/game/TableScene.ts:442
-liars.table.autoSuffix,거짓말쟁이 주사위 > 테이블 > 자동 선언 표시 ({who}에 붙음),시간 초과로 자동 선언한 경우,who,,{who} · 자동,,,,,,,src/game/TableScene.ts:443
-liars.table.spectating,거짓말쟁이 주사위 > 테이블 > 관전 중,,,,관전 중,,,,,,,src/game/TableScene.ts:468
-liars.table.outRank,거짓말쟁이 주사위 > 테이블 > 탈락과 순위,,rank,,탈락 · {rank}위,,,,,,,src/game/TableScene.ts:472
-liars.table.out,거짓말쟁이 주사위 > 테이블 > 탈락,,,,탈락,,,,,,,src/game/TableScene.ts:472
-liars.table.myTurn,거짓말쟁이 주사위 > 테이블 > 내 차례 라벨,,,,내 차례,,,,,,,src/game/TableScene.ts:511
-liars.table.myDice,거짓말쟁이 주사위 > 테이블 > 내 주사위 라벨,,,,내 주사위,,,,,,,src/game/TableScene.ts:511
-common.bot,거짓말쟁이 주사위 > 공통 > 봇 표시,,,6,봇,,,,,,,src/screens/game.ts:417
+liars.table.mineWho,거짓말쟁이 주사위 > 테이블 > 선언자 표시 (나),,,6,나,,,,,,,src/game/TableScene.ts:441
+liars.table.autoSuffix,거짓말쟁이 주사위 > 테이블 > 자동 선언 표시 ({who}에 붙음),시간 초과로 자동 선언한 경우,who,,{who} · 자동,,,,,,,src/game/TableScene.ts:442
+liars.table.spectating,거짓말쟁이 주사위 > 테이블 > 관전 중,,,,관전 중,,,,,,,src/game/TableScene.ts:467
+liars.table.outRank,거짓말쟁이 주사위 > 테이블 > 탈락과 순위,,rank,,탈락 · {rank}위,,,,,,,src/game/TableScene.ts:474
+liars.table.out,거짓말쟁이 주사위 > 테이블 > 탈락,,,,탈락,,,,,,,src/game/TableScene.ts:474
+liars.table.myTurn,거짓말쟁이 주사위 > 테이블 > 내 차례 라벨,,,,내 차례,,,,,,,src/game/TableScene.ts:517
+liars.table.myDice,거짓말쟁이 주사위 > 테이블 > 내 주사위 라벨,,,,내 주사위,,,,,,,src/game/TableScene.ts:517
+common.bot,거짓말쟁이 주사위 > 공통 > 봇 표시,,,6,봇,,,,,,,src/screens/game.ts:424
+balloon.rules.step1.title,풍선 터뜨리기 > 규칙 시트 > 1단계 제목,,,,풍선이 언제 터질지 몰라요,,,,,,,src/games/balloon/rules.ts:7
+balloon.rules.step1.body,풍선 터뜨리기 > 규칙 시트 > 1단계 설명,,,,풍선은 정해진 횟수(인원에 따라 5번부터 인원 × 4 + 12번 사이)에서 터져요. 정확한 횟수는 아무도 몰라요. 화면에는 지금까지 분 횟수와 터질 수 있는 범위만 보여요.,,,,,,,src/games/balloon/rules.ts:7
+balloon.rules.step2.title,풍선 터뜨리기 > 규칙 시트 > 2단계 제목,,,,차례마다 1~3번 불어요,,,,,,,src/games/balloon/rules.ts:9
+balloon.rules.step2.body,풍선 터뜨리기 > 규칙 시트 > 2단계 설명,,,,"내 차례에 바람 넣기를 한 번씩 눌러요. 한 번 이상 불었으면 넘기기를 누를 수 있고, 3번째를 불면 자동으로 다음 사람에게 넘어가요.",,,,,,,src/games/balloon/rules.ts:10
+balloon.rules.step3.title,풍선 터뜨리기 > 규칙 시트 > 3단계 제목,,,,터뜨린 사람이 당첨,,,,,,,src/games/balloon/rules.ts:13
+balloon.rules.step3.body,풍선 터뜨리기 > 규칙 시트 > 3단계 설명,,,,풍선이 터지는 순간 바람을 넣은 사람이 당첨되고 바로 끝나요.,,,,,,,src/games/balloon/rules.ts:13
+balloon.rules.step4.title,풍선 터뜨리기 > 규칙 시트 > 4단계 제목,,,,시간이 지나면 대신 불어요,,,,,,,src/games/balloon/rules.ts:14
+balloon.rules.step4.body,풍선 터뜨리기 > 규칙 시트 > 4단계 설명,,,,"시간 안에 한 번도 안 불었으면 1~3번을 무작위로 대신 불어요. 두 번 연속이면 봇이 이어서 하고, 직접 누르면 다시 돌려받아요. 이미 불었다면 그냥 넘어가요.",,,,,,,src/games/balloon/rules.ts:14
+balloon.rules.intro,풍선 터뜨리기 > 규칙 시트 > 첫 문장,,,,"풍선에 바람을 불어 넣다가, 터뜨린 한 명이 당첨돼요.",,,,,,,src/games/balloon/rules.ts:33
+balloon.rules.tipLabel,풍선 터뜨리기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/balloon/rules.ts:35
+balloon.rules.tip,풍선 터뜨리기 > 규칙 시트 > 팁,,,,"풍선이 클수록 곧 터질 것 같지만 언제 터질지는 아무도 몰라요. 한 번만 불고 넘길지, 3번 다 불지는 눈치 싸움이에요.",,,,,,,src/games/balloon/rules.ts:35
+bingo.rules.step1.title,빙고 > 규칙 시트 > 1단계 제목,,,,내 빙고판을 만들어요,,,,,,,src/games/bingo/rules.ts:8
+bingo.rules.step1.body,빙고 > 규칙 시트 > 1단계 설명,,,,"5×5 칸에 1~25를 한 번씩 적어요. 직접 한 칸씩 적거나 ""무작위""로 한 번에 채워도 돼요. 시간이 끝나면 빈 칸은 알아서 채워져요.",,,,,,,src/games/bingo/rules.ts:9
+bingo.rules.step2.title,빙고 > 규칙 시트 > 2단계 제목,,,,차례대로 숫자를 불러요,,,,,,,src/games/bingo/rules.ts:12
+bingo.rules.step2.body,빙고 > 규칙 시트 > 2단계 설명,,,,내 차례에 아직 안 나온 숫자를 하나 골라 불러요. 부른 숫자는 모든 사람의 판에서 지워져요.,,,,,,,src/games/bingo/rules.ts:12
+bingo.rules.step3.title,빙고 > 규칙 시트 > 3단계 제목,,,,한 줄을 모두 지우면 1줄이에요,,,,,,,src/games/bingo/rules.ts:13
+bingo.rules.step3.body,빙고 > 규칙 시트 > 3단계 설명,,,,"가로 5줄, 세로 5줄, 대각선 2줄까지 모두 12줄이에요. 대각선도 똑같이 1줄이고, 한 칸이 여러 줄에 걸리면 각각 세요.",,,,,,,src/games/bingo/rules.ts:13
+bingo.rules.step4.title,빙고 > 규칙 시트 > 4단계 제목,,,,먼저 3줄을 만들면 이겨요,,,,,,,src/games/bingo/rules.ts:15
+bingo.rules.step4.body,빙고 > 규칙 시트 > 4단계 설명,,,,숫자를 부른 직후에 목표 줄 수(기본 3줄)를 만든 사람이 이겨요. 내가 부르지 않아도 돼요. 같은 숫자로 동시에 만들면 공동 1위예요.,,,,,,,src/games/bingo/rules.ts:16
+bingo.rules.step5.title,빙고 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 불러요,,,,,,,src/games/bingo/rules.ts:19
+bingo.rules.step5.body,빙고 > 규칙 시트 > 5단계 설명,,,,"시간 안에 못 고르면 안 나온 숫자 중 하나를 대신 불러요. 두 번 연속이면 봇이 이어서 하고, 직접 하면 돌려받아요.",,,,,,,src/games/bingo/rules.ts:19
+bingo.rules.intro,빙고 > 규칙 시트 > 첫 문장,,,,"나만의 빙고판에 숫자를 지우며, 먼저 3줄을 완성해요.",,,,,,,src/games/bingo/rules.ts:38
+bingo.rules.tipLabel,빙고 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/bingo/rules.ts:40
+bingo.rules.tip,빙고 > 규칙 시트 > 팁,,,,한 칸이 여러 줄에 걸치는 가운데 칸과 모서리를 잘 쓰면 줄을 빨리 만들 수 있어요.,,,,,,,src/games/bingo/rules.ts:40
+duel.rules.step1.title,사선 결투 > 규칙 시트 > 1단계 제목,,,,서 있을 곳과 방향을 몰래 골라요,,,,,,,src/games/duel/rules.ts:8
+duel.rules.step1.body,사선 결투 > 규칙 시트 > 1단계 설명,,,,"자유 위치에서는 판 위 아무 곳에 서서 아무 방향으로 쏠 수 있어요. 칸 방식에서는 한 칸에 서서 8방향 중 하나를 골라요. 확정하기 전에는 몇 번이든 바꿀 수 있고, 내가 고른 것은 나만 볼 수 있어요.",,,,,,,src/games/duel/rules.ts:9
+duel.rules.step2.title,사선 결투 > 규칙 시트 > 2단계 제목,,,,사선은 내 자리에서 판 끝까지,,,,,,,src/games/duel/rules.ts:13
+duel.rules.step2.body,사선 결투 > 규칙 시트 > 2단계 설명,,,,"고른 방향으로 판 끝까지 이어져요. 사람이 있어도 막히지 않고 뚫고 지나가요. 자유 위치에서는 사람마다 몸이 있어서, 사선 띠에 몸이 닿으면 맞아요.",,,,,,,src/games/duel/rules.ts:14
+duel.rules.step3.title,사선 결투 > 규칙 시트 > 3단계 제목,,,,모두 확정하면 한꺼번에 공개해요,,,,,,,src/games/duel/rules.ts:18
+duel.rules.step3.body,사선 결투 > 규칙 시트 > 3단계 설명,,,,"누군가의 사선 위에 서 있던 사람은 탈락해요. 판정은 동시에 해서, 사선의 주인이 같은 라운드에 탈락해도 그 사선은 유효해요. 같은 칸(자유 위치에서는 몸이 겹친 자리)에 선 사람끼리는 서로 맞히지 않아요.",,,,,,,src/games/duel/rules.ts:19
+duel.rules.step4.title,사선 결투 > 규칙 시트 > 4단계 제목,,,,모두 탈락해야 하면 무효예요,,,,,,,src/games/duel/rules.ts:22
+duel.rules.step4.body,사선 결투 > 규칙 시트 > 4단계 설명,,,,이번 판정으로 남은 사람 전원이 탈락해야 한다면 아무도 탈락하지 않고 다음 라운드로 가요.,,,,,,,src/games/duel/rules.ts:22
+duel.rules.step5.title,사선 결투 > 규칙 시트 > 5단계 제목,,,,마지막까지 남은 사람이 이겨요,,,,,,,src/games/duel/rules.ts:23
+duel.rules.step5.body,사선 결투 > 규칙 시트 > 5단계 설명,,,,"나중에 탈락할수록 순위가 높고, 같은 라운드에 탈락하면 공동 순위예요. 라운드 상한에 닿으면 남은 사람이 모두 공동 1위예요.",,,,,,,src/games/duel/rules.ts:23
+duel.rules.step6.title,사선 결투 > 규칙 시트 > 6단계 제목,,,,시간이 지나면 대신 정해요,,,,,,,src/games/duel/rules.ts:24
+duel.rules.step6.body,사선 결투 > 규칙 시트 > 6단계 설명,,,,"시간 안에 확정하지 않으면 골라 둔 선택으로, 아무것도 안 골랐다면 무작위로 대신 정해요. 두 번 이어지면 봇이 이어서 해요. 직접 고르면 돌려받아요.",,,,,,,src/games/duel/rules.ts:24
+duel.rules.intro,사선 결투 > 규칙 시트 > 첫 문장,,,,"몰래 정한 위치와 방향으로 사선을 쏴서, 마지막까지 남는 사람이 이겨요.",,,,,,,src/games/duel/rules.ts:43
+duel.rules.tipLabel,사선 결투 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/duel/rules.ts:45
+duel.rules.tip,사선 결투 > 규칙 시트 > 팁,,,,"구석은 사선이 짧아 안전하지만, 가운데는 사선이 길어 다른 사람을 맞히기 쉬워요. 자유 위치에서는 몸 크기가 클수록 모두가 사선에 맞기 쉬워져요.",,,,,,,src/games/duel/rules.ts:45
+gomoku.rules.step1.title,오목 > 규칙 시트 > 1단계 제목,,,,흑이 먼저 둬요,,,,,,,src/games/gomoku/rules.ts:7
+gomoku.rules.step1.body,오목 > 규칙 시트 > 1단계 설명,,,,흑과 백이 번갈아 빈 교차점에 돌을 하나씩 둬요. 누가 흑을 할지는 방장이 정해요.,,,,,,,src/games/gomoku/rules.ts:7
+gomoku.rules.step2.title,오목 > 규칙 시트 > 2단계 제목,,,,다섯을 먼저 이으면 이겨요,,,,,,,src/games/gomoku/rules.ts:8
+gomoku.rules.step2.body,오목 > 규칙 시트 > 2단계 설명,,,,"가로, 세로, 대각선 중 한 줄로 내 돌 다섯 개를 이으면 이겨요. 백은 여섯 개 이상이어도 이겨요.",,,,,,,src/games/gomoku/rules.ts:8
+gomoku.rules.step3.title,오목 > 규칙 시트 > 3단계 제목,,,,흑에게만 금수가 있어요,,,,,,,src/games/gomoku/rules.ts:10
+gomoku.rules.step3.body,오목 > 규칙 시트 > 3단계 설명,,,,"방 설정에 따라 흑은 3-3(열린 3 두 개), 4-4(4 두 개), 장목(여섯 이상)이 되는 자리에 둘 수 없어요. 판에 빨간 X로 보여요. 정확히 다섯이 되는 수는 언제나 둘 수 있어요.",,,,,,,src/games/gomoku/rules.ts:11
+gomoku.rules.step4.title,오목 > 규칙 시트 > 4단계 제목,,,,시간 안에 두지 않으면 져요,,,,,,,src/games/gomoku/rules.ts:15
+gomoku.rules.step4.body,오목 > 규칙 시트 > 4단계 설명,,,,한 수마다 제한 시간이 있어요(방 설정). 시간이 지나면 시간패예요. 연결이 끊겨도 시간은 흘러요.,,,,,,,src/games/gomoku/rules.ts:16
+gomoku.rules.step5.title,오목 > 규칙 시트 > 5단계 제목,,,,나가면 봇이 이어서 둬요,,,,,,,src/games/gomoku/rules.ts:19
+gomoku.rules.step5.body,오목 > 규칙 시트 > 5단계 설명,,,,"대국 중에 나가면 봇이 그 자리를 이어서 두고, 상대에게 알려 줘요. 판이 다 차면 무승부예요.",,,,,,,src/games/gomoku/rules.ts:19
+gomoku.rules.step6.title,오목 > 규칙 시트 > 6단계 제목,,,,두는 법,,,,,,,src/games/gomoku/rules.ts:21
+gomoku.rules.step6.body,오목 > 규칙 시트 > 6단계 설명,,,,"PC: 마우스를 올리면 반투명 돌이 보이고, 클릭하면 둬요. 폰: 한 번 누르면 미리 보이고, 같은 자리를 한 번 더 누르면 둬요. 방향키와 Enter로도 둘 수 있어요.",,,,,,,src/games/gomoku/rules.ts:22
+gomoku.rules.intro,오목 > 규칙 시트 > 첫 문장,,,,15×15 판에서 내 돌 다섯 개를 먼저 한 줄로 이으면 이겨요.,,,,,,,src/games/gomoku/rules.ts:43
+gomoku.rules.tipLabel,오목 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/gomoku/rules.ts:45
+gomoku.rules.tip,오목 > 규칙 시트 > 팁,,,,상대의 열린 3(양쪽이 비어 있는 세 개)은 바로 막아야 해요. 그대로 두면 열린 4가 되어 막을 수 없어요.,,,,,,,src/games/gomoku/rules.ts:45
+highlow.rules.step1.title,높낮이 맞히기 > 규칙 시트 > 1단계 제목,,,,모두 같은 순서의 카드를 풀어요,,,,,,,src/games/highlow/rules.ts:7
+highlow.rules.step1.body,높낮이 맞히기 > 규칙 시트 > 1단계 설명,,,,카드 52장이 같은 순서로 나와요. 모두 각자 화면에서 동시에 풀어요. 첫 카드는 이미 열려 있어요.,,,,,,,src/games/highlow/rules.ts:7
+highlow.rules.step2.title,높낮이 맞히기 > 규칙 시트 > 2단계 제목,,,,다음 카드가 높을지 낮을지 맞혀요,,,,,,,src/games/highlow/rules.ts:8
+highlow.rules.step2.body,높낮이 맞히기 > 규칙 시트 > 2단계 설명,,,,지금 카드보다 다음 카드가 높을지 낮을지 골라요. A가 가장 낮고 K가 가장 높아요. 고르면 바로 다음 카드가 열려요. 같은 숫자는 어느 쪽을 골라도 틀려요.,,,,,,,src/games/highlow/rules.ts:8
+highlow.rules.step3.title,높낮이 맞히기 > 규칙 시트 > 3단계 제목,,,,이어서 맞힐수록 좋아요,,,,,,,src/games/highlow/rules.ts:9
+highlow.rules.step3.body,높낮이 맞히기 > 규칙 시트 > 3단계 설명,,,,"맞히면 지금 연속이 쌓이고, 틀리면 연속이 0으로 돌아가지만 게임은 계속돼요. 한 번 고르면 0.2초 동안은 다음 입력을 받지 않아요.",,,,,,,src/games/highlow/rules.ts:9
+highlow.rules.step4.title,높낮이 맞히기 > 규칙 시트 > 4단계 제목,,,,가장 길게 이어 맞힌 사람이 이겨요,,,,,,,src/games/highlow/rules.ts:10
+highlow.rules.step4.body,높낮이 맞히기 > 규칙 시트 > 4단계 설명,,,,제한 시간 안에 가장 길게 이어 맞힌 사람이 이겨요. 같으면 총 정답이 많은 사람이에요. 둘 다 같으면 공동 순위예요.,,,,,,,src/games/highlow/rules.ts:10
+highlow.rules.step5.title,높낮이 맞히기 > 규칙 시트 > 5단계 제목,,,,라운드를 여러 번 할 수 있어요,,,,,,,src/games/highlow/rules.ts:11
+highlow.rules.step5.body,높낮이 맞히기 > 규칙 시트 > 5단계 설명,,,,"라운드가 여러 번이면 라운드마다 카드 순서가 새로 정해지고, 최장 연속의 합이 큰 사람이 이겨요. 같으면 총 정답의 합이 큰 사람이에요.",,,,,,,src/games/highlow/rules.ts:11
+highlow.rules.intro,높낮이 맞히기 > 규칙 시트 > 첫 문장,,,,다음 카드가 더 높을지 낮을지 맞혀서 가장 길게 이어 맞혀 보세요.,,,,,,,src/games/highlow/rules.ts:30
+highlow.rules.tipLabel,높낮이 맞히기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/highlow/rules.ts:32
+highlow.rules.tip,높낮이 맞히기 > 규칙 시트 > 팁,,,,7 근처에서는 어느 쪽이든 비슷해요. 가운데에서 먼 카드일수록 정답이 더 뚜렷해요.,,,,,,,src/games/highlow/rules.ts:32
+lowestUnique.rules.step1.title,홀로 작은 수 > 규칙 시트 > 1단계 제목,,,,숫자 하나를 몰래 골라요,,,,,,,src/games/lowest-unique/rules.ts:8
+lowestUnique.rules.step1.body,홀로 작은 수 > 규칙 시트 > 1단계 설명,,,,"숫자 범위는 1부터 참가 인원 수까지예요(6명이면 1~6). 모두 동시에 하나씩 고르고, 확정하면 바꿀 수 없어요. 서로 뭘 골랐는지는 공개 전까지 안 보여요.",,,,,,,src/games/lowest-unique/rules.ts:9
+lowestUnique.rules.step2.title,홀로 작은 수 > 규칙 시트 > 2단계 제목,,,,혼자만 고른 가장 작은 숫자가 이겨요,,,,,,,src/games/lowest-unique/rules.ts:13
+lowestUnique.rules.step2.body,홀로 작은 수 > 규칙 시트 > 2단계 설명,,,,모두 확정하면 한꺼번에 공개해요. 다른 사람과 겹치지 않고 혼자 고른 숫자 중 가장 작은 숫자를 고른 사람이 그 라운드의 승자예요. 혼자 고른 숫자가 없으면 승자가 없어요.,,,,,,,src/games/lowest-unique/rules.ts:14
+lowestUnique.rules.step3.title,홀로 작은 수 > 규칙 시트 > 3단계 제목,,,,라운드 승자가 1점,,,,,,,src/games/lowest-unique/rules.ts:18
+lowestUnique.rules.step3.body,홀로 작은 수 > 규칙 시트 > 3단계 설명,,,,"라운드 수(3·5·7)만큼 반복하고, 점수가 가장 높은 사람이 이겨요. 같은 점수는 공동 순위예요.",,,,,,,src/games/lowest-unique/rules.ts:19
+lowestUnique.rules.step4.title,홀로 작은 수 > 규칙 시트 > 4단계 제목,,,,1위가 같으면 서든데스,,,,,,,src/games/lowest-unique/rules.ts:22
+lowestUnique.rules.step4.body,홀로 작은 수 > 규칙 시트 > 4단계 설명,,,,"1위가 둘 이상이면 그 사람들끼리 숫자 범위를 줄여 한 번 더 해요. 승자가 나오면 끝나고, 3번 해도 못 가리면 공동 1위예요.",,,,,,,src/games/lowest-unique/rules.ts:22
+lowestUnique.rules.step5.title,홀로 작은 수 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 골라요,,,,,,,src/games/lowest-unique/rules.ts:24
+lowestUnique.rules.step5.body,홀로 작은 수 > 규칙 시트 > 5단계 설명,,,,시간 안에 확정하지 않으면 숫자를 무작위로 대신 골라요. 두 번 이어지면 봇이 이어서 해요. 직접 고르면 돌려받아요.,,,,,,,src/games/lowest-unique/rules.ts:25
+lowestUnique.rules.intro,홀로 작은 수 > 규칙 시트 > 첫 문장,,,,혼자만 고른 숫자 중 가장 작은 숫자를 고른 사람이 라운드 승자예요.,,,,,,,src/games/lowest-unique/rules.ts:46
+lowestUnique.rules.tipLabel,홀로 작은 수 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/lowest-unique/rules.ts:48
+lowestUnique.rules.tip,홀로 작은 수 > 규칙 시트 > 팁,,,,1은 모두가 노리기 쉬워서 겹치기 쉬워요. 남들이 어디를 고를지 읽어 보세요.,,,,,,,src/games/lowest-unique/rules.ts:48
+reversi.rules.step1.title,리버시 > 규칙 시트 > 1단계 제목,,,,흑이 먼저 둬요,,,,,,,src/games/reversi/rules.ts:7
+reversi.rules.step1.body,리버시 > 규칙 시트 > 1단계 설명,,,,가운데 네 칸에 흑백 두 개씩 놓고 시작해요. 흑과 백이 번갈아 한 수씩 둬요. 누가 흑을 할지는 방장이 정해요.,,,,,,,src/games/reversi/rules.ts:7
+reversi.rules.step2.title,리버시 > 규칙 시트 > 2단계 제목,,,,끼우면 뒤집혀요,,,,,,,src/games/reversi/rules.ts:8
+reversi.rules.step2.body,리버시 > 규칙 시트 > 2단계 설명,,,,"내 돌 두 개 사이에 상대 돌을 가로, 세로, 대각선으로 끼우면 그 돌이 모두 내 색으로 바뀌어요. 한 수로 여러 방향을 한꺼번에 뒤집을 수도 있어요.",,,,,,,src/games/reversi/rules.ts:8
+reversi.rules.step3.title,리버시 > 규칙 시트 > 3단계 제목,,,,뒤집을 수 있는 칸에만 둬요,,,,,,,src/games/reversi/rules.ts:9
+reversi.rules.step3.body,리버시 > 규칙 시트 > 3단계 설명,,,,하나라도 뒤집을 수 있는 칸에만 둘 수 있어요. 내 차례에는 그런 칸에 점이 보여요. 둘 곳이 없으면 자동으로 차례가 넘어가요.,,,,,,,src/games/reversi/rules.ts:9
+reversi.rules.step4.title,리버시 > 규칙 시트 > 4단계 제목,,,,돌이 많은 쪽이 이겨요,,,,,,,src/games/reversi/rules.ts:10
+reversi.rules.step4.body,리버시 > 규칙 시트 > 4단계 설명,,,,"둘 다 둘 곳이 없으면 끝나요. 돌이 더 많은 쪽이 이기고, 같으면 무승부예요.",,,,,,,src/games/reversi/rules.ts:10
+reversi.rules.step5.title,리버시 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 둬요,,,,,,,src/games/reversi/rules.ts:11
+reversi.rules.step5.body,리버시 > 규칙 시트 > 5단계 설명,,,,"한 수마다 제한 시간이 있어요(방 설정). 시간이 지나면 둘 수 있는 자리 중 하나에 대신 두고, 두 번 연속이면 봇이 이어서 둬요. 직접 두면 다시 돌려받아요. 대국 중에 나가도 봇이 이어서 둬요.",,,,,,,src/games/reversi/rules.ts:11
+reversi.rules.step6.title,리버시 > 규칙 시트 > 6단계 제목,,,,두는 법,,,,,,,src/games/reversi/rules.ts:12
+reversi.rules.step6.body,리버시 > 규칙 시트 > 6단계 설명,,,,"폰: 점을 한 번 누르면 바로 둬요. PC: 점에 마우스를 올리면 뒤집힐 돌이 보이고, 클릭하면 둬요. 방향키와 Enter로도 둘 수 있어요.",,,,,,,src/games/reversi/rules.ts:12
+reversi.rules.intro,리버시 > 규칙 시트 > 첫 문장,,,,"8×8 판에서 상대 돌을 끼워 뒤집고, 끝났을 때 돌이 더 많으면 이겨요.",,,,,,,src/games/reversi/rules.ts:31
+reversi.rules.tipLabel,리버시 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/reversi/rules.ts:33
+reversi.rules.tip,리버시 > 규칙 시트 > 팁,,,,네 모서리는 한 번 잡으면 다시 뒤집히지 않아요. 모서리 바로 옆 칸은 상대에게 모서리를 내줄 수 있으니 조심하세요.,,,,,,,src/games/reversi/rules.ts:33
+runner.rules.step1.title,장애물 달리기 > 규칙 시트 > 1단계 제목,,,,모두 같은 코스를 달려요,,,,,,,src/games/runner/rules.ts:8
+runner.rules.step1.body,장애물 달리기 > 규칙 시트 > 1단계 설명,,,,"시작하면 모두 같은 장애물을 같은 자리에서 만나요. 각자 자기 화면에서 동시에 달리고, 위쪽에 다른 사람의 진행이 막대로 보여요.",,,,,,,src/games/runner/rules.ts:9
+runner.rules.step2.title,장애물 달리기 > 규칙 시트 > 2단계 제목,,,,탭하면 점프해요,,,,,,,src/games/runner/rules.ts:12
+runner.rules.step2.body,장애물 달리기 > 규칙 시트 > 2단계 설명,,,,"화면 아무 데나 탭하거나 아래 ""점프"" 버튼을 눌러요. PC는 Space나 ↑ 키예요. 점프는 0.6초 동안 이어지고, 공중에서는 다시 뛸 수 없어요. 땅에 닿기 직전에 누르면 닿자마자 이어서 뛰어요.",,,,,,,src/games/runner/rules.ts:12
+runner.rules.step3.title,장애물 달리기 > 규칙 시트 > 3단계 제목,,,,부딪히면 끝나요,,,,,,,src/games/runner/rules.ts:14
+runner.rules.step3.body,장애물 달리기 > 규칙 시트 > 3단계 설명,,,,장애물에 부딪히면 내 달리기가 끝나요. 갈수록 빨라져요. 제한 시간까지 달리면 거기까지의 거리가 기록돼요.,,,,,,,src/games/runner/rules.ts:15
+runner.rules.step4.title,장애물 달리기 > 규칙 시트 > 4단계 제목,,,,가장 멀리 간 사람이 이겨요,,,,,,,src/games/runner/rules.ts:19
+runner.rules.step4.body,장애물 달리기 > 규칙 시트 > 4단계 설명,,,,"점수는 달린 거리(m)예요. 점수가 높은 순서로 순위가 정해지고, 같은 점수는 공동 순위예요. 서버가 입력 기록으로 다시 계산해서 점수를 확정해요.",,,,,,,src/games/runner/rules.ts:20
+runner.rules.step5.title,장애물 달리기 > 규칙 시트 > 5단계 제목,,,,연결이 끊기면 기록이 없어요,,,,,,,src/games/runner/rules.ts:23
+runner.rules.step5.body,장애물 달리기 > 규칙 시트 > 5단계 설명,,,,"나가거나, 끊긴 채로 마감까지 돌아오지 않으면 그 판은 0점으로 끝나요. 끊겼다가 마감 전에 돌아오면 같은 화면에서 이어서 기록을 보낼 수 있어요.",,,,,,,src/games/runner/rules.ts:23
+runner.rules.intro,장애물 달리기 > 규칙 시트 > 첫 문장,,,,"같은 코스를 함께 달리고, 가장 멀리 간 사람이 이겨요.",,,,,,,src/games/runner/rules.ts:42
+runner.rules.tipLabel,장애물 달리기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/runner/rules.ts:44
+runner.rules.tip,장애물 달리기 > 규칙 시트 > 팁,,,,장애물이 가까워지기 전에 미리 누르지 마세요. 점프는 한 번 뛰면 0.6초 동안 못 바꿔요. 장애물이 내 앞에 올 때 누르는 게 가장 안전해요.,,,,,,,src/games/runner/rules.ts:44
+thief.rules.step1.title,도둑잡기 > 규칙 시트 > 1단계 제목,,,,카드를 나누고 짝을 직접 내려놓아요,,,,,,,src/games/thief/rules.ts:8
+thief.rules.step1.body,도둑잡기 > 규칙 시트 > 1단계 설명,,,,"카드 52장과 조커 1장을 모두 나눠요. 숫자가 같은 카드 두 장은 짝이에요. 처음에 내 패를 보고 짝을 직접 골라 내려놓아요(20초, 남은 짝은 자동으로 낼 수도 있어요). 조커는 짝이 없어요.",,,,,,,src/games/thief/rules.ts:9
+thief.rules.step2.title,도둑잡기 > 규칙 시트 > 2단계 제목,,,,다음 사람의 패에서 한 장 뽑아요,,,,,,,src/games/thief/rules.ts:13
+thief.rules.step2.body,도둑잡기 > 규칙 시트 > 2단계 설명,,,,내 차례에 다음 사람의 패(뒷면)에서 한 장을 골라 가져와요. 뽑은 카드는 내 패에서 보라 테두리로 보여요(나만 알아요). 내 패에 같은 숫자가 있으면 그 짝을 직접 내려놓아야 차례가 넘어가요. 카드가 오갈 때마다 패는 섞여서 위치로는 알 수 없어요.,,,,,,,src/games/thief/rules.ts:14
+thief.rules.step3.title,도둑잡기 > 규칙 시트 > 3단계 제목,,,,패를 다 내려놓으면 안전해요,,,,,,,src/games/thief/rules.ts:17
+thief.rules.step3.body,도둑잡기 > 규칙 시트 > 3단계 설명,,,,패가 0장이 되면 안전하고 빠져요. 마지막 한 장을 빼앗겨서 0장이 되어도 안전해요.,,,,,,,src/games/thief/rules.ts:17
+thief.rules.step4.title,도둑잡기 > 규칙 시트 > 4단계 제목,,,,조커를 끝까지 든 사람이 당첨,,,,,,,src/games/thief/rules.ts:18
+thief.rules.step4.body,도둑잡기 > 규칙 시트 > 4단계 설명,,,,패가 남은 사람이 한 명이 되면 끝나요. 그 사람이 조커를 들고 있어서 당첨이에요.,,,,,,,src/games/thief/rules.ts:18
+thief.rules.step5.title,도둑잡기 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 뽑아요,,,,,,,src/games/thief/rules.ts:19
+thief.rules.step5.body,도둑잡기 > 규칙 시트 > 5단계 설명,,,,"시간 안에 못 뽑으면 무작위 한 장을 대신 뽑고, 짝이 있으면 대신 내려놓아요. 두 번 연속이면 봇이 이어서 하고, 직접 하면 돌려받아요.",,,,,,,src/games/thief/rules.ts:19
+thief.rules.intro,도둑잡기 > 규칙 시트 > 첫 문장,,,,"조커를 피해 짝을 맞추다가, 마지막까지 조커를 든 한 명이 당첨돼요.",,,,,,,src/games/thief/rules.ts:38
+thief.rules.tipLabel,도둑잡기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/thief/rules.ts:40
+thief.rules.tip,도둑잡기 > 규칙 시트 > 팁,,,,내려놓은 짝을 보면 남은 카드를 짐작할 수 있어요. 조커는 표정을 숨기는 사람의 패에 있을지도 몰라요.,,,,,,,src/games/thief/rules.ts:40
+tower.rules.step1.title,탑 쌓기 > 규칙 시트 > 1단계 제목,,,,움직이는 블록을 탭해서 놓아요,,,,,,,src/games/tower/rules.ts:8
+tower.rules.step1.body,탑 쌓기 > 규칙 시트 > 1단계 설명,,,,"블록이 좌우로 오가요. 화면 아무 데나 탭하거나 아래 ""놓기"" 버튼을 누르면 그 자리에 놓여요. PC는 Space나 ↑ 키예요. 모두 같은 블록 움직임으로 각자 동시에 쌓아요.",,,,,,,src/games/tower/rules.ts:9
+tower.rules.step2.title,탑 쌓기 > 규칙 시트 > 2단계 제목,,,,어긋난 부분은 잘려요,,,,,,,src/games/tower/rules.ts:13
+tower.rules.step2.body,탑 쌓기 > 규칙 시트 > 2단계 설명,,,,"아래 층과 겹친 부분만 층이 되고 나머지는 떨어져요. 다음 블록은 그만큼 좁아져요. 아래 층과 거의 정확히 맞추면 ""완벽!""이고 폭이 그대로예요.",,,,,,,src/games/tower/rules.ts:14
+tower.rules.step3.title,탑 쌓기 > 규칙 시트 > 3단계 제목,,,,한 층도 못 걸치면 끝나요,,,,,,,src/games/tower/rules.ts:18
+tower.rules.step3.body,탑 쌓기 > 규칙 시트 > 3단계 설명,,,,블록이 아래 층에 하나도 걸치지 못하면 내 쌓기가 끝나요. 층이 올라갈수록 블록이 빨라져요. 제한 시간까지 쌓으면 그때까지 쌓은 층이 기록돼요.,,,,,,,src/games/tower/rules.ts:19
+tower.rules.step4.title,탑 쌓기 > 규칙 시트 > 4단계 제목,,,,가장 높이 쌓은 사람이 이겨요,,,,,,,src/games/tower/rules.ts:22
+tower.rules.step4.body,탑 쌓기 > 규칙 시트 > 4단계 설명,,,,"점수는 쌓은 층 수예요. 층 수가 많은 순서로 순위가 정해지고, 같은 점수는 공동 순위예요. 서버가 입력 기록으로 다시 계산해서 층 수를 확정해요.",,,,,,,src/games/tower/rules.ts:22
+tower.rules.step5.title,탑 쌓기 > 규칙 시트 > 5단계 제목,,,,연결이 끊기면 기록이 없어요,,,,,,,src/games/tower/rules.ts:23
+tower.rules.step5.body,탑 쌓기 > 규칙 시트 > 5단계 설명,,,,"나가거나, 끊긴 채로 마감까지 돌아오지 않으면 그 판은 0층으로 끝나요. 끊겼다가 마감 전에 돌아오면 같은 화면에서 이어서 기록을 보낼 수 있어요.",,,,,,,src/games/tower/rules.ts:23
+tower.rules.intro,탑 쌓기 > 규칙 시트 > 첫 문장,,,,움직이는 블록을 맞춰 가장 높이 쌓은 사람이 이겨요.,,,,,,,src/games/tower/rules.ts:42
+tower.rules.tipLabel,탑 쌓기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/tower/rules.ts:44
+tower.rules.tip,탑 쌓기 > 규칙 시트 > 팁,,,,"위에 보이는 점선은 아래 층의 양쪽 끝이에요. 블록이 점선에 딱 맞을 때 탭해 보세요. 한 번 잘린 폭은 돌아오지 않으니, 처음부터 조심해서 쌓는 게 좋아요.",,,,,,,src/games/tower/rules.ts:44
+treasure.rules.step1.title,보물 찾기 > 규칙 시트 > 1단계 제목,,,,보물이 판 어딘가에 숨어 있어요,,,,,,,src/games/treasure/rules.ts:7
+treasure.rules.step1.body,보물 찾기 > 규칙 시트 > 1단계 설명,,,,"보물 위치는 아무도 몰라요. 모두 같은 판에서 한 곳씩 골라요. 자유 위치 방은 판 위 아무 곳이나 찍고, 칸 방은 9×9 칸 중 한 칸을 골라요.",,,,,,,src/games/treasure/rules.ts:7
+treasure.rules.step2.title,보물 찾기 > 규칙 시트 > 2단계 제목,,,,모두 동시에 몰래 골라요,,,,,,,src/games/treasure/rules.ts:9
+treasure.rules.step2.body,보물 찾기 > 규칙 시트 > 2단계 설명,,,,"판을 누르면 선택돼요. 자유 위치는 누른 채 끌어서 점을 맞출 수 있어요. 마감 전에는 다른 칸으로 바꿀 수 있고, ""확정""을 누르면 잠겨요. 서로 어디를 골랐는지는 공개 전까지 안 보여요. 모두 확정하면 바로 공개해요.",,,,,,,src/games/treasure/rules.ts:10
+treasure.rules.step3.title,보물 찾기 > 규칙 시트 > 3단계 제목,,,,보물에 가장 가까운 사람이 당첨,,,,,,,src/games/treasure/rules.ts:14
+treasure.rules.step3.body,보물 찾기 > 규칙 시트 > 3단계 설명,,,,"보물과 가장 가까이 고른 한 명이 당첨이에요. 거리는 두 점 사이의 직선거리이고(한 변을 9칸으로 본 값), 공개할 때 점선과 숫자로 보여 줘요.",,,,,,,src/games/treasure/rules.ts:15
+treasure.rules.step4.title,보물 찾기 > 규칙 시트 > 4단계 제목,,,,같은 거리면 다시 골라요,,,,,,,src/games/treasure/rules.ts:18
+treasure.rules.step4.body,보물 찾기 > 규칙 시트 > 4단계 설명,,,,"가장 가까운 사람이 둘 이상이면 그 사람들끼리 새 보물로 다시 골라요. 한 명이 가려질 때까지 반복하고, 5번 해도 같으면 무작위로 한 명이 정해져요.",,,,,,,src/games/treasure/rules.ts:18
+treasure.rules.step5.title,보물 찾기 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 골라요,,,,,,,src/games/treasure/rules.ts:20
+treasure.rules.step5.body,보물 찾기 > 규칙 시트 > 5단계 설명,,,,"시간 안에 확정하지 않으면, 골라 둔 칸은 그대로 확정되고 못 골랐으면 무작위 칸을 대신 골라요. 못 골라서 대신 고른 일이 두 번 연속이면 봇이 이어서 해요. 직접 고르면 돌려받아요.",,,,,,,src/games/treasure/rules.ts:21
+treasure.rules.intro,보물 찾기 > 규칙 시트 > 첫 문장,,,,보물에 가장 가까이 고른 한 명이 당첨돼요.,,,,,,,src/games/treasure/rules.ts:42
+treasure.rules.tipLabel,보물 찾기 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/treasure/rules.ts:44
+treasure.rules.tip,보물 찾기 > 규칙 시트 > 팁,,,,가운데는 보물과 가까울 확률이 높아서 오히려 당첨되기 쉬워요. 남들이 어디를 고를지도 같이 생각해 보세요.,,,,,,,src/games/treasure/rules.ts:44
+updownBomb.rules.step1.title,업다운 숫자폭탄 > 규칙 시트 > 1단계 제목,,,,폭탄 숫자가 숨어 있어요,,,,,,,src/games/updown-bomb/rules.ts:7
+updownBomb.rules.step1.body,업다운 숫자폭탄 > 규칙 시트 > 1단계 설명,,,,1~100(방 설정) 사이에 폭탄 숫자 하나가 숨어 있어요. 아무도 몰라요.,,,,,,,src/games/updown-bomb/rules.ts:7
+updownBomb.rules.step2.title,업다운 숫자폭탄 > 규칙 시트 > 2단계 제목,,,,차례대로 숫자를 말해요,,,,,,,src/games/updown-bomb/rules.ts:9
+updownBomb.rules.step2.body,업다운 숫자폭탄 > 규칙 시트 > 2단계 설명,,,,"지금 범위 안의 숫자 하나를 말해요. 폭탄보다 작으면 ""업"", 크면 ""다운""이 나오고 범위가 좁혀져요.",,,,,,,src/games/updown-bomb/rules.ts:10
+updownBomb.rules.step3.title,업다운 숫자폭탄 > 규칙 시트 > 3단계 제목,,,,폭탄을 말하면 당첨,,,,,,,src/games/updown-bomb/rules.ts:14
+updownBomb.rules.step3.body,업다운 숫자폭탄 > 규칙 시트 > 3단계 설명,,,,폭탄 숫자를 말한 사람이 당첨되고 바로 끝나요. 남은 숫자가 폭탄 하나뿐이면 그 차례인 사람이 당첨이에요.,,,,,,,src/games/updown-bomb/rules.ts:15
+updownBomb.rules.step4.title,업다운 숫자폭탄 > 규칙 시트 > 4단계 제목,,,,시간이 지나면 대신 말해요,,,,,,,src/games/updown-bomb/rules.ts:19
+updownBomb.rules.step4.body,업다운 숫자폭탄 > 규칙 시트 > 4단계 설명,,,,"시간 안에 말하지 않으면 범위 안의 숫자를 무작위로 대신 말해요. 두 번 연속이면 봇이 이어서 하고, 직접 말하면 다시 돌려받아요.",,,,,,,src/games/updown-bomb/rules.ts:20
+updownBomb.rules.intro,업다운 숫자폭탄 > 규칙 시트 > 첫 문장,,,,"범위를 좁혀 가며 숫자를 말하다, 폭탄 숫자를 말한 한 명이 당첨돼요.",,,,,,,src/games/updown-bomb/rules.ts:41
+updownBomb.rules.tipLabel,업다운 숫자폭탄 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/updown-bomb/rules.ts:43
+updownBomb.rules.tip,업다운 숫자폭탄 > 규칙 시트 > 팁,,,,어느 숫자를 말해도 그 차례에 당첨될 확률은 같아요. 대신 범위를 얼마나 남기느냐에 따라 다음 사람이 곤란해져요.,,,,,,,src/games/updown-bomb/rules.ts:43
+yacht.rules.step1.title,요트 주사위 > 규칙 시트 > 1단계 제목,,,,한 차례에 최대 3번 굴려요,,,,,,,src/games/yacht/rules.ts:8
+yacht.rules.step1.body,요트 주사위 > 규칙 시트 > 1단계 설명,,,,처음에는 주사위 5개를 모두 굴려요. 다음부터는 남기고 싶은 주사위를 눌러 고정하고 나머지만 다시 굴려요. 한 번이라도 굴렸으면 3번을 다 쓰지 않아도 기록할 수 있어요.,,,,,,,src/games/yacht/rules.ts:9
+yacht.rules.step2.title,요트 주사위 > 규칙 시트 > 2단계 제목,,,,12칸 중 빈칸 하나에 기록해요,,,,,,,src/games/yacht/rules.ts:12
+yacht.rules.step2.body,요트 주사위 > 규칙 시트 > 2단계 설명,,,,"1~6의 눈은 그 눈의 합, 초이스는 모두의 합이에요. 포카드(같은 눈 4개 이상)와 풀하우스(3개 + 2개)는 모두의 합, 스몰 스트레이트(4개 연속)는 15점, 라지 스트레이트(5개 연속)는 30점, 요트(5개 모두 같은 눈)는 50점이에요. 조건이 안 맞으면 0점으로 기록돼요.",,,,,,,src/games/yacht/rules.ts:12
+yacht.rules.step3.title,요트 주사위 > 규칙 시트 > 3단계 제목,,,,위쪽 합이 63 이상이면 +35점,,,,,,,src/games/yacht/rules.ts:13
+yacht.rules.step3.body,요트 주사위 > 규칙 시트 > 3단계 설명,,,,1~6의 눈 여섯 칸의 합이 63 이상이면 보너스 35점을 받아요.,,,,,,,src/games/yacht/rules.ts:13
+yacht.rules.step4.title,요트 주사위 > 규칙 시트 > 4단계 제목,,,,12차례가 끝나면 합계로 순위를 매겨요,,,,,,,src/games/yacht/rules.ts:14
+yacht.rules.step4.body,요트 주사위 > 규칙 시트 > 4단계 설명,,,,모든 칸을 다 채우면 끝나요. 합계가 높은 사람이 위예요. 점수가 같으면 공동 순위예요.,,,,,,,src/games/yacht/rules.ts:14
+yacht.rules.step5.title,요트 주사위 > 규칙 시트 > 5단계 제목,,,,시간이 지나면 대신 기록해요,,,,,,,src/games/yacht/rules.ts:15
+yacht.rules.step5.body,요트 주사위 > 규칙 시트 > 5단계 설명,,,,"시간 안에 기록하지 못하면 한 번 굴리고(안 굴렸다면) 점수가 가장 높은 빈칸에 대신 기록해요. 두 번 연속이면 봇이 이어서 하고, 직접 누르면 돌려받아요.",,,,,,,src/games/yacht/rules.ts:15
+yacht.rules.intro,요트 주사위 > 규칙 시트 > 첫 문장,,,,"주사위 5개를 굴려 12개의 칸을 채우고, 합계가 가장 높은 사람이 이겨요.",,,,,,,src/games/yacht/rules.ts:34
+yacht.rules.tipLabel,요트 주사위 > 규칙 시트 > 팁 머리말(뒤에 본문이 이어 붙음),,,,팁 ,,,,,,,src/games/yacht/rules.ts:36
+yacht.rules.tip,요트 주사위 > 규칙 시트 > 팁,,,,처음 굴린 뒤 가장 많이 나온 눈을 남기면 포카드나 요트를 노릴 수 있어요. 안 맞는 칸에는 0점을 버리듯 기록해도 돼요.,,,,,,,src/games/yacht/rules.ts:36
+party.players,파티 게임 공통(풍선·업다운) > 참가자 줄 (화면 읽기 이름),,,,참가자,,,,,,,src/games/balloon/game.ts:164 src/games/updown-bomb/game.ts:125
+party.tagBotTook,파티 게임 공통(풍선·업다운) > 참가자 줄 > 봇이 대신하는 중,,,8,봇이 대신,,,,,,,src/games/balloon/game.ts:186 src/games/updown-bomb/game.ts:147
+party.tagBot,파티 게임 공통(풍선·업다운) > 참가자 줄 > 봇,,,6,봇,,,,,,,src/games/balloon/game.ts:188 src/games/updown-bomb/game.ts:149
+party.tagOffline,파티 게임 공통(풍선·업다운) > 참가자 줄 > 연결 끊김,,,6,끊김,,,,,,,src/games/balloon/game.ts:189 src/games/updown-bomb/game.ts:150
+party.me,파티 게임 공통(풍선·업다운) > 참가자 줄 > 내 아바타,,,4,나,,,,,,,src/games/balloon/game.ts:178 src/games/updown-bomb/game.ts:139
+party.logTitle,파티 게임 공통(풍선·업다운) > 기록 제목과 화면 읽기 이름,,,,기록,,,,,,,src/games/balloon/game.ts:330 src/games/balloon/game.ts:331 src/games/updown-bomb/game.ts:281 src/games/updown-bomb/game.ts:282
+party.autoTag,파티 게임 공통(풍선·업다운) > 기록 > 시간 초과로 대신 처리,,,6,대신,,,,,,,src/games/balloon/game.ts:346 src/games/updown-bomb/game.ts:271
+party.meTag,파티 게임 공통(풍선·업다운) > 기록 > 내 이름 표시,,name,,{name} (나),,,,,,,src/games/balloon/game.ts:344 src/games/updown-bomb/game.ts:270
+party.starting,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 곧 시작,,,,곧 시작합니다,,,,,,,src/games/balloon/game.ts:256 src/games/updown-bomb/game.ts:217
+party.spectating,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 관전,,,,관전 중,,,,,,,src/games/balloon/game.ts:248 src/games/updown-bomb/game.ts:209
+party.ahead,파티 게임 공통(풍선·업다운) > 기다리는 화면 > 내 차례까지 남은 사람 수,,n,,내 차례는 {n}명 뒤,,,,,,,src/games/balloon/game.ts:248 src/games/updown-bomb/game.ts:209
+party.leftNotice,파티 게임 공통(풍선·업다운) > 알림 > 다른 사람이 나가고 봇이 이어받음,,name,,{name} 님이 나가서 봇이 이어서 해요,,,,,,,src/games/balloon/game.ts:313 src/games/updown-bomb/game.ts:330
+party.again,파티 게임 공통(풍선·업다운) > 결과 > 다시 하기,,,12,다시 하기,,,,,,,src/games/balloon/game.ts:361 src/games/updown-bomb/game.ts:349
+party.win,파티 게임 공통(풍선·업다운) > 결과 > 당첨 (내가 걸림),,,8,당첨!,,,,,,,src/games/balloon/game.ts:371 src/games/updown-bomb/game.ts:359
+party.pass,파티 게임 공통(풍선·업다운) > 결과 > 통과,,,8,통과!,,,,,,,src/games/balloon/game.ts:378 src/games/updown-bomb/game.ts:370
+party.winner,파티 게임 공통(풍선·업다운) > 결과 > 남이 당첨,,name,,{name} 님 당첨,,,,,,,src/games/balloon/game.ts:378 src/games/updown-bomb/game.ts:370
+balloon.pop,풍선 터뜨리기 > 풍선 그림 > 터짐,,,,펑!,,,,,,,src/games/balloon/game.ts:89
+balloon.leaveConfirm,풍선 터뜨리기 > 나가기 확인,,,,게임에서 나갈까요? 봇이 이어서 합니다.,,,,,,,src/games/balloon/game.ts:105
+balloon.stage.aria,풍선 터뜨리기 > 풍선 (화면 읽기 이름),,n,,"풍선, 지금까지 {n}번 불었어요",,,,,,,src/games/balloon/game.ts:203
+balloon.stage.title,풍선 터뜨리기 > 풍선 제목,,,,풍선,,,,,,,src/games/balloon/game.ts:207
+balloon.stage.range,풍선 터뜨리기 > 풍선 > 터지는 범위,,"min, max",,{min}~{max}번 사이에서 터져요,,,,,,,src/games/balloon/game.ts:208
+balloon.stage.pumped,풍선 터뜨리기 > 풍선 > 분 횟수 단위 (숫자 옆),숫자 뒤에 붙음,,,번 불었어요,,,,,,,src/games/balloon/game.ts:215
+balloon.stage.anytimeLead,풍선 터뜨리기 > 풍선 > 터질 수 있는 구간 (앞),뒤 굵은 문구와 이어 붙음,,,지금부터는 ,,,,,,,src/games/balloon/game.ts:227
+balloon.stage.anytime,풍선 터뜨리기 > 풍선 > 터질 수 있는 구간 (굵게),,,,언제든 터질 수 있어요,,,,,,,src/games/balloon/game.ts:227
+balloon.stage.safe,풍선 터뜨리기 > 풍선 > 아직 안 터지는 구간,,min,,아직은 터지지 않아요 ({min}번부터 터질 수 있어요),,,,,,,src/games/balloon/game.ts:228
+balloon.dots,풍선 터뜨리기 > 이번 차례 분 횟수 (화면 읽기 이름),,n,,이번 차례 {n}번,,,,,,,src/games/balloon/game.ts:236
+balloon.blowing,풍선 터뜨리기 > 기다리는 화면 > 상대가 부는 중,앞에 굵은 이름이 붙음. 앞 공백 포함,,, 님이 부는 중,,,,,,,src/games/balloon/game.ts:257
+balloon.preparing,풍선 터뜨리기 > 기다리는 화면 > 풍선 준비 중,,,,풍선을 준비하는 중이에요,,,,,,,src/games/balloon/game.ts:259
+balloon.pump,풍선 터뜨리기 > 바람 넣기 버튼,,left,20,바람 넣기 ({left}번 남음),,,,,,,src/games/balloon/game.ts:267
+balloon.pass,풍선 터뜨리기 > 넘기기 버튼,,,10,넘기기,,,,,,,src/games/balloon/game.ts:273
+balloon.flash.botTook,풍선 터뜨리기 > 알림 > 내 차례를 봇이 대신함,,,,봇이 대신 불고 있어요. 직접 누르면 돌려받아요,,,,,,,src/games/balloon/game.ts:294
+balloon.flash.auto,풍선 터뜨리기 > 알림 > 시간이 지나 대신 불었음,,,,시간이 지나 대신 불었어요. 한 번 더 지나면 봇이 이어서 해요,,,,,,,src/games/balloon/game.ts:295
+balloon.flash.pumped,풍선 터뜨리기 > 알림 > 다른 사람이 분 횟수,,"name, n",,{name} · {n}번째 바람을 불었어요,,,,,,,src/games/balloon/game.ts:303
+balloon.flash.offline,풍선 터뜨리기 > 알림 > 다른 사람 연결 끊김,,name,,{name} 님 연결 끊김 · 시간이 지나면 대신 불어요,,,,,,,src/games/balloon/game.ts:320
+balloon.log.empty,풍선 터뜨리기 > 기록 > 비었을 때,,,,아직 아무도 불지 않았어요,,,,,,,src/games/balloon/game.ts:333
+balloon.log.pumps,풍선 터뜨리기 > 기록 > 분 횟수,,n,,{n}번,,,,,,,src/games/balloon/game.ts:347
+balloon.log.popped,풍선 터뜨리기 > 기록 > 터짐,,,,펑!,,,,,,,src/games/balloon/game.ts:348
+balloon.log.passed,풍선 터뜨리기 > 기록 > 넘김,,,,넘김,,,,,,,src/games/balloon/game.ts:348
+balloon.result.nth,풍선 터뜨리기 > 결과 > 터진 횟수,,n,,{n}번째,,,,,,,src/games/balloon/game.ts:370
+balloon.result.sub,풍선 터뜨리기 > 결과 > 터지는 횟수 안내,,n,,터지는 횟수는 {n}번이었어요,,,,,,,src/games/balloon/game.ts:372
+balloon.result.afterLead,풍선 터뜨리기 > 결과 > 남이 당첨 안내 (앞),이름과 숫자 사이. 앞 공백 포함,,, 님 당첨 · 터지는 횟수 ,,,,,,,src/games/balloon/game.ts:388
+balloon.result.afterTail,풍선 터뜨리기 > 결과 > 남이 당첨 안내 (숫자 뒤),숫자 뒤에 붙음,,,번,,,,,,,src/games/balloon/game.ts:390
+balloon.result.sum,풍선 터뜨리기 > 결과 > 요약,,"turns, total",,{turns}차례 · 전체 {total}번,,,,,,,src/games/balloon/game.ts:397
+balloon.turnNo,풍선 터뜨리기 > 상태 줄 > 몇 번째 차례,,n,,{n}번째 차례,,,,,,,src/games/balloon/game.ts:406
+balloon.opt.summary,풍선 터뜨리기 > 대기실 > 옵션 요약,,"max, sec",,최대 {max}명 · 턴 {sec}초,,,,,,,src/games/balloon/waiting.ts:14
+balloon.opt.turn,풍선 터뜨리기 > 대기실 > 턴 제한 옵션 이름,,,,턴 제한(초) · 넘기면 대신 불어요,,,,,,,src/games/balloon/waiting.ts:44
+updown.result.up,업다운 숫자폭탄 > 기록·알림 > 업,,,8,업 ↑,,,,,,,src/games/updown-bomb/game.ts:15
+updown.result.down,업다운 숫자폭탄 > 기록·알림 > 다운,,,8,다운 ↓,,,,,,,src/games/updown-bomb/game.ts:15
+updown.result.bomb,업다운 숫자폭탄 > 기록 > 폭탄,,,8,폭탄,,,,,,,src/games/updown-bomb/game.ts:15
+updown.leaveConfirm,업다운 숫자폭탄 > 나가기 확인,,,,게임에서 나갈까요? 봇이 이어서 합니다.,,,,,,,src/games/updown-bomb/game.ts:33
+updown.range.aria,업다운 숫자폭탄 > 남은 범위 (화면 읽기 이름),,"low, high, left",,"남은 범위 {low}부터 {high}까지, {left}개 남음",,,,,,,src/games/updown-bomb/game.ts:177
+updown.range.title,업다운 숫자폭탄 > 남은 범위 제목,,,,남은 범위,,,,,,,src/games/updown-bomb/game.ts:181
+updown.range.left,업다운 숫자폭탄 > 남은 숫자 개수,,left,,{left}개 남음,,,,,,,src/games/updown-bomb/game.ts:182
+updown.choosing,업다운 숫자폭탄 > 기다리는 화면 > 상대가 고르는 중,앞에 굵은 이름이 붙음. 앞 공백 포함,,, 님이 고르는 중,,,,,,,src/games/updown-bomb/game.ts:218
+updown.hiding,업다운 숫자폭탄 > 기다리는 화면 > 폭탄 숨기는 중,,,,폭탄 숫자를 숨기는 중이에요,,,,,,,src/games/updown-bomb/game.ts:220
+updown.sending,업다운 숫자폭탄 > 기다리는 화면 > 내 차례를 보내는 중,,,,보내는 중…,,,,,,,src/games/updown-bomb/game.ts:209
+updown.clear,업다운 숫자폭탄 > 키패드 > 지우기,,,8,지우기,,,,,,,src/games/updown-bomb/game.ts:234
+updown.say,업다운 숫자폭탄 > 키패드 > 말하기,,,8,말하기,,,,,,,src/games/updown-bomb/game.ts:239
+updown.pressNumber,업다운 숫자폭탄 > 입력 칸 안내 글,,,,숫자를 누르세요,,,,,,,src/games/updown-bomb/game.ts:252
+updown.hint.bad,업다운 숫자폭탄 > 입력 안내 > 범위 밖,,"low, high",,{low}~{high} 사이 숫자만 말할 수 있어요,,,,,,,src/games/updown-bomb/game.ts:258
+updown.hint.ok,업다운 숫자폭탄 > 입력 안내,,"low, high",,{low}~{high} 사이 · 숫자키와 Enter로도 돼요,,,,,,,src/games/updown-bomb/game.ts:259
+updown.flash.botTook,업다운 숫자폭탄 > 알림 > 내 차례를 봇이 대신함,,value,,봇이 대신 말하고 있어요 ({value}). 직접 말하면 돌려받아요,,,,,,,src/games/updown-bomb/game.ts:305
+updown.flash.auto,업다운 숫자폭탄 > 알림 > 시간이 지나 대신 말했음,,value,,시간이 지나 대신 말했어요 ({value}). 한 번 더 지나면 봇이 이어서 해요,,,,,,,src/games/updown-bomb/game.ts:306
+updown.flash.up,업다운 숫자폭탄 > 알림 > 다른 사람이 말한 결과 업,,"name, value",,{name} · {value} → 업,,,,,,,src/games/updown-bomb/game.ts:318
+updown.flash.down,업다운 숫자폭탄 > 알림 > 다른 사람이 말한 결과 다운,,"name, value",,{name} · {value} → 다운,,,,,,,src/games/updown-bomb/game.ts:319
+updown.flash.offline,업다운 숫자폭탄 > 알림 > 다른 사람 연결 끊김,,name,,{name} 님 연결 끊김 · 시간이 지나면 대신 말해요,,,,,,,src/games/updown-bomb/game.ts:337
+updown.log.empty,업다운 숫자폭탄 > 기록 > 비었을 때,,,,아직 아무도 말하지 않았어요,,,,,,,src/games/updown-bomb/game.ts:284
+updown.result.forced,업다운 숫자폭탄 > 결과 > 남은 숫자가 폭탄뿐,,,,남은 숫자가 폭탄뿐이었어요,,,,,,,src/games/updown-bomb/game.ts:363
+updown.result.said,업다운 숫자폭탄 > 결과 > 폭탄을 말함,,bomb,,폭탄 숫자 {bomb}를 말했어요,,,,,,,src/games/updown-bomb/game.ts:363
+updown.result.afterLead,업다운 숫자폭탄 > 결과 > 남이 당첨 안내 (앞),이름과 숫자 사이. 앞 공백 포함,,, 님 당첨 · 폭탄 숫자 ,,,,,,,src/games/updown-bomb/game.ts:380
+updown.result.afterForced,업다운 숫자폭탄 > 결과 > 남은 숫자가 폭탄뿐 (숫자 뒤),숫자 뒤에 붙음. 앞 공백 포함,,, (남은 숫자가 폭탄뿐),,,,,,,src/games/updown-bomb/game.ts:382
+updown.result.sum,업다운 숫자폭탄 > 결과 > 요약,,"n, max",,{n}번 만에 · 범위 1~{max},,,,,,,src/games/updown-bomb/game.ts:389
+updown.turnNo,업다운 숫자폭탄 > 상태 줄 > 몇 번째,,n,,{n}번째,,,,,,,src/games/updown-bomb/game.ts:398
+updown.opt.summary,업다운 숫자폭탄 > 대기실 > 옵션 요약,,"range, max, sec",,범위 1~{range} · 최대 {max}명 · 턴 {sec}초,,,,,,,src/games/updown-bomb/waiting.ts:14
+updown.opt.range,업다운 숫자폭탄 > 대기실 > 숫자 범위 옵션 이름,,,,숫자 범위,,,,,,,src/games/updown-bomb/waiting.ts:41
+updown.opt.turn,업다운 숫자폭탄 > 대기실 > 턴 제한 옵션 이름,,,,턴 제한(초) · 넘기면 대신 말해요,,,,,,,src/games/updown-bomb/waiting.ts:51

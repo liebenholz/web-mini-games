@@ -2,6 +2,8 @@ import { updown } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { bombSvg, icons } from '../../icons.js';
 import type { UpdownCallView, UpdownPlayerView, UpdownSession, UpdownSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
+import { playerName } from '../../i18n/names.js';
 
 const URGENT_MS = 5000;
 /** 방금 말한 결과 알림을 보여 주는 시간 (시안 ②) */
@@ -9,7 +11,13 @@ const FLASH_MS = 1500;
 /** 범위가 1~200이라 세 자리면 충분하다 */
 const MAX_DIGITS = 3;
 
-const RESULT_TEXT: Record<updown.CallResult, string> = { up: '업 ↑', down: '다운 ↓', bomb: '폭탄' };
+function resultText(r: updown.CallResult): string {
+  return r === 'up'
+    ? t('updown.result.up')
+    : r === 'down'
+      ? t('updown.result.down')
+      : t('updown.result.bomb');
+}
 
 /**
  * 업다운 숫자폭탄 게임 화면 (updown-bomb.md 8장, 시안 2026-11-27).
@@ -23,10 +31,15 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
   let sentTurnId = '';
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('updown.leaveConfirm'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -44,7 +57,8 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
   }
 
   function nameOf(id: string): string {
-    return snap.view.players.find((p) => p.id === id)?.nickname ?? '';
+    const found = snap.view.players.find((p) => p.id === id);
+    return found ? playerName(found) : '';
   }
 
   function myTurn(): boolean {
@@ -117,11 +131,11 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
       'div',
       {
         class: `ud-players${seated().length > 6 ? ' ten' : ''}${seated().length > 10 ? ' twelve' : ''}`,
-        'aria-label': '참가자',
+        'aria-label': t('party.players'),
       },
       ...seated().map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : p.isBot ? '봇' : !p.connected ? '끊김' : '';
+        const tag = p.replaced || p.autopilot ? 'took' : p.isBot ? 'bot' : !p.connected ? 'off' : '';
         return h(
           'div',
           {
@@ -131,14 +145,18 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('party.me') : ([...playerName(p)][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
+          h('span', { class: 'nm' }, playerName(p)),
           tag
             ? h(
                 'span',
-                { class: `ud-tag${tag === '끊김' ? ' off' : ''}${tag === '봇' ? ' plain' : ''}` },
-                tag,
+                { class: `ud-tag${tag === 'off' ? ' off' : ''}${tag === 'bot' ? ' plain' : ''}` },
+                tag === 'took'
+                  ? t('party.tagBotTook')
+                  : tag === 'bot'
+                    ? t('party.tagBot')
+                    : t('party.tagOffline'),
               )
             : null,
           active ? h('span', { class: 'ud-t', 'data-timer': '' }, h('i')) : null,
@@ -165,12 +183,12 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
     );
     return h(
       'section',
-      { class: 'ud-range', 'aria-label': `남은 범위 ${v.low}부터 ${v.high}까지, ${left}개 남음` },
+      { class: 'ud-range', 'aria-label': t('updown.range.aria', { low: v.low, high: v.high, left }) },
       h(
         'div',
         { class: 'lab' },
-        h('span', {}, '남은 범위'),
-        h('span', { 'data-testid': 'ud-left' }, `${left}개 남음`),
+        h('span', {}, t('updown.range.title')),
+        h('span', { 'data-testid': 'ud-left' }, t('updown.range.left', { left })),
       ),
       h(
         'div',
@@ -197,7 +215,11 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
       const n = seated().length;
       const ahead = m && current ? (m.seat - current.seat + n) % n : -1;
       const sub =
-        !m || m.seat < 0 || ahead < 0 ? '관전 중' : ahead === 0 ? '보내는 중…' : `내 차례는 ${ahead}명 뒤`;
+        !m || m.seat < 0 || ahead < 0
+          ? t('party.spectating')
+          : ahead === 0
+            ? t('updown.sending')
+            : t('party.ahead', { n: ahead });
       return h(
         'div',
         { class: 'ud-wait', role: 'status' },
@@ -205,10 +227,10 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           'div',
           {},
           v.phase === 'STARTING'
-            ? h('b', {}, '곧 시작합니다')
-            : h('span', {}, h('b', {}, current?.nickname ?? ''), ' 님이 고르는 중'),
+            ? h('b', {}, t('party.starting'))
+            : h('span', {}, h('b', {}, current ? playerName(current) : ''), t('updown.choosing')),
           h('br'),
-          h('span', { class: 'hint' }, v.phase === 'STARTING' ? '폭탄 숫자를 숨기는 중이에요' : sub),
+          h('span', { class: 'hint' }, v.phase === 'STARTING' ? t('updown.hiding') : sub),
         ),
       );
     }
@@ -222,12 +244,12 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
         return b;
       }),
     );
-    const clear = h('button', { class: 'btn', type: 'button' }, '지우기');
+    const clear = h('button', { class: 'btn', type: 'button' }, t('updown.clear'));
     clear.addEventListener('click', erase);
     const call = h(
       'button',
       { class: 'btn btn-primary', type: 'button', disabled: !entryOk(), 'data-testid': 'ud-call' },
-      '말하기',
+      t('updown.say'),
     );
     call.addEventListener('click', submit);
     return h(
@@ -240,14 +262,14 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           'aria-live': 'polite',
           'data-testid': 'ud-entry',
         },
-        entry || '숫자를 누르세요',
+        entry || t('updown.pressNumber'),
       ),
       h(
         'p',
         { class: `ud-hint${bad ? ' bad' : ''}` },
         bad
-          ? `${v.low}~${v.high} 사이 숫자만 말할 수 있어요`
-          : `${v.low}~${v.high} 사이 · 숫자키와 Enter로도 돼요`,
+          ? t('updown.hint.bad', { low: v.low, high: v.high })
+          : t('updown.hint.ok', { low: v.low, high: v.high }),
       ),
       keys,
       h('div', { class: 'ud-actions' }, clear, call),
@@ -258,10 +280,14 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
     return h(
       'li',
       { class: `ud-row${fresh ? ' fresh' : ''}` },
-      h('span', { class: 'who' }, c.playerId === snap.me ? `${nameOf(c.playerId)} (나)` : nameOf(c.playerId)),
-      c.isAuto ? h('span', { class: 'ud-auto' }, '대신') : null,
+      h(
+        'span',
+        { class: 'who' },
+        c.playerId === snap.me ? t('party.meTag', { name: nameOf(c.playerId) }) : nameOf(c.playerId),
+      ),
+      c.isAuto ? h('span', { class: 'ud-auto' }, t('party.autoTag')) : null,
       h('span', { class: 'n' }, String(c.value)),
-      h('span', { class: `res ${c.result}` }, RESULT_TEXT[c.result]),
+      h('span', { class: `res ${c.result}` }, resultText(c.result)),
     );
   }
 
@@ -269,10 +295,10 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
     const rows = [...snap.view.history].reverse();
     return h(
       'section',
-      { class: 'ud-log', 'aria-label': '기록' },
-      h('h3', {}, '기록'),
+      { class: 'ud-log', 'aria-label': t('party.logTitle') },
+      h('h3', {}, t('party.logTitle')),
       rows.length === 0
-        ? h('p', { class: 'hint' }, '아직 아무도 말하지 않았어요')
+        ? h('p', { class: 'hint' }, t('updown.log.empty'))
         : h('ol', { 'data-testid': 'ud-log' }, ...rows.map((c, i) => callRow(c, i === 0))),
     );
   }
@@ -293,8 +319,8 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           'span',
           {},
           m?.autopilot
-            ? `봇이 대신 말하고 있어요 (${f.value}). 직접 말하면 돌려받아요`
-            : `시간이 지나 대신 말했어요 (${f.value}). 한 번 더 지나면 봇이 이어서 해요`,
+            ? t('updown.flash.botTook', { value: f.value })
+            : t('updown.flash.auto', { value: f.value }),
         ),
       );
     if (f && now - f.at < FLASH_MS && f.result !== 'bomb')
@@ -302,7 +328,13 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
         'div',
         { class: `ud-flash ${f.result}`, role: 'status' },
         svg(f.result === 'up' ? icons.arrowUp : icons.arrowDown),
-        h('span', {}, `${nameOf(f.playerId)} · ${f.value} → `, h('b', {}, f.result === 'up' ? '업' : '다운')),
+        h(
+          'span',
+          {},
+          f.result === 'up'
+            ? t('updown.flash.up', { name: nameOf(f.playerId), value: f.value })
+            : t('updown.flash.down', { name: nameOf(f.playerId), value: f.value }),
+        ),
       );
     const n = snap.notice;
     if (n && n.playerId !== snap.me) {
@@ -312,14 +344,14 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           'div',
           { class: 'ud-flash bot', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('party.leftNotice', { name: n.nickname }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'ud-flash off', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김 · 시간이 지나면 대신 말해요`,
+          t('updown.flash.offline', { name: n.nickname }),
         );
     }
     return null;
@@ -331,9 +363,9 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
     const mine = me();
     const played = Boolean(mine && mine.seat >= 0);
     const hit = v.loserId === snap.me;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const card = hit
       ? h(
@@ -341,37 +373,41 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
           { class: 'ud-hit', 'data-testid': 'result' },
           h('div', { class: 'ud-bomb-wrap' }, svg(bombSvg())),
           h('div', { class: 'ud-bombnum' }, String(v.bomb)),
-          h('p', { class: 'title' }, '당첨!'),
+          h('p', { class: 'title' }, t('party.win')),
           h(
             'p',
             { class: 'sub' },
-            v.forced ? '남은 숫자가 폭탄뿐이었어요' : `폭탄 숫자 ${v.bomb}를 말했어요`,
+            v.forced ? t('updown.result.forced') : t('updown.result.said', { bomb: v.bomb }),
           ),
         )
       : h(
           'section',
           { class: `ud-hit pass`, 'data-testid': 'result' },
           h('div', { class: 'ud-pass-ic' }, svg(icons.check)),
-          h('p', { class: 'title' }, played ? '통과!' : `${loser?.nickname ?? ''} 님 당첨`),
+          h(
+            'p',
+            { class: 'title' },
+            played ? t('party.pass') : t('party.winner', { name: loser ? playerName(loser) : '' }),
+          ),
           h(
             'span',
             { class: `avatar tone-${((loser?.seat ?? 0) % 6) + 1}`, 'aria-hidden': 'true' },
-            [...(loser?.nickname ?? '?')][0] ?? '?',
+            [...(loser ? playerName(loser) : '?')][0] ?? '?',
           ),
           h(
             'p',
             { class: 'sub' },
-            h('b', {}, loser?.nickname ?? ''),
-            ' 님 당첨 · 폭탄 숫자 ',
+            h('b', {}, loser ? playerName(loser) : ''),
+            t('updown.result.afterLead'),
             h('b', { class: 'bombtext' }, String(v.bomb)),
-            v.forced ? ' (남은 숫자가 폭탄뿐)' : '',
+            v.forced ? t('updown.result.afterForced') : '',
           ),
         );
     return h(
       'div',
       { class: 'ud-result' },
       card,
-      h('p', { class: 'ud-sum' }, `${v.history.length}번 만에 · 범위 1~${v.options.rangeMax}`),
+      h('p', { class: 'ud-sum' }, t('updown.result.sum', { n: v.history.length, max: v.options.rangeMax })),
       h('div', { class: 'result-actions' }, leave, again),
       logView(),
     );
@@ -380,7 +416,7 @@ export function mountUpdownGame(root: HTMLElement, session: UpdownSession, onExi
   function paint(): void {
     const v = snap.view;
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    count.textContent = v.phase === 'PLAYING' ? `${v.history.length + 1}번째` : '';
+    count.textContent = v.phase === 'PLAYING' ? t('updown.turnNo', { n: v.history.length + 1 }) : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'ud-body over';
       body.replaceChildren(resultView());
