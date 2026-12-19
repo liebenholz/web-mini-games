@@ -2,6 +2,8 @@ import { thief } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ThiefPlayerView, ThiefSession, ThiefSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
 const FLASH_MS = 3500;
@@ -15,8 +17,13 @@ function cardFace(card: string, extra = ''): HTMLElement {
   if (thief.isJoker(card))
     return h(
       'span',
-      { class: `oc-card joker color ${extra}`, 'data-card': card, role: 'img', 'aria-label': '조커' },
-      h('span', { class: 'oc-corner' }, '조커'),
+      {
+        class: `oc-card joker color ${extra}`,
+        'data-card': card,
+        role: 'img',
+        'aria-label': t('thief.game.01'),
+      },
+      h('span', { class: 'oc-corner' }, t('thief.game.01')),
       h('span', { class: 'oc-pip', 'aria-hidden': 'true' }, '★'),
     );
   const s = thief.suitOf(card) as thief.Suit;
@@ -48,6 +55,9 @@ function sorted(cards: readonly string[]): string[] {
  * 도둑잡기 게임 화면 (thief.md 7장, 시안 2026-11-28, 짝 직접 내기 시안 2026-11-29).
  * 키보드: 뽑기 ←→ 카드 선택, Enter·Space 뽑기 / 짝 내기 Enter / 처음 짝 내기 A 자동으로 내기, Enter 짝 내기
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit: () => void): () => void {
   let snap: ThiefSnapshot = session.snapshot;
   let raf = 0;
@@ -56,13 +66,18 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
   /** 처음 짝 내기에서 고른 카드 (같은 숫자 두 장까지) */
   let picked: string[] = [];
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'PLAYING' || snap.view.phase === 'PAIRING') &&
       (me()?.seat ?? -1) >= 0 &&
       !me()?.out;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('thief.game.02'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -79,7 +94,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
   }
 
   const byId = (id: string) => snap.view.players.find((p) => p.id === id);
-  const nameOf = (id: string) => byId(id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(byId(id));
 
   function myTurn(): boolean {
     const v = snap.view;
@@ -191,10 +206,11 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     const list = seated();
     return h(
       'div',
-      { class: `yt-players n${list.length}`, 'aria-label': '참가자' },
+      { class: `yt-players n${list.length}`, 'aria-label': t('waiting.players') },
       ...list.map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot ? t('party.tagBotTook') : !p.connected ? t('party.tagOffline') : '';
         return h(
           'div',
           {
@@ -205,19 +221,21 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
-          tag ? h('span', { class: `ud-tag${tag === '끊김' ? ' off' : ''}` }, tag) : null,
+          h('span', { class: 'nm' }, nm(p)),
+          tag
+            ? h('span', { class: `ud-tag${!p.connected && !(p.replaced || p.autopilot) ? ' off' : ''}` }, tag)
+            : null,
           v.phase === 'PAIRING'
             ? h(
                 'span',
                 { class: `tf-state${p.pairsDone ? ' ok' : ''}` },
-                p.pairsDone ? '완료 ✓' : '고르는 중',
+                p.pairsDone ? t('thief.game.03') : t('thief.game.04'),
               )
             : p.out && v.phase === 'PLAYING'
-              ? h('span', { class: 'tf-out' }, '안전')
-              : h('span', { class: 'tot' }, `${p.handCount}장`),
+              ? h('span', { class: 'tf-out' }, t('thief.game.05'))
+              : h('span', { class: 'tot' }, t('thief.game.06', { handCount: p.handCount })),
           active ? h('span', { class: 't', 'data-timer': '' }, h('i')) : null,
         );
       }),
@@ -226,7 +244,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
 
   function noteView(): HTMLElement | null {
     const v = snap.view;
-    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, '곧 시작합니다');
+    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, t('party.starting'));
     const f = snap.flash;
     const pf = snap.pairFlash;
     const now = Date.now();
@@ -238,14 +256,14 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
       return h(
         'div',
         { class: 'tf-flash', role: 'status', 'data-testid': 'tf-note' },
-        left > 0 ? `같은 숫자 두 장을 골라 짝으로 내려놓아요 · 남은 짝 ${left}개` : '낼 짝이 없어요',
+        left > 0 ? t('thief.game.07', { left }) : t('thief.game.08'),
       );
     }
     if (v.phase === 'PAIRING')
       return h(
         'div',
         { class: 'tf-flash', role: 'status' },
-        (me()?.seat ?? -1) >= 0 ? '완료했어요. 다른 사람을 기다려요' : '다른 사람들이 짝을 내려놓는 중이에요',
+        (me()?.seat ?? -1) >= 0 ? t('thief.game.09') : t('thief.game.10'),
       );
     const dn = snap.drawn;
     if (myPairStep() && dn) {
@@ -256,9 +274,9 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
         h(
           'span',
           {},
-          `${nameOf(v.targetId)} 님의 카드에서 `,
+          t('thief.game.11', { targetId: nameOf(v.targetId) }),
           h('b', {}, `${rank}${SYMBOL[thief.suitOf(dn.card) as thief.Suit] ?? ''}`),
-          '을 뽑았어요 · 내 패에 같은 숫자가 있어요',
+          t('thief.game.12'),
         ),
       );
     }
@@ -266,19 +284,29 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
       return h(
         'div',
         { class: 'tf-flash', role: 'status' },
-        `${nameOf(v.currentTurn)} 님이 짝을 내려놓는 중이에요`,
+        t('thief.game.13', { currentTurn: nameOf(v.currentTurn) }),
       );
     if (dn && now - dn.at < FLASH_MS && !pairStep() && f?.toId === snap.me && !f.pending)
       return h(
         'div',
         { class: 'tf-flash', role: 'status', 'data-testid': 'tf-note' },
-        `${thief.isJoker(dn.card) ? '조커' : `${thief.rankOf(dn.card)}${SYMBOL[thief.suitOf(dn.card) as thief.Suit] ?? ''}`}를 뽑았어요 · 짝이 없어요`,
+        thief.isJoker(dn.card)
+          ? t('thief.noPair.joker')
+          : t('thief.noPair.card', {
+              card: `${thief.rankOf(dn.card) ?? ''}${SYMBOL[thief.suitOf(dn.card) as thief.Suit] ?? ''}`,
+            }),
       );
     if (pf && now - pf.at < FLASH_MS && !pairStep())
       return h(
         'div',
         { class: 'tf-flash', role: 'status' },
-        `${pf.playerId === snap.me ? '내가' : `${nameOf(pf.playerId)} 님이`} ${pf.rank} 짝을 내려놓았어요${pf.isAuto ? ' (대신)' : ''}`,
+        pf.playerId === snap.me
+          ? pf.isAuto
+            ? t('thief.pair.meAuto', { rank: pf.rank })
+            : t('thief.pair.me', { rank: pf.rank })
+          : pf.isAuto
+            ? t('thief.pair.byOtherAuto', { name: nameOf(pf.playerId), rank: pf.rank })
+            : t('thief.pair.byOther', { name: nameOf(pf.playerId), rank: pf.rank }),
       );
     if (f && now - f.at < FLASH_MS) {
       if (f.isAuto && f.toId === snap.me)
@@ -286,14 +314,14 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          me()?.autopilot
-            ? '봇이 대신 뽑고 있어요. 직접 뽑으면 돌려받아요'
-            : '시간이 지나 대신 뽑았어요. 한 번 더 지나면 봇이 이어서 해요',
+          me()?.autopilot ? t('thief.game.14') : t('thief.game.15'),
         );
       return h(
         'div',
         { class: 'tf-flash', role: 'status' },
-        `${nameOf(f.toId)} 님이 ${nameOf(f.fromId)} 님에게서 뽑았어요${f.isAuto ? ' (대신)' : ''}`,
+        f.isAuto
+          ? t('thief.pull.auto', { to: nameOf(f.toId), from: nameOf(f.fromId) })
+          : t('thief.pull.normal', { to: nameOf(f.toId), from: nameOf(f.fromId) }),
       );
     }
     const n = snap.notice;
@@ -304,28 +332,28 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('thief.game.16', { nickname: nm(n) }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김`,
+          t('thief.game.17', { nickname: nm(n) }),
         );
     }
     if (myTurn() && v.step !== 'pair')
-      return h('div', { class: 'tf-flash', role: 'status' }, '내 차례예요. 카드를 골라 뽑아요');
+      return h('div', { class: 'tf-flash', role: 'status' }, t('thief.game.18'));
     return null;
   }
 
   function pairsView(): HTMLElement {
     return h(
       'div',
-      { class: 'tf-pairs', 'aria-label': '내려놓은 짝' },
-      h('b', {}, '내려놓은 짝'),
+      { class: 'tf-pairs', 'aria-label': t('thief.game.19') },
+      h('b', {}, t('thief.game.19')),
       ...(snap.view.pairs.length === 0
-        ? [h('span', {}, '아직 없어요')]
+        ? [h('span', {}, t('thief.game.20'))]
         : snap.view.pairs.map((r) => h('span', { class: 'tf-pair' }, r))),
     );
   }
@@ -337,12 +365,12 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     const mine = myTurn();
     const n = target?.handCount ?? 0;
     const title = mine
-      ? `${target?.nickname ?? ''} 님의 패에서 한 장 뽑아요`
+      ? t('thief.game.21', { nickname: nm(target) })
       : target?.id === snap.me
-        ? `${drawer?.nickname ?? ''} 님이 나에게서 뽑는 중이에요`
+        ? t('thief.game.22', { nickname: nm(drawer) })
         : v.phase === 'STARTING'
-          ? '곧 시작합니다'
-          : `${drawer?.nickname ?? ''} 님이 ${target?.nickname ?? ''} 님에게서 뽑는 중이에요`;
+          ? t('party.starting')
+          : t('thief.game.23', { nickname: nm(drawer), nickname2: nm(target) });
     const backs = Array.from({ length: n }, (_, i) => {
       const b = h(
         'button',
@@ -351,7 +379,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           type: 'button',
           disabled: !mine,
           'aria-pressed': mine ? String(sel === i) : null,
-          'aria-label': `${i + 1}번 카드`,
+          'aria-label': t('thief.game.24', { i: i + 1 }),
           'data-testid': `tf-back-${i}`,
         },
         h('span', {}, String(i + 1)),
@@ -364,7 +392,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     });
     return h(
       'section',
-      { class: 'tf-target', 'aria-label': '뽑을 패' },
+      { class: 'tf-target', 'aria-label': t('thief.game.25') },
       h(
         'h3',
         {},
@@ -392,22 +420,22 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     const ranks = new Set<string>(pairing() ? pairableRanks() : []);
     const hint = setup
       ? picked.length === 2
-        ? `${thief.rankOf(picked[0] as string)} 두 장을 골랐어요`
-        : '같은 숫자 두 장을 골라요'
+        ? t('thief.game.26', { string: thief.rankOf(picked[0] as string) ?? '' })
+        : t('thief.game.27')
       : myPairStep()
-        ? '짝이 될 카드가 표시돼요'
-        : '숫자 순 정렬';
+        ? t('thief.game.28')
+        : t('thief.game.29');
     return h(
       'section',
-      { class: 'tf-hand-wrap', 'aria-label': '내 패' },
+      { class: 'tf-hand-wrap', 'aria-label': t('thief.game.30') },
       h(
         'h3',
         {},
-        h('span', {}, played ? `내 패 · ${cards.length}장` : '관전 중'),
+        h('span', {}, played ? t('thief.game.31', { cards: cards.length }) : t('party.spectating')),
         h('span', { class: 'hint' }, hint),
       ),
       played && m?.out
-        ? h('p', { class: 'hint tf-safe' }, '패를 다 내려놓았어요. 안전해요!')
+        ? h('p', { class: 'hint tf-safe' }, t('thief.game.32'))
         : h(
             'div',
             {
@@ -441,9 +469,14 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
             }),
           ),
       dn
-        ? h('p', { class: 'tf-cap' }, h('span', { class: 'tf-badge' }, '뽑은 카드'), ' 보라 테두리')
+        ? h(
+            'p',
+            { class: 'tf-cap' },
+            h('span', { class: 'tf-badge' }, t('thief.game.33')),
+            t('thief.game.34'),
+          )
         : pp || (setup && ranks.size > 0)
-          ? h('p', { class: 'tf-cap' }, '초록 테두리 = 짝이 될 카드')
+          ? h('p', { class: 'tf-cap' }, t('thief.game.35'))
           : null,
     );
   }
@@ -459,7 +492,9 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     return h(
       'div',
       { class: 'yt-wait tf-wait', role: 'status' },
-      ahead > 0 ? h('span', {}, '내 차례는 ', h('b', {}, `${ahead}명 뒤`), '예요') : '곧 내 차례예요',
+      ahead > 0
+        ? h('span', {}, t('thief.game.36'), h('b', {}, t('thief.game.37', { ahead })), t('thief.game.38'))
+        : t('thief.game.39'),
     );
   }
 
@@ -468,7 +503,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
       const auto = h(
         'button',
         { class: 'btn', type: 'button', 'data-testid': 'tf-auto' },
-        '남은 짝 자동으로 내기',
+        t('thief.game.40'),
       );
       auto.addEventListener('click', autoPairs);
       const rank = picked.length === 2 ? thief.rankOf(picked[0] as string) : null;
@@ -480,7 +515,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
           disabled: picked.length !== 2,
           'data-testid': 'tf-pair',
         },
-        rank ? `${rank} 짝 내기` : '짝 내기',
+        rank ? t('thief.game.41', { rank }) : t('thief.game.42'),
       );
       go.addEventListener('click', sendPair);
       return h('div', { class: 'yt-dock' }, h('div', { class: 'tf-actions' }, auto, go));
@@ -490,7 +525,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
       const go = h(
         'button',
         { class: 'btn btn-primary yt-confirm', type: 'button', disabled: !pair, 'data-testid': 'tf-pair' },
-        pair ? `${thief.rankOf(pair[0]) ?? ''} 짝 내기` : '짝 내기',
+        pair ? t('thief.game.43', { pair: thief.rankOf(pair[0]) ?? '' }) : t('thief.game.42'),
       );
       go.addEventListener('click', sendPair);
       return h('div', { class: 'yt-dock' }, go);
@@ -504,7 +539,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
         disabled: sel === null,
         'data-testid': 'tf-draw',
       },
-      sel === null ? '뽑을 카드를 골라요' : `${sel + 1}번 카드 뽑기`,
+      sel === null ? t('thief.game.44') : t('thief.game.45', { sel: sel + 1 }),
     );
     b.addEventListener('click', draw);
     return h('div', { class: 'yt-dock' }, b);
@@ -516,23 +551,23 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     const m = me();
     const played = Boolean(m && m.seat >= 0);
     const hit = v.loserId === snap.me;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const card = hit
       ? h(
           'section',
           { class: 'tf-hit', 'data-testid': 'result' },
           cardFace(thief.JOKER, 'big'),
-          h('p', { class: 't' }, '당첨!'),
-          h('p', { class: 's' }, '조커를 끝까지 들고 있었어요'),
+          h('p', { class: 't' }, t('party.win')),
+          h('p', { class: 's' }, t('thief.game.46')),
         )
       : h(
           'section',
           { class: 'tf-hit pass', 'data-testid': 'result' },
-          h('p', { class: 't' }, played ? '통과!' : `${loser?.nickname ?? ''} 님 당첨`),
-          h('p', { class: 's' }, h('b', {}, loser?.nickname ?? ''), ' 님이 조커를 끝까지 들고 있었어요'),
+          h('p', { class: 't' }, played ? t('party.pass') : t('thief.game.47', { nickname: nm(loser) })),
+          h('p', { class: 's' }, h('b', {}, nm(loser)), t('thief.game.48')),
         );
     const rows = [...seated()].sort((a, b) => a.outOrder - b.outOrder);
     return h(
@@ -541,18 +576,22 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
       card,
       h(
         'section',
-        { class: 'tf-final', 'aria-label': '결과' },
+        { class: 'tf-final', 'aria-label': t('thief.game.49') },
         ...rows.map((p) =>
           h(
             'div',
             { class: `row${p.id === v.loserId ? ' lose' : ''}` },
-            h('span', { class: 'nm' }, p.id === snap.me ? `${p.nickname} (나)` : p.nickname),
-            h('span', { class: 'tag' }, p.id === v.loserId ? '당첨' : `안전 ${p.outOrder}번째`),
+            h('span', { class: 'nm' }, p.id === snap.me ? t('thief.game.50', { nickname: nm(p) }) : nm(p)),
+            h(
+              'span',
+              { class: 'tag' },
+              p.id === v.loserId ? t('thief.game.51') : t('thief.game.52', { outOrder: p.outOrder }),
+            ),
             h('span', { class: 'cards' }, ...p.finalHand.map((c) => cardFace(c))),
           ),
         ),
       ),
-      h('p', { class: 'hint tf-sum' }, `뽑기 ${v.draws}번`),
+      h('p', { class: 'hint tf-sum' }, t('thief.game.53', { draws: v.draws })),
       h('div', { class: 'result-actions' }, leave, again),
     );
   }
@@ -568,7 +607,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     if (!pairing()) picked = [];
     if (sel !== null && sel >= targetCount()) sel = null;
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    count.textContent = v.phase === 'PLAYING' ? `뽑기 ${v.draws + 1}번째` : '';
+    count.textContent = v.phase === 'PLAYING' ? t('thief.game.54', { draws: v.draws + 1 }) : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'yt-col over';
       body.replaceChildren(playersView(), resultView());
@@ -596,7 +635,7 @@ export function mountThiefGame(root: HTMLElement, session: ThiefSession, onExit:
     const v = snap.view;
     if (v.phase === 'PAIRING' && v.phaseEndsAt > 0) {
       const left = Math.max(0, v.phaseEndsAt - session.serverNow());
-      count.textContent = `짝 내기 ${Math.ceil(left / 1000)}초`;
+      count.textContent = t('thief.game.55', { left: Math.ceil(left / 1000) });
       count.classList.toggle('urgent', left <= URGENT_MS);
     }
     const timer = body.querySelector<HTMLElement>('[data-timer] i');

@@ -2,6 +2,8 @@ import { doubt } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { DoubtPlayerView, DoubtSession, DoubtSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
 const FLASH_MS = 3500;
@@ -37,6 +39,9 @@ function sorted(cards: readonly string[]): string[] {
  * 다우트 게임 화면 (doubt.md 7장, 시안 2026-11-29).
  * 키보드: ←→ 카드 이동, Space 선택·해제, Enter 내기, D 의심, A 인정
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit: () => void): () => void {
   let snap: DoubtSnapshot = session.snapshot;
   let raf = 0;
@@ -44,10 +49,15 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
   let cursor = 0;
   let lastTurnId = '';
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('doubt.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -64,7 +74,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
   }
 
   const byId = (id: string) => snap.view.players.find((p) => p.id === id);
-  const nameOf = (id: string) => byId(id)?.nickname ?? '';
+  const nameOf = (id: string) => nm(byId(id));
   const revealing = () => snap.view.doubterId !== '';
 
   function myTurn(): boolean {
@@ -127,10 +137,11 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const list = seated();
     return h(
       'div',
-      { class: `yt-players n${list.length}`, 'aria-label': '참가자' },
+      { class: `yt-players n${list.length}`, 'aria-label': t('waiting.players') },
       ...list.map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot ? t('party.tagBotTook') : !p.connected ? t('party.tagOffline') : '';
         return h(
           'div',
           {
@@ -141,11 +152,13 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
-          tag ? h('span', { class: `ud-tag${tag === '끊김' ? ' off' : ''}` }, tag) : null,
-          h('span', { class: 'tot' }, `${p.handCount}장`),
+          h('span', { class: 'nm' }, nm(p)),
+          tag
+            ? h('span', { class: `ud-tag${!p.connected && !(p.replaced || p.autopilot) ? ' off' : ''}` }, tag)
+            : null,
+          h('span', { class: 'tot' }, t('doubt.game.02', { handCount: p.handCount })),
           active ? h('span', { class: 't', 'data-timer': '' }, h('i')) : null,
         );
       }),
@@ -154,7 +167,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
 
   function noteView(): HTMLElement | null {
     const v = snap.view;
-    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, '곧 시작합니다');
+    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, t('party.starting'));
     const f = snap.flash;
     const now = Date.now();
     if (f && now - f.at < FLASH_MS && !revealing()) {
@@ -163,9 +176,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          me()?.autopilot
-            ? '봇이 대신 하고 있어요. 직접 하면 돌려받아요'
-            : '시간이 지나 대신 했어요. 한 번 더 지나면 봇이 이어서 해요',
+          me()?.autopilot ? t('doubt.game.03') : t('doubt.game.04'),
         );
       if (f.kind === 'accepted') return null;
     }
@@ -177,14 +188,14 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('doubt.game.05', { nickname: nm(n) }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김`,
+          t('doubt.game.06', { nickname: nm(n) }),
         );
     }
     return null;
@@ -195,24 +206,24 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const cur = byId(v.currentTurn);
     const text = myTurn()
       ? v.mustDecide
-        ? [h('b', {}, nameOf(v.lastPlayerId)), ' 님이 마지막 카드를 냈어요. 의심하거나 인정해요']
+        ? [h('b', {}, nameOf(v.lastPlayerId)), t('doubt.game.07')]
         : [
-            '이번 숫자는 ',
+            t('doubt.game.08'),
             h('b', {}, v.rank),
-            '예요.',
+            t('doubt.game.09'),
             h('br'),
-            '카드를 엎어서 내고 ',
-            h('b', {}, `"${v.rank} N장"`),
-            '이라고 말해요',
+            t('doubt.game.10'),
+            h('b', {}, t('doubt.game.11', { rank: v.rank })),
+            t('doubt.game.12'),
           ]
       : revealing()
-        ? ['의심 결과를 확인해요']
+        ? [t('doubt.game.13')]
         : cur
-          ? [h('b', {}, cur.nickname), ' 님 차례 · 숫자는 ', h('b', {}, v.rank)]
-          : ['이번 숫자는 ', h('b', {}, v.rank)];
+          ? [h('b', {}, nm(cur)), t('doubt.game.14'), h('b', {}, v.rank)]
+          : [t('doubt.game.08'), h('b', {}, v.rank)];
     return h(
       'section',
-      { class: 'db-rank', 'aria-label': '이번 숫자' },
+      { class: 'db-rank', 'aria-label': t('doubt.game.15') },
       h('span', { class: 'big', 'data-testid': 'db-rank' }, v.rank),
       h('span', { class: 'txt' }, ...text),
     );
@@ -228,11 +239,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
       return h(
         'section',
         { class: 'db-table', 'data-testid': 'db-reveal' },
-        h(
-          'div',
-          { class: 'db-count' },
-          `${doubter?.nickname ?? ''} 님이 ${owner?.nickname ?? ''} 님을 의심했어요`,
-        ),
+        h('div', { class: 'db-count' }, t('doubt.game.16', { nickname: nm(doubter), nickname2: nm(owner) })),
         h(
           'div',
           { class: 'db-reveal' },
@@ -241,13 +248,15 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
         h(
           'div',
           { class: `db-verdict${lie ? ' lie' : ''}` },
-          lie ? '거짓말이었어요!' : '사실이에요!',
+          lie ? t('doubt.game.17') : t('doubt.game.18'),
           h(
             'small',
             {},
             taker
-              ? `${taker.id === snap.me ? '내가' : `${taker.nickname} 님이`} 쌓인 카드 ${v.taken}장을 가져가요`
-              : `${owner?.nickname ?? ''} 님이 마지막 카드를 인정받았어요`,
+              ? taker.id === snap.me
+                ? t('doubt.take.me', { count: v.taken })
+                : t('doubt.take.byOther', { name: playerName(taker), count: v.taken })
+              : t('doubt.game.19', { nickname: nm(owner) }),
           ),
         ),
       );
@@ -256,16 +265,16 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
       v.pile > 0 && v.lastPlayerId
         ? [
             h('b', {}, nameOf(v.lastPlayerId)),
-            ' 님이 ',
-            h('b', {}, `${v.lastRank} ${v.lastCount}장`),
-            '이라고 했어요',
+            t('doubt.game.20'),
+            h('b', {}, t('doubt.game.21', { lastRank: v.lastRank, lastCount: v.lastCount })),
+            t('doubt.game.22'),
           ]
-        : ['쌓인 카드가 없어요. 첫 카드를 내요'];
+        : [t('doubt.game.23')];
     return h(
       'section',
-      { class: 'db-table', 'aria-label': '쌓인 카드' },
+      { class: 'db-table', 'aria-label': t('doubt.game.24') },
       h('div', { class: 'db-pile' }, ...Array.from({ length: Math.min(v.pile, PILE_SHOWN) }, () => h('i'))),
-      h('div', { class: 'db-count', 'data-testid': 'db-pile' }, `쌓인 카드 ${v.pile}장`),
+      h('div', { class: 'db-count', 'data-testid': 'db-pile' }, t('doubt.game.25', { pile: v.pile })),
       h('div', { class: 'db-claim' }, ...claim),
     );
   }
@@ -278,12 +287,12 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const size = cards.length > 16 ? ' xs' : cards.length > 8 ? ' sm' : '';
     return h(
       'section',
-      { class: 'db-hand-wrap', 'aria-label': '내 패' },
+      { class: 'db-hand-wrap', 'aria-label': t('doubt.game.26') },
       h(
         'h3',
         {},
-        h('span', {}, played ? `내 패 · ${cards.length}장` : '관전 중'),
-        h('span', { class: 'hint' }, mine ? `1~4장을 골라요 (${picked.size}장 선택)` : '숫자 순 정렬'),
+        h('span', {}, played ? t('doubt.game.27', { cards: cards.length }) : t('party.spectating')),
+        h('span', { class: 'hint' }, mine ? t('doubt.game.28', { size: picked.size }) : t('doubt.game.29')),
       ),
       h(
         'div',
@@ -320,7 +329,9 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     return h(
       'div',
       { class: 'yt-wait tf-wait', role: 'status' },
-      ahead > 0 ? h('span', {}, '내 차례는 ', h('b', {}, `${ahead}명 뒤`), '예요') : '곧 내 차례예요',
+      ahead > 0
+        ? h('span', {}, t('doubt.game.30'), h('b', {}, t('doubt.game.31', { ahead })), t('doubt.game.32'))
+        : t('doubt.game.33'),
     );
   }
 
@@ -334,7 +345,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
             h(
               'div',
               { class: 'db-actions' },
-              h('button', { class: 'btn', type: 'button', disabled: true }, '공개 중…'),
+              h('button', { class: 'btn', type: 'button', disabled: true }, t('doubt.game.34')),
             ),
           )
         : null;
@@ -342,14 +353,14 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const doubtBtn = h(
       'button',
       { class: 'btn btn-danger', type: 'button', 'data-testid': 'db-doubt' },
-      '의심!',
+      t('doubt.game.35'),
     );
     doubtBtn.addEventListener('click', () => send('doubt'));
     if (v.mustDecide) {
       const accept = h(
         'button',
         { class: 'btn', type: 'button', 'data-testid': 'db-accept' },
-        `인정 (${nameOf(v.lastPlayerId)} 승리)`,
+        t('doubt.game.36', { lastPlayerId: nameOf(v.lastPlayerId) }),
       );
       accept.addEventListener('click', () => send('accept'));
       return h('div', { class: 'yt-dock' }, h('div', { class: 'db-actions' }, doubtBtn, accept));
@@ -358,7 +369,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const playBtn = h(
       'button',
       { class: 'btn btn-primary', type: 'button', disabled: n < doubt.MIN_PLAY, 'data-testid': 'db-play' },
-      n < doubt.MIN_PLAY ? '카드를 골라요 (1~4장)' : `${v.rank} ${n}장 냈다고 말하기`,
+      n < doubt.MIN_PLAY ? t('doubt.game.37') : t('doubt.game.38', { rank: v.rank, v: n }),
     );
     playBtn.addEventListener('click', () => send('play'));
     return h(
@@ -375,10 +386,11 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     const won = v.winnerId === snap.me;
     const rows = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
     const joint = (r: number) => rows.filter((x) => x.rank === r).length > 1;
-    const label = (r: number) => `${joint(r) ? '공동 ' : ''}${r}위`;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const label = (r: number) =>
+      joint(r) ? t('doubt.rank.joint', { rank: r }) : t('doubt.rank.single', { rank: r });
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     return h(
       'div',
@@ -390,26 +402,26 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
           'p',
           { class: 't' },
           won
-            ? '승리!'
+            ? t('doubt.game.39')
             : m && m.seat >= 0
-              ? `${winner?.nickname ?? ''} 님 승리`
-              : `${winner?.nickname ?? ''} 님 승리`,
+              ? t('doubt.game.40', { nickname: nm(winner) })
+              : t('doubt.game.40', { nickname: nm(winner) }),
         ),
-        h('p', { class: 's' }, won ? '패를 먼저 다 냈어요' : '패를 가장 먼저 다 냈어요'),
+        h('p', { class: 's' }, won ? t('doubt.game.41') : t('doubt.game.42')),
       ),
       h(
         'section',
-        { class: 'tf-final', 'aria-label': '순위' },
+        { class: 'tf-final', 'aria-label': t('doubt.game.43') },
         ...rows.map((p) =>
           h(
             'div',
             { class: `row${p.rank === 1 ? ' win' : ''}` },
-            h('span', { class: 'nm' }, p.id === snap.me ? `${p.nickname} (나)` : p.nickname),
-            h('span', { class: 'tag' }, `${p.handCount}장 · ${label(p.rank)}`),
+            h('span', { class: 'nm' }, p.id === snap.me ? t('doubt.game.44', { nickname: nm(p) }) : nm(p)),
+            h('span', { class: 'tag' }, t('doubt.game.45', { handCount: p.handCount, rank: label(p.rank) })),
           ),
         ),
       ),
-      h('p', { class: 'hint tf-sum' }, `${v.turns}차례`),
+      h('p', { class: 'hint tf-sum' }, t('doubt.game.46', { turns: v.turns })),
       h('div', { class: 'result-actions' }, leave, again),
     );
   }
@@ -425,7 +437,7 @@ export function mountDoubtGame(root: HTMLElement, session: DoubtSession, onExit:
     for (const c of [...picked]) if (!snap.hand.includes(c)) picked.delete(c);
     if (cursor >= snap.hand.length) cursor = Math.max(0, snap.hand.length - 1);
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    count.textContent = v.phase === 'PLAYING' ? `${v.turns + 1}번째 차례` : '';
+    count.textContent = v.phase === 'PLAYING' ? t('doubt.game.47', { turns: v.turns + 1 }) : '';
     if (v.phase === 'GAME_OVER') {
       body.className = 'yt-col over';
       body.replaceChildren(playersView(), resultView());
