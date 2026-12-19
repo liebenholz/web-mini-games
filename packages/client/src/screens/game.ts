@@ -5,6 +5,8 @@ import { dieSvg, icons } from '../icons.js';
 import { describeServerError, type Session, type SessionSnapshot } from '../net.js';
 import type { TableModel, TableScene } from '../game/TableScene.js';
 import { describeReveal, summarizeReveal, type RevealSummary } from '../revealSummary.js';
+import { t } from '../i18n/t.js';
+import { playerName } from '../i18n/names.js';
 
 const URGENT_MS = 5000;
 
@@ -14,7 +16,7 @@ function summaryView(
   s: SessionSnapshot,
   opts: { live: boolean; headline: boolean },
 ): { root: HTMLElement; countdown: HTMLElement | null } {
-  const t = describeReveal(summary, s.view.players, s.me);
+  const txt = describeReveal(summary, s.view.players, s.me);
   const countdown = opts.live ? h('span', { class: 'hint' }) : null;
   const chipDie = (face: number) =>
     h('span', { class: 'chip-die', 'aria-hidden': 'true' }, svg(dieSvg(face, `${face}`)));
@@ -24,43 +26,48 @@ function summaryView(
     h(
       'div',
       { class: 'summary-top' },
-      h('span', { class: `pill ${summary.succeeded ? 'pill-ok' : 'pill-bad'}` }, t.verdict),
+      h('span', { class: `pill ${summary.succeeded ? 'pill-ok' : 'pill-bad'}` }, txt.verdict),
       countdown,
     ),
     opts.headline
       ? h(
           'p',
           { class: 'summary-headline' },
-          h('span', {}, t.bidderPart),
+          h('span', {}, txt.bidderPart),
           h('span', { class: 'sep', 'aria-hidden': 'true' }, ' · '),
-          h('span', { class: 'liar' }, t.callerPart),
-          h('span', { class: 'hint' }, ` (${t.bidPart})`),
+          h('span', { class: 'liar' }, txt.callerPart),
+          h('span', { class: 'hint' }, ` (${txt.bidPart})`),
         )
       : null,
     h(
       'div',
       {
         class: 'calc',
-        'aria-label': `${summary.face} ${summary.faceCount}개, 와일드 1 ${summary.wildCount}개, 합계 ${summary.actual}개`,
+        'aria-label': t('liars.calc.aria', {
+          face: summary.face,
+          faceCount: summary.faceCount,
+          wildCount: summary.wildCount,
+          actual: summary.actual,
+        }),
       },
-      h('span', { class: 'chip' }, chipDie(summary.face), `${summary.faceCount}개`),
+      h('span', { class: 'chip' }, chipDie(summary.face), t('liars.calc.count', { n: summary.faceCount })),
       h('span', { class: 'op', 'aria-hidden': 'true' }, '+'),
       h(
         'span',
         { class: 'chip' },
         chipDie(1),
-        `${summary.wildCount}개`,
-        h('span', { class: 'hint' }, '와일드'),
+        t('liars.calc.count', { n: summary.wildCount }),
+        h('span', { class: 'hint' }, t('liars.calc.wild')),
       ),
       h('span', { class: 'op', 'aria-hidden': 'true' }, '='),
-      h('span', { class: 'chip chip-total' }, `${summary.actual}개`),
+      h('span', { class: 'chip chip-total' }, t('liars.calc.count', { n: summary.actual })),
     ),
-    h('p', { class: 'reason' }, t.reason),
+    h('p', { class: 'reason' }, txt.reason),
     h(
       'div',
       { class: 'loss' },
-      h('span', { class: 'minus' }, summary.loserEliminated ? '탈락' : '-1'),
-      h('span', {}, `${t.loss} · ${t.next}`),
+      h('span', { class: 'minus' }, summary.loserEliminated ? t('liars.calc.out') : '-1'),
+      h('span', {}, `${txt.loss} · ${txt.next}`),
     ),
   );
   return { root, countdown };
@@ -70,8 +77,8 @@ function summaryView(
 export function mountGame(root: HTMLElement, session: Session, onExit: () => void): () => void {
   const total = h('span', { class: 'total', 'aria-live': 'polite' });
   const conn = h('span', { class: 'hint' });
-  const tableHost = h('div', { class: 'table', 'aria-label': '게임 테이블', role: 'img' });
-  const panel = h('section', { class: 'panel', 'aria-label': '선언' });
+  const tableHost = h('div', { class: 'table', 'aria-label': t('liars.table.aria'), role: 'img' });
+  const panel = h('section', { class: 'panel', 'aria-label': t('liars.panel.aria') });
   const statusbar = h('header', { class: 'statusbar' }, conn, total);
   const shell = h('div', { class: 'game' }, statusbar, tableHost, panel);
   root.replaceChildren(shell);
@@ -120,13 +127,13 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     const s = session.snapshot;
     const close = h(
       'button',
-      { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': '닫기' },
+      { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': t('common.close') },
       svg(icons.close),
     );
     const sheet = h(
       'div',
       { class: 'recall-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'recall-title' },
-      h('div', { class: 'recall-head' }, h('h2', { id: 'recall-title' }, '직전 판정'), close),
+      h('div', { class: 'recall-head' }, h('h2', { id: 'recall-title' }, t('liars.recall.title')), close),
       summaryView(summary, s, { live: false, headline: true }).root,
     );
     const backdrop = h('div', { class: 'recall-backdrop', 'data-testid': 'recall' }, sheet);
@@ -207,8 +214,11 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     if (liveCountdown && (s.view.phase === 'REVEAL' || s.view.phase === 'RESOLVE')) {
       const left = Math.max(0, s.view.phaseEndsAt - session.serverNow());
       const summary = s.reveal ? summaries.get(s.reveal.roundNo) : undefined;
-      const what = summary && summary.nextStarterId === null ? '결과' : '다음 라운드';
-      liveCountdown.textContent = `${Math.max(1, Math.ceil(left / 1000))}초 뒤 ${what}`;
+      const n = Math.max(1, Math.ceil(left / 1000));
+      liveCountdown.textContent =
+        summary && summary.nextStarterId === null
+          ? t('liars.countdown.result', { n })
+          : t('liars.countdown.next', { n });
     }
     raf = requestAnimationFrame(tick);
   }
@@ -236,7 +246,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
         'button',
         { class: 'btn btn-ghost recall-btn', type: 'button', 'data-testid': 'recall-open' },
         svg(icons.history),
-        '직전 판정',
+        t('liars.recall.title'),
       );
       btn.addEventListener('click', () => openRecall(previous, btn));
       recallBtn = btn;
@@ -255,19 +265,20 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
 
     let status: string;
     if (s.view.phase === 'BIDDING')
-      status = s.view.currentTurn === s.me ? '내 차례' : `${turnPlayer?.nickname ?? ''} 님 차례`;
-    else if (s.view.phase === 'REVEAL' || s.view.phase === 'RESOLVE') status = '공개!';
-    else if (s.view.phase === 'STARTING') status = '곧 시작';
-    else if (s.view.phase === 'ROLLING') status = '주사위를 굴립니다';
+      status =
+        s.view.currentTurn === s.me
+          ? t('liars.status.mine')
+          : t('liars.status.turnOf', { name: turnPlayer ? playerName(turnPlayer) : '' });
+    else if (s.view.phase === 'REVEAL' || s.view.phase === 'RESOLVE') status = t('liars.status.reveal');
+    else if (s.view.phase === 'STARTING') status = t('liars.status.starting');
+    else if (s.view.phase === 'ROLLING') status = t('liars.status.rolling');
     else status = '';
     const statusEl = h(
       'span',
       { class: `who ${s.view.currentTurn === s.me && s.view.phase === 'BIDDING' ? 'mine' : ''}` },
       status,
     );
-    const extra = me?.autopilot
-      ? h('span', { class: 'hint' }, '자동 진행 중 · 직접 선언하면 돌아옵니다')
-      : null;
+    const extra = me?.autopilot ? h('span', { class: 'hint' }, t('liars.panel.autopilot')) : null;
 
     if (s.role === 'spectator' || !me || me.spectator || me.eliminated) {
       panel.replaceChildren(
@@ -278,7 +289,11 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
           h(
             'span',
             { class: 'turn-extra' },
-            h('span', { class: 'hint' }, me?.eliminated ? '탈락 · 관전 중' : '관전 중'),
+            h(
+              'span',
+              { class: 'hint' },
+              me?.eliminated ? t('liars.panel.outSpectating') : t('liars.panel.spectating'),
+            ),
             recallBtn,
           ),
         ),
@@ -289,17 +304,17 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
 
     const minus = h(
       'button',
-      { class: 'btn', type: 'button', 'aria-label': '개수 줄이기', disabled: !state.canDecrease },
+      { class: 'btn', type: 'button', 'aria-label': t('liars.panel.qtyDown'), disabled: !state.canDecrease },
       svg(icons.minus),
     );
     const plus = h(
       'button',
-      { class: 'btn', type: 'button', 'aria-label': '개수 늘리기', disabled: !state.canIncrease },
+      { class: 'btn', type: 'button', 'aria-label': t('liars.panel.qtyUp'), disabled: !state.canIncrease },
       svg(icons.plus),
     );
     const qty = h(
       'output',
-      { 'aria-live': 'polite', 'aria-label': '개수' },
+      { 'aria-live': 'polite', 'aria-label': t('liars.panel.qty') },
       state.selection ? String(state.selection.quantity) : '–',
     );
     minus.addEventListener('click', () => {
@@ -311,7 +326,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
       renderPanel(session.snapshot);
     });
 
-    const faces = h('div', { class: 'faces', role: 'group', 'aria-label': '눈 선택' });
+    const faces = h('div', { class: 'faces', role: 'group', 'aria-label': t('liars.panel.face') });
     for (const f of BID_FACES) {
       const b = h(
         'button',
@@ -334,7 +349,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     const bidBtn = h(
       'button',
       { class: 'btn btn-primary', type: 'button', disabled: !state.canBid, 'data-testid': 'bid' },
-      h('span', {}, '선언'),
+      h('span', {}, t('liars.panel.bid')),
       h('span', { class: 'bid-label' }, bidLabel),
     );
     bidBtn.addEventListener('click', () => {
@@ -347,7 +362,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     const liarBtn = h(
       'button',
       { class: 'btn btn-danger', type: 'button', disabled: !state.canLiar, 'data-testid': 'liar' },
-      '라이어!',
+      t('liars.panel.liar'),
     );
     liarBtn.addEventListener('click', () => {
       const snap = session.snapshot;
@@ -365,7 +380,8 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
         h(
           'span',
           { class: 'turn-extra' },
-          extra ?? (state.liarOnly && myTurn ? h('span', { class: 'hint' }, '더 올릴 수 없습니다') : null),
+          extra ??
+            (state.liarOnly && myTurn ? h('span', { class: 'hint' }, t('liars.panel.cannotRaise')) : null),
           recallBtn,
         ),
       ),
@@ -383,13 +399,13 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
     if (wantReconnect) {
       overlay = h(
         'div',
-        { class: 'overlay', role: 'alertdialog', 'aria-label': '재접속 중' },
+        { class: 'overlay', role: 'alertdialog', 'aria-label': t('liars.reconnect.title') },
         h(
           'div',
           { class: 'sheet centered' },
           h('div', { class: 'spinner' }),
-          h('h2', {}, '재접속 중'),
-          h('p', { class: 'muted' }, '자리는 60초 동안 유지됩니다.'),
+          h('h2', {}, t('liars.reconnect.title')),
+          h('p', { class: 'muted' }, t('liars.reconnect.body')),
         ),
       );
     } else if (wantResult && s.ranking) {
@@ -400,23 +416,37 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
             'li',
             {},
             h('span', { class: 'rank' }, String(r.rank)),
-            h('span', { class: 'name' }, r.nickname + (r.playerId === s.me ? ' (나)' : '')),
-            h('span', { class: 'hint' }, r.isBot ? '봇' : ''),
+            h(
+              'span',
+              { class: 'name' },
+              r.playerId === s.me ? t('liars.result.me', { name: playerName(r) }) : playerName(r),
+            ),
+            h('span', { class: 'hint' }, r.isBot ? t('common.bot') : ''),
           ),
         );
       }
-      const again = h('button', { class: 'btn btn-primary btn-block', type: 'button' }, '다시 하기');
+      const again = h(
+        'button',
+        { class: 'btn btn-primary btn-block', type: 'button' },
+        t('liars.result.again'),
+      );
       again.addEventListener('click', () => session.send('rematch', {}));
-      const lobby = h('button', { class: 'btn btn-block', type: 'button' }, '로비로');
+      const lobby = h('button', { class: 'btn btn-block', type: 'button' }, t('liars.result.lobby'));
       lobby.addEventListener('click', onExit);
       const winner = s.ranking.find((r) => r.rank === 1);
       overlay = h(
         'div',
-        { class: 'overlay', role: 'dialog', 'aria-label': '결과', 'data-testid': 'result' },
+        { class: 'overlay', role: 'dialog', 'aria-label': t('liars.result.aria'), 'data-testid': 'result' },
         h(
           'div',
           { class: 'sheet' },
-          h('h2', {}, winner?.playerId === s.me ? '승리!' : `${winner?.nickname ?? ''} 님 승리`),
+          h(
+            'h2',
+            {},
+            winner?.playerId === s.me
+              ? t('liars.result.youWin')
+              : t('liars.result.winner', { name: winner ? playerName(winner) : '' }),
+          ),
           list,
           again,
           lobby,
@@ -427,7 +457,9 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
   }
 
   function render(s: SessionSnapshot): void {
-    total.replaceChildren('판 위 주사위 ', h('b', {}, String(s.view.totalDice || '–')), '개');
+    // 숫자만 굵게 보이도록 문구를 숫자 자리에서 나눈다
+    const [before = '', after = ''] = t('liars.total', { n: '\u0001' }).split('\u0001');
+    total.replaceChildren(before, h('b', {}, String(s.view.totalDice || '–')), after);
     conn.replaceChildren(s.connection === 'online' ? '' : svg(icons.offline));
     // 직전 판정 시트는 공개가 다시 시작되거나 새로 내 차례가 오면 닫는다 (선언 패널을 가리지 않게)
     if (
@@ -444,9 +476,14 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
 
   const off = session.subscribe(render);
   // 게임 중에는 방 코드를 보여 주지 않는다 (화면 공유·방송 때 노출 방지). 초대는 대기실에서 한다
-  const back = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const back = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   back.addEventListener('click', () => {
-    if (confirm('게임에서 나갈까요? 남은 주사위는 봇이 이어받습니다.')) onExit();
+    if (confirm(t('liars.leaveConfirm'))) onExit();
   });
   statusbar.prepend(back);
 
@@ -466,9 +503,13 @@ function describeTable(s: SessionSnapshot): string {
   const last = s.view.bids.at(-1);
   const others = s.view.players
     .filter((p) => !p.spectator)
-    .map((p) => `${p.nickname} ${p.eliminated ? '탈락' : `${p.diceCount}개`}`)
+    .map((p) =>
+      p.eliminated
+        ? t('liars.describe.out', { name: playerName(p) })
+        : t('liars.describe.dice', { name: playerName(p), n: p.diceCount }),
+    )
     .join(', ');
-  const mine = s.myDice.length ? `내 주사위 ${s.myDice.join(', ')}.` : '';
-  const bid = last ? `현재 선언 ${last.quantity}개의 ${last.face}.` : '';
+  const mine = s.myDice.length ? t('liars.describe.mine', { dice: s.myDice.join(', ') }) : '';
+  const bid = last ? t('liars.describe.bid', { quantity: last.quantity, face: last.face }) : '';
   return `${others}. ${mine} ${bid}`;
 }

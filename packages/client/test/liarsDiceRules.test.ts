@@ -1,6 +1,6 @@
 import { countFace, DEFAULT_ROOM_OPTIONS } from '@wmg/rules';
 import { describe, expect, it } from 'vitest';
-import { RULE_STEPS, WILD_EXAMPLE } from '../src/games/liars-dice/rules.js';
+import { ruleSteps, WILD_EXAMPLE } from '../src/games/liars-dice/rules.js';
 
 describe('게임 규칙 시트', () => {
   it('R-09: 와일드 예시가 룰 엔진의 개수 세기와 같다 (선언 성공)', () => {
@@ -11,7 +11,7 @@ describe('게임 규칙 시트', () => {
   });
 
   it('명세의 핵심 규칙을 모두 설명한다', () => {
-    const covered = new Set(RULE_STEPS.flatMap((s) => s.spec));
+    const covered = new Set(ruleSteps().flatMap((s) => s.spec));
     for (const id of [
       'R-01',
       'R-04',
@@ -31,7 +31,7 @@ describe('게임 규칙 시트', () => {
   });
 
   it('턴 시간은 방 옵션 기본값을 그대로 쓴다', () => {
-    const timing = RULE_STEPS.find((s) => s.spec.includes('S-06'));
+    const timing = ruleSteps().find((s) => s.spec.includes('S-06'));
     expect(timing?.body).toContain(`${DEFAULT_ROOM_OPTIONS.turnSeconds}초`);
   });
 });

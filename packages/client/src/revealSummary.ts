@@ -1,6 +1,7 @@
 import { nextStarter, nextTurnSeat, type BidFace } from '@wmg/rules';
-import { withSubject } from './josa.js';
 import type { BidView, PlayerView, RevealView } from './net.js';
+import { t } from './i18n/t.js';
+import { playerName, subjectOf } from './i18n/names.js';
 
 /**
  * 공개(REVEAL) 결과를 사람이 읽을 수 있게 정리한 것 (판정 요약 패널, 직전 판정 다시 보기).
@@ -106,24 +107,40 @@ export function describeReveal(
   maxNameLength = Infinity,
 ): RevealText {
   const name = (id: string): string => {
-    const raw = players.find((p) => p.id === id)?.nickname ?? '?';
+    const found = players.find((p) => p.id === id);
+    const raw = found ? playerName(found) : '?';
     const chars = [...raw];
     return chars.length > maxNameLength ? `${chars.slice(0, maxNameLength).join('')}…` : raw;
   };
-  const subject = (id: string): string => (id === me ? '내가' : withSubject(name(id)));
-  const possessive = (id: string): string => (id === me ? '내' : `${name(id)}의`);
+  const mine = (id: string): boolean => id === me;
+  const loss = s.loserEliminated
+    ? mine(s.loserId)
+      ? t('liars.reveal.outMine')
+      : t('liars.reveal.out', { who: subjectOf(name(s.loserId)) })
+    : mine(s.loserId)
+      ? t('liars.reveal.loseMine')
+      : t('liars.reveal.lose', { who: subjectOf(name(s.loserId)) });
   return {
-    bidderPart: `${possessive(s.bidderId)} 선언`,
-    callerPart: `${subject(s.callerId)} 라이어!`,
-    bidPart: `${withSubject(String(s.face))} ${s.quantity}개 이상`,
-    verdict: s.succeeded ? '선언 성공' : '거짓말!',
+    bidderPart: mine(s.bidderId)
+      ? t('liars.reveal.bidderMine')
+      : t('liars.reveal.bidder', { name: name(s.bidderId) }),
+    callerPart: mine(s.callerId)
+      ? t('liars.reveal.callerMine')
+      : t('liars.reveal.caller', { who: subjectOf(name(s.callerId)) }),
+    bidPart: t('liars.reveal.bidPart', {
+      who: subjectOf(String(s.face)),
+      quantity: s.quantity,
+    }),
+    verdict: s.succeeded ? t('liars.reveal.success') : t('liars.reveal.lie'),
     reason: s.succeeded
-      ? `${s.actual}개 ≥ 선언 ${s.quantity}개라서 선언이 맞았어요.`
-      : `${s.actual}개 < 선언 ${s.quantity}개라서 선언이 틀렸어요.`,
-    loss: s.loserEliminated ? `${subject(s.loserId)} 탈락해요` : `${subject(s.loserId)} 주사위를 잃어요`,
+      ? t('liars.reveal.reasonOk', { actual: s.actual, quantity: s.quantity })
+      : t('liars.reveal.reasonBad', { actual: s.actual, quantity: s.quantity }),
+    loss,
     next:
       s.nextStarterId === null
-        ? '게임이 끝나요'
-        : `다음 선은 ${s.nextStarterId === me ? '나' : name(s.nextStarterId)}`,
+        ? t('liars.reveal.gameEnds')
+        : mine(s.nextStarterId)
+          ? t('liars.reveal.nextMine')
+          : t('liars.reveal.next', { name: name(s.nextStarterId) }),
   };
 }
