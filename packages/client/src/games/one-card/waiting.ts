@@ -3,14 +3,17 @@ import { h } from '../../dom.js';
 import { segmented, toggle } from '../../screens/waitingParts.js';
 import { renderWaitingShell } from '../../screens/waitingShell.js';
 import type { OneCardOptionsView, OneCardSession, OneCardSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
 
 const PLAYER_CHOICES = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
 
 /** "최대 4명 · 턴 30초 · 빈자리 봇" (옵션 요약) */
 export function optionsSummary(o: OneCardOptionsView): string {
-  return [`최대 ${o.maxPlayers}명`, `턴 ${o.turnSeconds}초`, o.fillWithBots ? '빈자리 봇' : '봇 없음'].join(
-    ' · ',
-  );
+  return [
+    t('oneCard.waiting.01', { maxPlayers: o.maxPlayers }),
+    t('oneCard.waiting.02', { turnSeconds: o.turnSeconds }),
+    o.fillWithBots ? t('oneCard.waiting.03') : t('oneCard.waiting.04'),
+  ].join(' · ');
 }
 
 /**
@@ -39,24 +42,22 @@ export function renderOneCardWaiting(
     optionsId: 'one-card-options',
     summary: optionsSummary(o),
     optionControls: [
-      segmented('최대 인원', PLAYER_CHOICES, o.maxPlayers, isHost, (v) => setOptions({ maxPlayers: v })),
-      segmented(
-        '턴 제한(초) · 넘기면 자동으로 1장 가져와요',
-        TURN_SECONDS_CHOICES,
-        o.turnSeconds,
-        isHost,
-        (v) => setOptions({ turnSeconds: v }),
+      segmented(t('waiting.maxPlayers'), PLAYER_CHOICES, o.maxPlayers, isHost, (v) =>
+        setOptions({ maxPlayers: v }),
       ),
-      toggle('빈자리 봇으로 채우기', o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
-      toggle('비공개 방', o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
+      segmented(t('oneCard.waiting.05'), TURN_SECONDS_CHOICES, o.turnSeconds, isHost, (v) =>
+        setOptions({ turnSeconds: v }),
+      ),
+      toggle(t('waiting.fillBots'), o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
+      toggle(t('waiting.private'), o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
       // 원카드는 지역마다 규칙이 달라서 이 방의 고정 규칙을 시작 전에 보여 준다 (시안)
       h(
         'div',
         { class: 'fixed-rules', 'data-testid': 'fixed-rules' },
-        h('b', {}, '고정 규칙'),
-        h('span', {}, '시작 7장 · 20장을 넘으면 파산'),
-        h('span', {}, '1장 남으면 원카드 (3초)'),
-        h('span', {}, '공격 2(+2) A(+3) 흑백 조커(+5) 컬러 조커(+7)'),
+        h('b', {}, t('oneCard.waiting.06')),
+        h('span', {}, t('oneCard.waiting.07')),
+        h('span', {}, t('oneCard.waiting.08')),
+        h('span', {}, t('oneCard.waiting.09')),
       ),
     ],
     onLeave,

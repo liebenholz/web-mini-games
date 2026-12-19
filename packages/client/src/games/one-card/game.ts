@@ -4,6 +4,8 @@ import { icons } from '../../icons.js';
 import { avatar } from '../../screens/avatar.js';
 import { cardFace, cardName, playHint, suitName, suitSymbol } from './cards.js';
 import type { OneCardPlayerView, OneCardSession, OneCardSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
+import { playerName } from '../../i18n/names.js';
 
 const URGENT_MS = 5000;
 /** 판정 결과 알림을 보여 주는 시간 */
@@ -20,10 +22,15 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
   let pressedWindow = '';
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing = snap.view.phase === 'PLAYING' && me()?.status === 'playing';
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('oneCard.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const direction = h('span', { class: 'oc-direction', 'data-testid': 'direction' });
@@ -31,27 +38,32 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
 
   const notice = h('div', { class: 'oc-notice', role: 'status', 'aria-live': 'polite', hidden: true });
   const opponents = h('div', { class: 'oc-opps', 'data-testid': 'opponents' });
-  const deck = h('div', { class: 'oc-deck', 'aria-label': '덱' });
+  const deck = h('div', { class: 'oc-deck', 'aria-label': t('oneCard.game.02') });
   const top = h('div', { class: 'oc-top', 'data-testid': 'top-card' });
   const meta = h('div', { class: 'oc-meta', 'data-testid': 'table-meta' });
   const timer = h('div', { class: 'oc-timer', 'data-timer': '' }, h('i'));
   const center = h(
     'section',
-    { class: 'oc-center', 'aria-label': '테이블' },
+    { class: 'oc-center', 'aria-label': t('oneCard.game.03') },
     h('div', { class: 'oc-pile' }, deck, top),
     meta,
     timer,
   );
-  const hand = h('div', { class: 'oc-hand', role: 'group', 'aria-label': '내 패', 'data-testid': 'oc-hand' });
+  const hand = h('div', {
+    class: 'oc-hand',
+    role: 'group',
+    'aria-label': t('oneCard.game.04'),
+    'data-testid': 'oc-hand',
+  });
   const drawBtn = h(
     'button',
     { class: 'btn btn-block', type: 'button', 'data-testid': 'oc-draw' },
-    '가져오기',
+    t('oneCard.game.05'),
   );
   const passBtn = h(
     'button',
     { class: 'btn btn-block', type: 'button', 'data-testid': 'oc-pass', hidden: true },
-    '넘기기',
+    t('oneCard.game.06'),
   );
   const actions = h('div', { class: 'oc-actions' }, drawBtn, passBtn);
   // 내 패 장수 (폰에서 겹친 카드만으로는 세기 어렵다)
@@ -59,7 +71,7 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
   const handHead = h(
     'div',
     { class: 'oc-hand-head' },
-    h('span', { class: 'oc-hand-title' }, '내 패'),
+    h('span', { class: 'oc-hand-title' }, t('oneCard.game.04')),
     myCount,
   );
   const mine = h('section', { class: 'oc-mine' }, handHead, hand, actions);
@@ -135,7 +147,7 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
 
   function play(card: string): void {
     if (!playable(card)) {
-      if (canAct()) toast('지금 낼 수 없는 카드예요.');
+      if (canAct()) toast(t('oneCard.game.07'));
       return;
     }
     if (oneCard.rankOf(card) === '7') {
@@ -166,15 +178,15 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
       });
       return b;
     });
-    const cancel = h('button', { class: 'btn btn-block', type: 'button' }, '취소');
+    const cancel = h('button', { class: 'btn btn-block', type: 'button' }, t('common.cancel'));
     cancel.addEventListener('click', close);
     const backdrop = h(
       'div',
       { class: 'oc-sheet-backdrop' },
       h(
         'div',
-        { class: 'oc-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '다음 모양 고르기' },
-        h('strong', {}, '다음 모양 고르기'),
+        { class: 'oc-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('oneCard.game.08') },
+        h('strong', {}, t('oneCard.game.08')),
         h('div', { class: 'oc-suits' }, ...buttons),
         cancel,
       ),
@@ -207,30 +219,32 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
         );
         const state =
           p.status === 'finished'
-            ? h('span', { class: 'oc-tag done' }, `${p.rank}위`)
+            ? h('span', { class: 'oc-tag done' }, t('oneCard.game.09', { rank: p.rank }))
             : p.status === 'bankrupt'
-              ? h('span', { class: 'oc-tag out' }, '파산')
+              ? h('span', { class: 'oc-tag out' }, t('oneCard.game.10'))
               : p.handCount === 1
-                ? h('span', { class: 'oc-tag one' }, '1장')
+                ? h('span', { class: 'oc-tag one' }, t('oneCard.game.11'))
                 : null;
         const extra = p.replaced
-          ? h('span', { class: 'oc-sub' }, '봇이 대신')
+          ? h('span', { class: 'oc-sub' }, t('party.tagBotTook'))
           : !p.connected
-            ? h('span', { class: 'oc-sub off' }, '연결 끊김')
+            ? h('span', { class: 'oc-sub off' }, t('waiting.metaOffline'))
             : p.autopilot
-              ? h('span', { class: 'oc-sub' }, '자동 진행')
+              ? h('span', { class: 'oc-sub' }, t('oneCard.game.12'))
               : null;
         return h(
           'div',
           {
             class: `oc-opp${active ? ' active' : ''}${p.status && p.status !== 'playing' ? ' out' : ''}`,
             'data-player': p.id,
-            'aria-label': `${p.nickname} ${p.handCount}장${active ? ', 차례' : ''}`,
+            'aria-label': active
+              ? t('oneCard.opp.ariaTurn', { name: playerName(p), count: p.handCount })
+              : t('oneCard.opp.aria', { name: playerName(p), count: p.handCount }),
           },
           avatar(p, p.seat),
-          h('span', { class: 'oc-name' }, p.nickname, state),
+          h('span', { class: 'oc-name' }, playerName(p), state),
           backs,
-          h('span', { class: 'oc-count' }, `${p.handCount}장`),
+          h('span', { class: 'oc-count' }, t('oneCard.game.13', { handCount: p.handCount })),
           extra,
         );
       }),
@@ -239,46 +253,58 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
 
   function drawCenter(): void {
     const v = snap.view;
-    deck.replaceChildren(h('span', {}, `${v.deckCount}장`));
+    deck.replaceChildren(h('span', {}, t('oneCard.game.14', { deckCount: v.deckCount })));
     top.replaceChildren(v.topCard ? cardFace(v.topCard, 'big') : h('span', { class: 'oc-card empty' }));
-    top.setAttribute('aria-label', v.topCard ? `맨 위 카드 ${cardName(v.topCard)}` : '맨 위 카드 없음');
+    top.setAttribute(
+      'aria-label',
+      v.topCard ? t('oneCard.game.15', { topCard: cardName(v.topCard) }) : t('oneCard.game.16'),
+    );
     const pills: HTMLElement[] = [];
     if (v.phase === 'PLAYING') {
       if (v.windowId) {
-        pills.push(h('span', { class: 'oc-pill' }, '원카드 판정 중 · 다음 차례 대기'));
+        pills.push(h('span', { class: 'oc-pill' }, t('oneCard.game.17')));
       } else {
-        const turnName = v.players.find((p) => p.id === v.currentTurn)?.nickname ?? '';
+        const turnPlayer = v.players.find((p) => p.id === v.currentTurn);
+        const turnName = turnPlayer ? playerName(turnPlayer) : '';
         pills.push(
           h(
             'span',
             { class: `oc-pill${myTurn() ? ' mine' : ''}` },
-            myTurn() ? '내 차례' : `${turnName} 님 차례`,
+            myTurn() ? t('oneCard.game.18') : t('oneCard.game.19', { turnName }),
           ),
         );
         if (v.attack > 0)
-          pills.push(h('span', { class: 'oc-pill atk', 'data-testid': 'attack' }, `+${v.attack}장 공격`));
+          pills.push(
+            h(
+              'span',
+              { class: 'oc-pill atk', 'data-testid': 'attack' },
+              t('oneCard.game.20', { attack: v.attack }),
+            ),
+          );
         if (v.chosenSuit)
-          pills.push(h('span', { class: 'oc-pill' }, `고른 모양 ${suitSymbol(v.chosenSuit)}`));
+          pills.push(
+            h('span', { class: 'oc-pill' }, t('oneCard.game.21', { chosenSuit: suitSymbol(v.chosenSuit) })),
+          );
         if (myTurn())
           pills.push(h('span', { class: 'oc-pill' }, playHint(v.topCard, v.chosenSuit, v.attack)));
       }
     }
     meta.replaceChildren(...pills);
-    direction.textContent = v.direction === -1 ? '↺ 반대 방향' : '↻ 시계 방향';
+    direction.textContent = v.direction === -1 ? t('oneCard.game.22') : t('oneCard.game.23');
   }
 
   /** 내 패: 겹친 부채꼴. 360px에서 20장이어도 한 장씩 누를 수 있게 간격을 줄인다 */
   function drawHand(): void {
     const m = me();
     if (!m || m.seat < 0 || snap.role === 'spectator') {
-      hand.replaceChildren(h('p', { class: 'hint oc-watch' }, '관전 중이에요'));
+      hand.replaceChildren(h('p', { class: 'hint oc-watch' }, t('oneCard.game.24')));
       actions.hidden = true;
       handHead.hidden = true;
       return;
     }
     handHead.hidden = false;
     const count = snap.hand.length;
-    myCount.textContent = count === 1 ? '1장 남음!' : `${count}장`;
+    myCount.textContent = count === 1 ? t('oneCard.game.25') : t('oneCard.game.26', { count });
     myCount.classList.toggle('one', count === 1);
     myCount.classList.toggle('many', count >= 15);
     actions.hidden = false;
@@ -302,7 +328,9 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
             class: `oc-hand-card${turn ? (ok ? ' up' : ' dim') : ''}`,
             type: 'button',
             'data-card': card,
-            'aria-label': `${cardName(card)}${ok ? ', 낼 수 있음' : ''}`,
+            'aria-label': ok
+              ? t('oneCard.hand.ariaPlayable', { card: cardName(card) })
+              : t('oneCard.hand.aria', { card: cardName(card) }),
           },
           cardFace(card),
         );
@@ -318,7 +346,11 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
         h(
           'p',
           { class: 'hint oc-watch' },
-          m.status === 'finished' ? `다 냈어요 · ${m.rank}위` : m.status === 'bankrupt' ? '파산했어요' : '',
+          m.status === 'finished'
+            ? t('oneCard.game.27', { rank: m.rank })
+            : m.status === 'bankrupt'
+              ? t('oneCard.game.28')
+              : '',
         ),
       );
     const v = snap.view;
@@ -328,7 +360,8 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
     drawBtn.disabled = !turn;
     passBtn.disabled = !turn;
     drawBtn.classList.toggle('btn-danger', turn && v.attack > 0);
-    drawBtn.textContent = turn && v.attack > 0 ? `+${v.attack}장 받기` : '가져오기';
+    drawBtn.textContent =
+      turn && v.attack > 0 ? t('oneCard.game.29', { attack: v.attack }) : t('oneCard.game.05');
     if (m.status !== 'playing') actions.hidden = true;
   }
 
@@ -342,13 +375,13 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
     if (!show) return;
     const target = v.players.find((p) => p.id === v.windowTarget);
     callBtn.replaceChildren(
-      h('span', { class: 'oc-call-title' }, '원카드!'),
+      h('span', { class: 'oc-call-title' }, t('oneCard.game.30')),
       h(
         'small',
         {},
         v.windowTarget === snap.me
-          ? '먼저 누르면 안전해요'
-          : `먼저 누르면 ${target?.nickname ?? ''} 님이 1장 받아요`,
+          ? t('oneCard.game.31')
+          : t('oneCard.game.32', { nickname: target ? playerName(target) : '' }),
       ),
     );
   }
@@ -359,7 +392,10 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
     let kind = '';
     const c = snap.call;
     const n = snap.notice;
-    const name = (id: string | null) => v.players.find((p) => p.id === id)?.nickname ?? '';
+    const name = (id: string | null) => {
+      const found = v.players.find((p) => p.id === id);
+      return found ? playerName(found) : '';
+    };
     // 판이 끝나면 결과 화면 위에 지난 알림("○○ 님 원카드!")을 남기지 않는다
     if (v.phase === 'GAME_OVER') {
       // 알림 없음
@@ -367,27 +403,27 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
       if (c.result === 'penalty') {
         text =
           c.playerId === snap.me
-            ? `${name(c.callerId)} 님이 먼저 눌렀어요! 1장 받았어요`
-            : `${name(c.callerId)} 님이 먼저 눌러 ${name(c.playerId)} 님이 1장 받았어요`;
+            ? t('oneCard.game.33', { callerId: name(c.callerId) })
+            : t('oneCard.game.34', { callerId: name(c.callerId), playerId: name(c.playerId) });
         kind = 'off';
       } else if (c.result === 'safe') {
-        text = `${name(c.playerId)} 님 원카드!`;
+        text = t('oneCard.game.35', { playerId: name(c.playerId) });
         kind = 'ok';
       } else {
-        text = `${name(c.playerId)} 님 1장 남음`;
+        text = t('oneCard.game.36', { playerId: name(c.playerId) });
         kind = 'bot';
       }
     } else if (n && v.phase === 'PLAYING' && n.playerId !== snap.me) {
       const p = v.players.find((x) => x.id === n.playerId);
       const age = Date.now() - n.at;
       if (n.reason === 'left' && age < 8000) {
-        text = `${n.nickname} 님이 나가서 봇이 이어서 합니다.`;
+        text = t('oneCard.game.37', { nickname: n.nickname });
         kind = 'bot';
       } else if (n.reason === 'disconnected' && p && !p.connected) {
-        text = `${n.nickname} 님 연결 끊김 · 차례가 오면 자동으로 진행돼요`;
+        text = t('oneCard.game.38', { nickname: n.nickname });
         kind = 'off';
       } else if (n.reason === 'returned' && age < 4000) {
-        text = `${n.nickname} 님이 다시 연결됐어요.`;
+        text = t('oneCard.game.39', { nickname: n.nickname });
         kind = 'ok';
       }
     }
@@ -402,8 +438,8 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
       result.hidden = false;
       result.className = 'gomoku-result oc-result starting';
       result.replaceChildren(
-        h('p', { class: 'result-title' }, '곧 시작합니다'),
-        h('p', { class: 'hint' }, '7장씩 나눠 줘요'),
+        h('p', { class: 'result-title' }, t('party.starting')),
+        h('p', { class: 'hint' }, t('oneCard.game.40')),
       );
       return;
     }
@@ -413,10 +449,15 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
     }
     const rows = [...seated()].sort((a, b) => (a.rank || 99) - (b.rank || 99));
     const mine = me();
-    const title = !mine || mine.seat < 0 ? '게임 끝' : mine.rank === 1 ? '1위! 다 냈어요' : `${mine.rank}위`;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const title =
+      !mine || mine.seat < 0
+        ? t('oneCard.game.41')
+        : mine.rank === 1
+          ? t('oneCard.game.42')
+          : t('oneCard.game.09', { rank: mine.rank });
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     result.hidden = false;
     result.className = `gomoku-result oc-result ${mine?.rank === 1 ? 'win' : ''}`;
@@ -429,12 +470,16 @@ export function mountOneCardGame(root: HTMLElement, session: OneCardSession, onE
           h(
             'li',
             { class: p.id === snap.me ? 'me' : '' },
-            h('b', {}, `${p.rank}위`),
-            h('span', {}, p.nickname),
+            h('b', {}, t('oneCard.game.09', { rank: p.rank })),
+            h('span', {}, playerName(p)),
             h(
               'span',
               { class: 'hint' },
-              p.status === 'bankrupt' ? '파산' : p.handCount === 0 ? '다 냄' : `${p.handCount}장 남음`,
+              p.status === 'bankrupt'
+                ? t('oneCard.game.10')
+                : p.handCount === 0
+                  ? t('oneCard.game.43')
+                  : t('oneCard.game.44', { handCount: p.handCount }),
             ),
           ),
         ),
