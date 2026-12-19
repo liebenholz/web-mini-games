@@ -2,11 +2,13 @@ import { challenge, highlow } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { HighlowPlayerView, HighlowSession, HighlowSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const SUIT_CHAR = ['♠', '♥', '♦', '♣'] as const;
 /** 이어서 진행할 수 있는 최대 지각(틱). 이보다 늦게 화면을 열면 이어서 하지 않고 지켜본다 (RN-13) */
 const LATE_JOIN_TICKS = 30;
-const MISMATCH_TEXT = '서버가 업데이트되는 중이에요. 결과 점수가 화면에 보이던 점수와 다를 수 있어요';
+const mismatchText = (): string => t('challenge.mismatch');
 
 const mmss = (ticks: number): string => {
   const s = Math.max(0, Math.ceil(ticks / challenge.TICK_RATE));
@@ -27,13 +29,16 @@ function cardEl(rank: number, suit: number, kind: 'past' | 'cur', flip = false):
 }
 
 const backEl = (): HTMLElement =>
-  h('div', { class: 'hl-card back', 'aria-label': '다음 카드 (뒷면)' }, h('span', {}, '?'));
+  h('div', { class: 'hl-card back', 'aria-label': t('highlow.game.01') }, h('span', {}, '?'));
 
 /**
  * 높낮이 맞히기 게임 화면 (highlow.md 7장, 시안 2026-12-06). 같은 시드의 카드 순서를 각자 화면에서 고정 틱으로
  * 로컬 진행하고, 끝나면 예측 기록을 서버에 보낸다 (RN-11). 점수는 서버가 같은 룰로 다시 돌려 정한다 (원칙 1, 2).
  * 조작: 높음(H, ↑) / 낮음(L, ↓)
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onExit: () => void): () => void {
   let snap: HighlowSnapshot = session.snapshot;
   let courseSeed = -1;
@@ -46,10 +51,15 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
   let flip = false;
   let raf = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const running = snap.view.phase === 'RUNNING' && Boolean(run && !sent && !observing);
-    if (!running || confirm('게임에서 나갈까요? 이번 라운드는 기록 없이 끝나요.')) onExit();
+    if (!running || confirm(t('highlow.game.02'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const room = h('span', { class: 'ud-count' });
@@ -66,7 +76,8 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     const i = p.seat >= 0 ? p.seat : seated().indexOf(p);
     return (Math.max(0, i) % 6) + 1;
   };
-  const initial = (p: HighlowPlayerView): string => (p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''));
+  const initial = (p: HighlowPlayerView): string =>
+    p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? '');
   const rulesMismatch = (): boolean =>
     snap.serverRules !== null && snap.serverRules !== highlow.HIGHLOW_RULES_VERSION;
   const multi = (): boolean => snap.view.options.rounds > 1;
@@ -123,8 +134,8 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     inputs.push(highlow.encodeInput(tick, high));
     const same = out.next === run.course.rankAt(run.index - 1) && !out.correct;
     feedback = out.correct
-      ? { ok: true, text: `정답 · 연속 ${run.streak}` }
-      : { ok: false, text: `${same ? '같은 숫자는 오답' : '오답'} · 연속 0` };
+      ? { ok: true, text: t('highlow.game.03', { streak: run.streak }) }
+      : { ok: false, text: same ? t('highlow.feedback.same') : t('highlow.feedback.wrong') };
     flip = true;
     if (run.done) sendFinish();
     paint();
@@ -156,9 +167,9 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     return h(
       'div',
       { class: 'hl-stats' },
-      mk('지금 연속', 'hl-streak', true),
-      mk('최장 연속', 'hl-best'),
-      mk('남은 시간', 'hl-time'),
+      mk(t('highlow.game.04'), 'hl-streak', true),
+      mk(t('highlow.game.05'), 'hl-best'),
+      mk(t('highlow.game.06'), 'hl-time'),
     );
   }
 
@@ -172,7 +183,11 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     flip = false;
     return h(
       'div',
-      { class: 'hl-cards', role: 'img', 'aria-label': `지금 카드 ${highlow.RANK_NAMES[run.current]}` },
+      {
+        class: 'hl-cards',
+        role: 'img',
+        'aria-label': t('highlow.game.07', { current: highlow.RANK_NAMES[run.current] ?? '' }),
+      },
       ...past,
       cardEl(run.current, c.suitAt(i), 'cur', f),
       backEl(),
@@ -189,21 +204,23 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
       const state = fin
         ? p.reason === 'no_record'
           ? p.replaced
-            ? '나감'
-            : '기록 없음'
-          : '끝'
+            ? t('highlow.game.08')
+            : t('highlow.game.09')
+          : t('highlow.game.10')
         : !p.isBot && !p.connected
-          ? '끊김'
+          ? t('party.tagOffline')
           : '';
       return h(
         'div',
         {
           class: `ch-bar${fin ? ' done' : ''}${isMe ? ' me' : ''}`,
           'data-testid': `hl-bar-${p.seat}`,
-          'aria-label': `${p.nickname}, 최고 ${best}${fin ? ', 끝남' : ''}`,
+          'aria-label': fin
+            ? t('highlow.aria.barDone', { name: nm(p), best })
+            : t('highlow.aria.bar', { name: nm(p), best }),
         },
         h('span', { class: `avatar tone-${slot(p)}`, 'aria-hidden': 'true' }, initial(p)),
-        h('span', { class: 'nm' }, p.nickname, state ? h('em', {}, state) : null),
+        h('span', { class: 'nm' }, nm(p), state ? h('em', {}, state) : null),
         h(
           'span',
           { class: 'tr' },
@@ -211,10 +228,14 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
             style: `width:${Math.min(100, Math.round((best / 12) * 100))}%;color:var(--p${slot(p)}-fg)`,
           }),
         ),
-        h('span', { class: 'sc', 'data-bar-score': isMe ? 'me' : '' }, `최고 ${best}`),
+        h('span', { class: 'sc', 'data-bar-score': isMe ? 'me' : '' }, t('highlow.game.11', { best })),
       );
     });
-    return h('div', { class: 'ch-bars', 'data-testid': 'hl-bars', 'aria-label': '진행 상황' }, ...rows);
+    return h(
+      'div',
+      { class: 'ch-bars', 'data-testid': 'hl-bars', 'aria-label': t('highlow.game.12') },
+      ...rows,
+    );
   }
 
   function playView(now: number): HTMLElement {
@@ -223,25 +244,27 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     const down = countingDown(now);
     const alive = seated();
     const done = down ? 0 : alive.filter((p) => p.finished).length;
-    const roundText = multi() ? `${v.round} / ${v.options.rounds}라운드` : '높낮이 맞히기';
+    const roundText = multi()
+      ? t('highlow.game.13', { v: v.round, rounds: v.options.rounds })
+      : t('highlow.game.14');
     const head = h(
       'div',
       { class: 'bar2' },
       h('span', { 'data-testid': 'hl-round' }, roundText),
-      h('span', {}, `${done} / ${alive.length}명 끝`),
+      h('span', {}, t('highlow.game.15', { done, alive: alive.length })),
     );
     const tm = h('div', { class: 'hl-tm' }, h('i', { 'data-timer': '' }));
     const playing = !observing && Boolean(run) && !sent && (down || !m?.finished);
     const hi = h(
       'button',
       { class: 'btn up', type: 'button', disabled: true, 'data-testid': 'hl-high' },
-      '높음',
+      t('highlow.game.16'),
       h('small', {}, 'H · ↑'),
     );
     const lo = h(
       'button',
       { class: 'btn', type: 'button', disabled: true, 'data-testid': 'hl-low' },
-      '낮음',
+      t('highlow.game.17'),
       h('small', {}, 'L · ↓'),
     );
     hi.addEventListener('click', () => answer(true));
@@ -260,23 +283,21 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
       note = h(
         'p',
         { class: 'ch-note', role: 'status' },
-        m && m.seat >= 0 && !m.spectator
-          ? '이번 라운드는 이 화면에서 이어서 할 수 없어요. 막대로 지켜보세요'
-          : '지켜보는 중이에요. 막대로 진행을 볼 수 있어요',
+        m && m.seat >= 0 && !m.spectator ? t('highlow.game.18') : t('highlow.game.19'),
       );
     else if (!down && (sent || m?.finished))
       note = h(
         'p',
         { class: 'ch-note', role: 'status', 'data-testid': 'hl-end' },
-        `끝났어요 · 최장 ${run?.best ?? m?.score ?? 0}연속 · 다른 사람이 끝날 때까지 기다려요`,
+        t('highlow.game.20', { score: run?.best ?? m?.score ?? 0 }),
       );
-    if (rulesMismatch()) note = h('p', { class: 'ch-note', role: 'status' }, MISMATCH_TEXT);
+    if (rulesMismatch()) note = h('p', { class: 'ch-note', role: 'status' }, mismatchText());
     const cd = down
       ? h(
           'div',
           { class: 'hl-count', 'data-testid': 'hl-countdown' },
           h('b', { 'data-countdown': '' }, ''),
-          h('small', {}, multi() ? `${v.round}라운드가 곧 시작돼요` : '곧 시작돼요'),
+          h('small', {}, multi() ? t('highlow.game.21', { v: v.round }) : t('highlow.game.22')),
         )
       : null;
     return h(
@@ -303,7 +324,7 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     return h(
       'div',
       { class: 'ch-res', 'data-testid': 'hl-round-result' },
-      h('h2', {}, `${v.round} / ${v.options.rounds}라운드 결과`),
+      h('h2', {}, t('highlow.game.23', { v: v.round, rounds: v.options.rounds })),
       h(
         'ol',
         { class: 'ch-rank' },
@@ -316,14 +337,14 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
             h(
               'span',
               { class: 'who' },
-              h('b', {}, p.nickname),
-              h('small', {}, `총 정답 ${p.detail} · 누적 ${p.total}`),
+              h('b', {}, nm(p)),
+              h('small', {}, t('highlow.game.24', { detail: p.detail, total: p.total })),
             ),
             h('span', { class: 'sc' }, String(p.score)),
           ),
         ),
       ),
-      h('p', { class: 'ud-sum' }, '숫자는 최장 연속 · 곧 다음 라운드가 시작돼요'),
+      h('p', { class: 'ud-sum' }, t('highlow.game.25')),
     );
   }
 
@@ -331,16 +352,16 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
   function resultView(): HTMLElement {
     const v = snap.view;
     const ranked = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const mine = me();
-    const endText: Record<string, string> = { deck: '카드를 모두 열었어요', time: '', no_record: '' };
+    const endText: Record<string, string> = { deck: t('highlow.game.26'), time: '', no_record: '' };
     return h(
       'div',
       { class: 'ch-res', 'data-testid': 'result' },
-      h('h2', {}, '결과'),
+      h('h2', {}, t('highlow.game.27')),
       h(
         'ol',
         { class: 'ch-rank' },
@@ -353,11 +374,16 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
             h(
               'span',
               { class: 'who' },
-              h('b', {}, p.nickname),
+              h('b', {}, nm(p)),
               h(
                 'small',
                 {},
-                `총 정답 ${p.totalDetail}${p.reason === 'no_record' ? ' · 기록 없음' : endText[p.reason] ? ` · ${endText[p.reason]}` : ''}`,
+                t('highlow.result.total', { n: p.totalDetail }) +
+                  (p.reason === 'no_record'
+                    ? t('highlow.result.noRecord')
+                    : endText[p.reason]
+                      ? t('highlow.result.reason', { text: endText[p.reason] ?? '' })
+                      : ''),
               ),
             ),
             h('span', { class: 'sc' }, String(p.total)),
@@ -365,11 +391,13 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
         ),
       ),
       h('div', { class: 'result-actions' }, leave, mine && mine.seat >= 0 ? again : null),
-      rulesMismatch() ? h('p', { class: 'ud-sum', role: 'status' }, MISMATCH_TEXT) : null,
+      rulesMismatch() ? h('p', { class: 'ud-sum', role: 'status' }, mismatchText()) : null,
       h(
         'p',
         { class: 'ud-sum' },
-        `${multi() ? `${v.options.rounds}라운드 · ` : ''}라운드 시간 ${v.options.limitSeconds}초 · 숫자는 최장 연속${multi() ? '의 합' : ''}, 같으면 총 정답 순이에요`,
+        multi()
+          ? t('highlow.sum.multi', { rounds: v.options.rounds, seconds: v.options.limitSeconds })
+          : t('highlow.sum.single', { seconds: v.options.limitSeconds }),
       ),
     );
   }
@@ -378,7 +406,12 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     const v = snap.view;
     const now = session.serverNow();
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    room.textContent = v.phase === 'GAME_OVER' ? '결과' : multi() ? `${v.round}라운드` : '진행 중';
+    room.textContent =
+      v.phase === 'GAME_OVER'
+        ? t('highlow.game.27')
+        : multi()
+          ? t('highlow.game.28', { v: v.round })
+          : t('highlow.game.29');
     ensureRun(now);
     if (v.phase === 'GAME_OVER') {
       body.replaceChildren(resultView());
@@ -418,8 +451,12 @@ export function mountHighlowGame(root: HTMLElement, session: HighlowSession, onE
     }
     if (run && !observing) {
       const meBar = body.querySelector<HTMLElement>('[data-bar-score="me"]');
-      if (meBar && (down || !me()?.finished) && meBar.textContent !== `최고 ${run.best}`)
-        meBar.textContent = `최고 ${run.best}`;
+      if (
+        meBar &&
+        (down || !me()?.finished) &&
+        meBar.textContent !== t('highlow.bar.best', { best: run.best })
+      )
+        meBar.textContent = t('highlow.bar.best', { best: run.best });
     }
   }
 

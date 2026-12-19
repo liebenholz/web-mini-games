@@ -2,6 +2,8 @@ import { challenge } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { ChallengePlayerView, ChallengeSession, ChallengeSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 /** 캔버스 해상도 배율. 논리 크기를 2배로 그리고 CSS가 가로에 맞춘다 */
 const SCALE = 2;
@@ -10,6 +12,9 @@ const MAX_STEPS_PER_FRAME = 1500;
 const LATE_JOIN_TICKS = 30;
 
 /** 캔버스에 그릴 색. CSS 토큰(tokens.css)에서 한 번 읽는다 (색은 토큰에서만 정한다) */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export type Tokens = Readonly<Record<string, string>>;
 const TOKEN_NAMES = [
   'bg',
@@ -100,7 +105,7 @@ export interface ChallengeAdapter {
 }
 
 /** 서버와 규칙 버전이 다를 때 안내 (서버 업데이트 중) */
-const MISMATCH_TEXT = '서버가 업데이트되는 중이에요. 결과 점수가 화면에 보이던 점수와 다를 수 있어요';
+const mismatchText = (): string => t('challenge.mismatch');
 
 const mmss = (ticks: number): string => {
   const s = Math.max(0, Math.ceil(ticks / challenge.TICK_RATE));
@@ -135,10 +140,15 @@ export function mountChallengeGame(
   let myScoreEl: HTMLElement | null = null;
   let myBarEl: HTMLElement | null = null;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const running = snap.view.phase === 'RUNNING' && Boolean(run && !sent);
-    if (!running || confirm('게임에서 나갈까요? 이번 판은 기록 없이 끝나요.')) onExit();
+    if (!running || confirm(t('challenge.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const room = h('span', { class: 'ud-count' });
@@ -160,7 +170,7 @@ export function mountChallengeGame(
     hud,
     overlay,
   );
-  const bars = h('div', { class: 'ch-bars', 'data-testid': 'ch-bars', 'aria-label': '진행 상황' });
+  const bars = h('div', { class: 'ch-bars', 'data-testid': 'ch-bars', 'aria-label': t('challenge.game.02') });
   const action = h(
     'button',
     { class: 'ch-action', type: 'button', 'data-testid': 'ch-action' },
@@ -234,10 +244,10 @@ export function mountChallengeGame(
     const target = Math.min(v.limitTicks, Math.floor((now - v.startAt) / v.tickMs));
     let steps = 0;
     while (run.tick < target && !run.failed && steps < MAX_STEPS_PER_FRAME) {
-      const t = run.tick;
+      const tk = run.tick;
       const now1 = pressed;
       pressed = false;
-      if (now1) inputs.push(t);
+      if (now1) inputs.push(tk);
       run.step(now1);
       steps += 1;
     }
@@ -281,7 +291,7 @@ export function mountChallengeGame(
       if (v.phase === 'RUNNING' || v.phase === 'GAME_OVER') score = me()?.score ?? 0;
     }
     const left = live && run ? v.limitTicks - run.tick : v.limitTicks;
-    timeEl.textContent = v.limitTicks > 0 ? `남은 시간 ${mmss(left)}` : '';
+    timeEl.textContent = v.limitTicks > 0 ? t('challenge.game.03', { left: mmss(left) }) : '';
     const scoreText = adapter.unit(score);
     if (scoreEl.textContent !== scoreText) scoreEl.textContent = scoreText;
     paintOverlay(now);
@@ -316,8 +326,8 @@ export function mountChallengeGame(
       const text = h(
         'div',
         {},
-        `끝났어요 · ${adapter.unit(score)}`,
-        h('small', {}, '다른 사람이 끝날 때까지 기다려요'),
+        t('challenge.game.04', { score: adapter.unit(score) }),
+        h('small', {}, t('challenge.game.05')),
       );
       if (overlay.firstElementChild?.textContent !== text.textContent) overlay.replaceChildren(text);
       return;
@@ -335,11 +345,11 @@ export function mountChallengeGame(
       const state = p.finished
         ? p.reason === 'no_record'
           ? p.replaced
-            ? '나감'
-            : '기록 없음'
-          : '끝'
+            ? t('challenge.game.06')
+            : t('challenge.game.07')
+          : t('challenge.game.08')
         : !p.isBot && !p.connected
-          ? '끊김'
+          ? t('party.tagOffline')
           : '';
       const scoreNode = h('span', { class: 'sc' }, adapter.unit(score));
       const fill = h('i', { style: `width:${barWidth(score)}%;color:var(--p${slot(p)}-fg)` });
@@ -348,14 +358,16 @@ export function mountChallengeGame(
         {
           class: `ch-bar${p.finished ? ' done' : ''}${isMe ? ' me' : ''}`,
           'data-testid': `ch-bar-${p.seat}`,
-          'aria-label': `${p.nickname}, ${adapter.unit(score)}${p.finished ? ', 끝남' : ''}`,
+          'aria-label': p.finished
+            ? t('challenge.aria.barDone', { name: nm(p), score: adapter.unit(score) })
+            : t('challenge.aria.bar', { name: nm(p), score: adapter.unit(score) }),
         },
         h(
           'span',
           { class: `avatar tone-${slot(p)}`, 'aria-hidden': 'true' },
-          isMe ? '나' : ([...p.nickname][0] ?? ''),
+          isMe ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
         ),
-        h('span', { class: 'nm' }, p.nickname, state ? h('em', {}, state) : null),
+        h('span', { class: 'nm' }, nm(p), state ? h('em', {}, state) : null),
         h('span', { class: 'tr' }, fill),
         scoreNode,
       );
@@ -375,12 +387,9 @@ export function mountChallengeGame(
     action.hidden = observing || !m;
     scene.classList.toggle('watching', observing);
     if (observing && v.phase !== 'GAME_OVER') {
-      note.textContent =
-        m && m.seat >= 0 && !m.spectator
-          ? '이번 판은 이 화면에서 이어서 할 수 없어요. 막대로 지켜보세요'
-          : '지켜보는 중이에요. 막대로 진행을 볼 수 있어요';
+      note.textContent = m && m.seat >= 0 && !m.spectator ? t('challenge.game.09') : t('challenge.game.10');
     } else note.textContent = '';
-    if (rulesMismatch() && v.phase !== 'GAME_OVER') note.textContent = MISMATCH_TEXT;
+    if (rulesMismatch() && v.phase !== 'GAME_OVER') note.textContent = mismatchText();
   }
 
   function resultView(): HTMLElement {
@@ -388,13 +397,13 @@ export function mountChallengeGame(
     const ranked = [...seated()].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
     const again = h('button', { class: 'btn btn-primary', type: 'button' }, adapter.again);
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const mine = me();
     return h(
       'div',
       { class: 'ch-res', 'data-testid': 'result' },
-      h('h2', {}, '결과'),
+      h('h2', {}, t('challenge.game.11')),
       h(
         'ol',
         { class: 'ch-rank' },
@@ -406,28 +415,23 @@ export function mountChallengeGame(
             h(
               'span',
               { class: `avatar tone-${slot(p)}`, 'aria-hidden': 'true' },
-              p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+              p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
             ),
-            h(
-              'span',
-              { class: 'who' },
-              h('b', {}, p.nickname),
-              h('small', {}, adapter.endText[p.reason] ?? ''),
-            ),
+            h('span', { class: 'who' }, h('b', {}, nm(p)), h('small', {}, adapter.endText[p.reason] ?? '')),
             h('span', { class: 'sc' }, adapter.unit(p.score)),
           ),
         ),
       ),
       h('div', { class: 'result-actions' }, leave, mine && mine.seat >= 0 ? again : null),
-      rulesMismatch() ? h('p', { class: 'ud-sum', role: 'status' }, MISMATCH_TEXT) : null,
-      h('p', { class: 'ud-sum' }, `제한 시간 ${v.options.limitSeconds}초 · 같은 점수는 공동 순위예요`),
+      rulesMismatch() ? h('p', { class: 'ud-sum', role: 'status' }, mismatchText()) : null,
+      h('p', { class: 'ud-sum' }, t('challenge.game.12', { limitSeconds: v.options.limitSeconds })),
     );
   }
 
   function paint(): void {
     const v = snap.view;
     conn.replaceChildren(snap.connection === 'online' ? '' : svg(icons.offline));
-    room.textContent = v.phase === 'GAME_OVER' ? '결과' : '진행 중';
+    room.textContent = v.phase === 'GAME_OVER' ? t('challenge.game.11') : t('challenge.game.13');
     ensureRun();
     if (v.phase === 'GAME_OVER') {
       play.hidden = true;

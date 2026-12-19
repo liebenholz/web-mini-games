@@ -2,6 +2,7 @@ import { challenge, MIN_PLAYERS } from '@wmg/rules';
 import { segmented, toggle } from '../../screens/waitingParts.js';
 import { renderWaitingShell } from '../../screens/waitingShell.js';
 import type { ChallengeOptionsView, ChallengeSession, ChallengeSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
 
 /** 게임마다 다른 것: 주소 이름과 제한 시간 칸의 설명 */
 export interface ChallengeWaitingConfig {
@@ -17,7 +18,9 @@ export interface ChallengeWaitingConfig {
 
 /** "최대 4명 · 제한 90초" */
 export function optionsSummary(o: ChallengeOptionsView, showRounds = false): string {
-  return `최대 ${o.maxPlayers}명 · 제한 ${o.limitSeconds}초${showRounds ? ` · ${o.rounds}라운드` : ''}`;
+  return showRounds
+    ? t('challenge.options.summaryRounds', { max: o.maxPlayers, seconds: o.limitSeconds, rounds: o.rounds })
+    : t('challenge.options.summary', { max: o.maxPlayers, seconds: o.limitSeconds });
 }
 
 /** 챌린지 대기실 (runner.md 3장). 공통 대기실에 옵션(최대 인원, 제한 시간)만 넘긴다 */
@@ -46,7 +49,7 @@ export function renderChallengeWaiting(
     optionsId: `${cfg.gameId}-options`,
     summary: optionsSummary(o, Boolean(cfg.roundChoices)),
     optionControls: [
-      segmented('최대 인원', choices, o.maxPlayers, isHost, (v) => setOptions({ maxPlayers: v })),
+      segmented(t('waiting.maxPlayers'), choices, o.maxPlayers, isHost, (v) => setOptions({ maxPlayers: v })),
       segmented(
         cfg.limitLabel,
         cfg.limitChoices ?? challenge.CHALLENGE_LIMIT_SECONDS,
@@ -56,13 +59,13 @@ export function renderChallengeWaiting(
       ),
       ...(cfg.roundChoices
         ? [
-            segmented(cfg.roundsLabel ?? '라운드 수', cfg.roundChoices, o.rounds, isHost, (v) =>
+            segmented(cfg.roundsLabel ?? t('challenge.waiting.01'), cfg.roundChoices, o.rounds, isHost, (v) =>
               setOptions({ rounds: v }),
             ),
           ]
         : []),
-      toggle('빈자리 봇으로 채우기', o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
-      toggle('비공개 방', o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
+      toggle(t('waiting.fillBots'), o.fillWithBots, isHost, (v) => setOptions({ fillWithBots: v })),
+      toggle(t('waiting.private'), o.isPrivate, isHost, (v) => setOptions({ isPrivate: v })),
     ],
     onLeave,
   });

@@ -2,6 +2,8 @@ import { bingo } from '@wmg/rules';
 import { h, svg } from '../../dom.js';
 import { icons } from '../../icons.js';
 import type { BingoPlayerView, BingoSession, BingoSnapshot } from './session.js';
+import { playerName } from '../../i18n/names.js';
+import { t } from '../../i18n/t.js';
 
 const URGENT_MS = 5000;
 const FLASH_MS = 3500;
@@ -12,6 +14,9 @@ const NUMBERS = Array.from({ length: bingo.MAX_NUMBER }, (_, i) => i + 1);
  * 빙고 게임 화면 (bingo.md 7장, 시안 2026-11-29).
  * 키보드: 배치 R 무작위, Enter 완료 / 부르기 방향키로 숫자 이동, Space 선택, Enter 부르기
  */
+const nm = (p: { nickname: string; isBot?: boolean } | undefined | null): string =>
+  p ? playerName({ nickname: p.nickname, isBot: p.isBot ?? false }) : '';
+
 export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit: () => void): () => void {
   let snap: BingoSnapshot = session.snapshot;
   let raf = 0;
@@ -25,11 +30,16 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
   let lastTurnId = '';
   let saveTimer = 0;
 
-  const exit = h('button', { class: 'btn btn-ghost back-link', type: 'button' }, svg(icons.back), '나가기');
+  const exit = h(
+    'button',
+    { class: 'btn btn-ghost back-link', type: 'button' },
+    svg(icons.back),
+    t('waiting.leave'),
+  );
   exit.addEventListener('click', () => {
     const playing =
       (snap.view.phase === 'PLACING' || snap.view.phase === 'PLAYING') && (me()?.seat ?? -1) >= 0;
-    if (!playing || confirm('게임에서 나갈까요? 봇이 이어서 합니다.')) onExit();
+    if (!playing || confirm(t('bingo.game.01'))) onExit();
   });
   const conn = h('span', { class: 'hint' });
   const count = h('span', { class: 'ud-count' });
@@ -163,18 +173,23 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const target = v.targetLines;
     return h(
       'div',
-      { class: `yt-players n${list.length}`, 'aria-label': '참가자' },
+      { class: `yt-players n${list.length}`, 'aria-label': t('waiting.players') },
       ...list.map((p) => {
         const active = v.phase === 'PLAYING' && v.currentTurn === p.id;
-        const tag = p.replaced || p.autopilot ? '봇이 대신' : !p.connected ? '끊김' : '';
+        const tag =
+          p.replaced || p.autopilot ? t('party.tagBotTook') : !p.connected ? t('party.tagOffline') : '';
         const right =
           v.phase === 'PLACING'
-            ? h('span', { class: `bg-state${p.placed ? ' ok' : ''}` }, p.placed ? '완료 ✓' : '배치 중')
+            ? h(
+                'span',
+                { class: `bg-state${p.placed ? ' ok' : ''}` },
+                p.placed ? t('bingo.game.02') : t('bingo.game.03'),
+              )
             : h(
                 'span',
-                { class: 'bg-lines', 'aria-label': `${p.lines}줄` },
+                { class: 'bg-lines', 'aria-label': t('bingo.game.04', { lines: p.lines }) },
                 ...Array.from({ length: target }, (_, k) => h('i', { class: k < p.lines ? 'on' : '' })),
-                h('b', {}, `${p.lines}줄`),
+                h('b', {}, t('bingo.game.04', { lines: p.lines })),
               );
         return h(
           'div',
@@ -186,10 +201,10 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           h(
             'span',
             { class: `avatar tone-${(p.seat % 6) + 1}`, 'aria-hidden': 'true' },
-            p.id === snap.me ? '나' : ([...p.nickname][0] ?? ''),
+            p.id === snap.me ? t('waiting.metaMe') : ([...p.nickname][0] ?? ''),
           ),
-          h('span', { class: 'nm' }, p.nickname),
-          tag ? h('span', { class: `ud-tag${tag === '끊김' ? ' off' : ''}` }, tag) : null,
+          h('span', { class: 'nm' }, nm(p)),
+          tag ? h('span', { class: `ud-tag${tag === t('party.tagOffline') ? ' off' : ''}` }, tag) : null,
           right,
           active ? h('span', { class: 't', 'data-timer': '' }, h('i')) : null,
         );
@@ -199,7 +214,7 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
 
   function noteView(): HTMLElement | null {
     const v = snap.view;
-    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, '곧 시작합니다');
+    if (v.phase === 'STARTING') return h('div', { class: 'tf-flash', role: 'status' }, t('party.starting'));
     const f = snap.flash;
     const now = Date.now();
     if (v.phase === 'PLAYING' && f && now - f.at < FLASH_MS) {
@@ -208,15 +223,13 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          me()?.autopilot
-            ? '봇이 대신 하고 있어요. 직접 하면 돌려받아요'
-            : '시간이 지나 대신 불렀어요. 한 번 더 지나면 봇이 이어서 해요',
+          me()?.autopilot ? t('bingo.game.05') : t('bingo.game.06'),
         );
       return h(
         'div',
         { class: 'tf-flash', role: 'status', 'data-testid': 'bg-flash' },
         h('b', {}, nameOf(f.playerId)),
-        ` 님이 ${f.number}을 불렀어요 · ${v.targetLines}줄 먼저!`,
+        t('bingo.game.07', { number: f.number, targetLines: v.targetLines }),
       );
     }
     const n = snap.notice;
@@ -227,14 +240,14 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.robot),
-          `${n.nickname} 님이 나가서 봇이 이어서 해요`,
+          t('bingo.game.08', { nickname: nm(n) }),
         );
       if (n.reason === 'disconnected' && p && !p.connected)
         return h(
           'div',
           { class: 'tf-flash', role: 'status' },
           svg(icons.wifiOff),
-          `${n.nickname} 님 연결 끊김`,
+          t('bingo.game.09', { nickname: nm(n) }),
         );
     }
     return null;
@@ -249,10 +262,10 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           class: `bg-c${v === 0 ? ' empty' : ''}${v !== 0 && v === selected ? ' sel' : ''}`,
           type: 'button',
           disabled: !canPlace(),
-          'aria-label': v === 0 ? `${i + 1}번째 칸 비어 있음` : `${i + 1}번째 칸 ${v}`,
+          'aria-label': v === 0 ? t('bingo.game.10', { i: i + 1 }) : t('bingo.game.11', { i: i + 1, v }),
           'data-testid': `bg-cell-${i}`,
         },
-        v === 0 ? '비움' : String(v),
+        v === 0 ? t('bingo.game.12') : String(v),
       );
       el.addEventListener('click', () => tapCell(i));
       return el;
@@ -265,8 +278,13 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const left = NUMBERS.filter((n) => !u.has(n));
     return h(
       'section',
-      { class: 'bg-pool', 'aria-label': '남은 숫자' },
-      h('h3', {}, h('span', {}, '남은 숫자'), h('span', {}, `${left.length}개`)),
+      { class: 'bg-pool', 'aria-label': t('bingo.game.13') },
+      h(
+        'h3',
+        {},
+        h('span', {}, t('bingo.game.13')),
+        h('span', {}, t('bingo.game.14', { left: left.length })),
+      ),
       ...left.map((n) => {
         const b = h(
           'button',
@@ -293,7 +311,11 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const last = snap.view.called[snap.view.called.length - 1] ?? 0;
     return h(
       'div',
-      { class: 'bg-board', 'data-testid': 'bg-board', 'aria-label': `내 빙고판 ${lines.length}줄` },
+      {
+        class: 'bg-board',
+        'data-testid': 'bg-board',
+        'aria-label': t('bingo.game.15', { lines: lines.length }),
+      },
       ...board.map((n, i) =>
         h(
           'div',
@@ -312,12 +334,12 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const mine = myTurn();
     return h(
       'section',
-      { class: 'bg-calls', 'aria-label': '숫자판' },
+      { class: 'bg-calls', 'aria-label': t('bingo.game.16') },
       h(
         'h3',
         {},
-        h('span', {}, mine ? '부를 숫자를 눌러요' : '나온 숫자'),
-        h('span', {}, `나온 ${v.called.length}/${bingo.MAX_NUMBER}`),
+        h('span', {}, mine ? t('bingo.game.17') : t('bingo.game.18')),
+        h('span', {}, t('bingo.game.19', { called: v.called.length, MAX_NUMBER: bingo.MAX_NUMBER })),
       ),
       h(
         'div',
@@ -331,7 +353,7 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
               type: 'button',
               disabled: !mine || out,
               'aria-pressed': mine ? String(n === selected) : null,
-              'aria-label': out ? `${n} 나옴` : `${n}`,
+              'aria-label': out ? t('bingo.game.20', { v: n }) : `${n}`,
               'data-testid': `bg-num-${n}`,
             },
             String(n),
@@ -346,10 +368,10 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
   function guide(): HTMLElement | null {
     const v = snap.view;
     if (placing()) {
-      if (!isPlayer()) return h('div', { class: 'yt-note' }, '다른 사람이 배치하는 중이에요');
+      if (!isPlayer()) return h('div', { class: 'yt-note' }, t('bingo.game.21'));
       return snap.boardDone
-        ? h('div', { class: 'yt-note', role: 'status' }, '완료했어요. 다른 사람을 기다려요')
-        : h('div', { class: 'yt-note' }, '숫자를 고르고 빈 칸을 누르면 적혀요. 적힌 칸을 누르면 비워요');
+        ? h('div', { class: 'yt-note', role: 'status' }, t('bingo.game.22'))
+        : h('div', { class: 'yt-note' }, t('bingo.game.23'));
     }
     if (v.phase !== 'PLAYING') return null;
     const cur = byId(v.currentTurn);
@@ -357,16 +379,20 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
       'div',
       { class: 'yt-note', role: 'status' },
       myTurn()
-        ? `내 차례예요 · 안 나온 숫자를 골라 불러요 (${v.targetLines}줄 먼저!)`
+        ? t('bingo.game.24', { targetLines: v.targetLines })
         : cur
-          ? `${cur.nickname} 님이 숫자를 고르는 중…`
+          ? t('bingo.game.25', { nickname: nm(cur) })
           : '',
     );
   }
 
   function dockView(): HTMLElement | null {
     if (placing() && canPlace()) {
-      const rnd = h('button', { class: 'btn', type: 'button', 'data-testid': 'bg-random' }, '무작위');
+      const rnd = h(
+        'button',
+        { class: 'btn', type: 'button', 'data-testid': 'bg-random' },
+        t('bingo.game.26'),
+      );
       rnd.addEventListener('click', randomize);
       const filled = draft.filter((v) => v !== 0).length;
       const done = h(
@@ -377,7 +403,7 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           disabled: !full(),
           'data-testid': 'bg-done',
         },
-        full() ? '완료' : `완료 (${filled}/${bingo.CELLS})`,
+        full() ? t('bingo.game.27') : t('bingo.game.28', { filled, CELLS: bingo.CELLS }),
       );
       done.addEventListener('click', complete);
       return h('div', { class: 'yt-dock' }, h('div', { class: 'bg-dock' }, rnd, done));
@@ -391,7 +417,7 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           disabled: selected === 0,
           'data-testid': 'bg-call',
         },
-        selected === 0 ? '숫자를 골라요' : `${selected} 부르기`,
+        selected === 0 ? t('bingo.game.29') : t('bingo.game.30', { selected }),
       );
       call.addEventListener('click', callNow);
       return h('div', { class: 'yt-dock' }, h('div', { class: 'bg-dock' }, call));
@@ -406,10 +432,13 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const won = winners.some((p) => p.id === snap.me);
     const joint = winners.length > 1;
     const calledSet = new Set(v.called);
-    const label = (r: number) => `${rows.filter((x) => x.rank === r).length > 1 ? '공동 ' : ''}${r}위`;
-    const again = h('button', { class: 'btn btn-primary', type: 'button' }, '다시 하기');
+    const label = (r: number) =>
+      rows.filter((x) => x.rank === r).length > 1
+        ? t('bingo.rank.joint', { rank: r })
+        : t('bingo.rank.single', { rank: r });
+    const again = h('button', { class: 'btn btn-primary', type: 'button' }, t('party.again'));
     again.addEventListener('click', () => session.send('rematch', {}));
-    const leave = h('button', { class: 'btn', type: 'button' }, '나가기');
+    const leave = h('button', { class: 'btn', type: 'button' }, t('waiting.leave'));
     leave.addEventListener('click', onExit);
     const mini = (p: BingoPlayerView) => {
       const lines = bingo.completedLines(p.finalBoard, calledSet);
@@ -433,18 +462,18 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           { class: 't' },
           won
             ? joint
-              ? '빙고! 공동 1위'
-              : '빙고! 승리'
+              ? t('bingo.game.31')
+              : t('bingo.game.32')
             : joint
-              ? '공동 1위가 나왔어요'
-              : `${winners[0]?.nickname ?? ''} 님 승리`,
+              ? t('bingo.game.33')
+              : t('bingo.game.34', { nickname: winners[0]?.nickname ?? '' }),
         ),
         h(
           'p',
           { class: 's' },
           joint
-            ? `${winners.map((w) => w.nickname).join(', ')} 님이 같은 숫자로 ${v.targetLines}줄을 완성했어요`
-            : `${v.targetLines}줄을 가장 먼저 완성했어요`,
+            ? t('bingo.game.35', { join: winners.map((w) => nm(w)).join(', '), targetLines: v.targetLines })
+            : t('bingo.game.36', { targetLines: v.targetLines }),
         ),
       ),
       ...rows.map((p) =>
@@ -455,13 +484,13 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
           h(
             'div',
             { class: 'bg-who' },
-            h('div', { class: 'nm' }, p.id === snap.me ? `${p.nickname} (나)` : p.nickname),
-            h('div', { class: 'ln' }, `${p.lines}줄 · ${label(p.rank)}`),
+            h('div', { class: 'nm' }, p.id === snap.me ? t('bingo.game.37', { nickname: nm(p) }) : nm(p)),
+            h('div', { class: 'ln' }, t('bingo.game.38', { lines: p.lines, rank: label(p.rank) })),
           ),
           mini(p),
         ),
       ),
-      h('p', { class: 'hint tf-sum' }, `${v.turns}번 불렀어요`),
+      h('p', { class: 'hint tf-sum' }, t('bingo.game.39', { turns: v.turns })),
       h('div', { class: 'result-actions' }, leave, again),
     );
   }
@@ -503,10 +532,10 @@ export function mountBingoGame(root: HTMLElement, session: BingoSession, onExit:
     const v = snap.view;
     if (v.phase === 'PLACING' && v.phaseEndsAt > 0) {
       const left = Math.max(0, v.phaseEndsAt - session.serverNow());
-      count.textContent = `배치 ${Math.ceil(left / 1000)}초`;
+      count.textContent = t('bingo.game.40', { left: Math.ceil(left / 1000) });
       count.classList.toggle('urgent', left <= URGENT_MS);
     } else if (v.phase === 'PLAYING') {
-      count.textContent = `${v.called.length}번째 숫자`;
+      count.textContent = t('bingo.game.41', { called: v.called.length });
       count.classList.remove('urgent');
     }
     const timer = body.querySelector<HTMLElement>('[data-timer] i');

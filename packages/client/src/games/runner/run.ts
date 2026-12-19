@@ -1,5 +1,6 @@
 import { runner } from '@wmg/rules';
 import type { ChallengeAdapter, ChallengeFrame, ChallengeRun, Tokens } from '../challenge/game.js';
+import { t } from '../../i18n/t.js';
 
 /** 논리 크기 (360 × 190). 지면 높이와 캐릭터 몸통 높이 */
 const W = 360;
@@ -199,11 +200,27 @@ class RunnerRun implements ChallengeRun {
 export const runnerAdapter: ChallengeAdapter = {
   rulesVersion: runner.RUNNER_RULES_VERSION,
   canvas: { width: W, height: H },
-  sceneLabel: '달리기 화면. 탭하면 점프해요',
-  action: '점프',
-  again: '다시 달리기',
+  get sceneLabel() {
+    return t('runner.adapter.scene');
+  },
+  get action() {
+    return t('runner.adapter.action');
+  },
+  get again() {
+    return t('runner.adapter.again');
+  },
   unit: (score) => `${score} m`,
   barCap: (limitTicks) => Math.max(1, runner.scoreAtTick(limitTicks)),
-  endText: { crash: '부딪혔어요', time: '끝까지 달렸어요', no_record: '기록을 못 받았어요' },
+  endText: {
+    get crash() {
+      return t('runner.end.crash');
+    },
+    get time() {
+      return t('runner.end.time');
+    },
+    get no_record() {
+      return t('runner.end.noRecord');
+    },
+  },
   createRun: (seed, tokens) => new RunnerRun(seed, tokens),
 };

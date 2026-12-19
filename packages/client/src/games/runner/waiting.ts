@@ -1,6 +1,7 @@
 import { runner } from '@wmg/rules';
 import { renderChallengeWaiting } from '../challenge/waiting.js';
 import type { RunnerSession, RunnerSnapshot } from './session.js';
+import { t } from '../../i18n/t.js';
 
 export { optionsSummary } from '../challenge/waiting.js';
 
@@ -13,6 +14,6 @@ export function renderRunnerWaiting(
   return renderChallengeWaiting(session, snap, onLeave, {
     gameId: 'runner',
     maxPlayers: runner.RUNNER_MAX_PLAYERS,
-    limitLabel: '제한 시간(초) · 속도가 빨라져서 보통 그 전에 끝나요',
+    limitLabel: t('runner.waiting.01'),
   });
 }
