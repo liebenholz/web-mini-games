@@ -1394,5 +1394,7 @@
   "catalog.category.card": "卡牌",
   "catalog.category.dice": "骰子",
   "catalog.category.number": "数字",
-  "site.description": "一条链接，立刻和朋友玩迷你游戏。"
+  "site.description": "一条链接，立刻和朋友玩迷你游戏。",
+  "settings.title": "设置",
+  "settings.draftNote": "译文仍在完善中。"
 }

@@ -2,9 +2,10 @@ import { h, svg } from '../dom.js';
 import { CATEGORY_ORDER, SITE } from '../games/catalog.js';
 import { categoryLabel, siteDescription } from '../games/catalogText.js';
 import type { GameCategory, GameInfo } from '../games/registry.js';
-import { currentLocale, nameCollator, type Locale } from '../i18n/locale.js';
+import { nameCollator, type Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
-import { autoNotice, languagePicker } from './languagePicker.js';
+import { autoNotice } from './languagePicker.js';
+import { settingsButton } from './settingsSheet.js';
 import { dieSvg, icons, textTileSvg } from '../icons.js';
 import {
   aliasHit,
@@ -242,7 +243,7 @@ export function renderHub(
     h(
       'header',
       { class: 'hub-hero' },
-      h('p', { class: 'eyebrow' }, SITE.name),
+      h('div', { class: 'top-bar' }, h('p', { class: 'eyebrow' }, SITE.name), settingsButton(i18n.onChoose)),
       h('h1', {}, SITE.fullName),
       h('p', { class: 'muted' }, siteDescription()),
     ),
@@ -251,13 +252,10 @@ export function renderHub(
     list,
     empty,
   );
-  const locale = currentLocale() as Locale;
   const choose = i18n.onChoose;
   if (i18n.autoNotice && choose) {
     page.prepend(autoNotice(i18n.autoNotice, () => choose('ko')));
   }
-  const picker = choose ? languagePicker(locale, choose) : null;
-  if (picker) page.append(picker);
   update(query);
   return page;
 }
