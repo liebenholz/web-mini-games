@@ -321,9 +321,16 @@ for (const viewport of [
     );
     expect(clipped).toEqual([]);
     // 끝까지 내리면 마지막 옵션이 하단 바 위에 보인다
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() => {
+      const el = document.querySelector('.dock-scroll');
+      el?.scrollTo(0, el.scrollHeight);
+    });
     const lastOption = await page.locator('.option').last().boundingBox();
     const dock = await page.locator('.dock').boundingBox();
     expect(lastOption!.y + lastOption!.height).toBeLessThanOrEqual(dock!.y);
+    // 하단 막대는 화면 맨 아래에서 끝나고, 페이지 자체는 스크롤되지 않는다 (iOS 하단 막대 뒤로 내용이 비치지 않게)
+    const vh = await page.evaluate(() => window.innerHeight);
+    expect(Math.abs(dock!.y + dock!.height - vh)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
   });
 }
