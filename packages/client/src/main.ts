@@ -14,6 +14,7 @@ import { renderLobby } from './screens/lobby.js';
 import { renderStats } from './screens/stats.js';
 import { fetchStats, recordVisit } from './statsApi.js';
 import { t } from './i18n/t.js';
+import { applyMotionPref } from './prefs.js';
 
 /**
  * 라우트 (ADR 0002): / 메인(게임 선택), /<게임> 로비, /<게임>/r/<코드> 초대 링크, /r/<코드> 이전 초대 링크.
@@ -198,6 +199,10 @@ installErrorReports(errorContext);
 
 // ST-01: 하루 한 번 방문을 알린다. 통계 화면만 연 것은 세지 않는다
 if (parseRoute(location.pathname, GAMES, LEGACY_GAME_ID).kind !== 'stats') recordVisit();
+
+// 움직임 줄이기: 직접 정한 값, 없으면 기기 설정. 기기 설정이 바뀌면 따라간다
+applyMotionPref();
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', applyMotionPref);
 
 void initLocale()
   .then((picked) => {

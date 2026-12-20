@@ -1396,5 +1396,10 @@
   "catalog.category.number": "数字",
   "site.description": "リンクひとつで、友だちとすぐ遊べるミニゲーム。",
   "settings.title": "設定",
-  "settings.draftNote": "翻訳は調整中です。"
+  "settings.draftNote": "翻訳は調整中です。",
+  "settings.nicknameSave": "保存",
+  "settings.nicknameSaved": "保存しました",
+  "settings.nicknameNote": "次に入る部屋からこの名前を使います。",
+  "settings.motion": "動きを減らす",
+  "settings.motionNote": "画面のアニメーションを減らします。最初は端末の設定に従います。"
 }

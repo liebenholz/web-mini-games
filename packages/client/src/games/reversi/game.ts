@@ -4,6 +4,7 @@ import { icons } from '../../icons.js';
 import type { ReversiPlayerView, ReversiSession, ReversiSnapshot } from './session.js';
 import { playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
+import { reduceMotion } from '../../prefs.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const N = reversi.REVERSI_SIZE;
@@ -35,7 +36,7 @@ function el<K extends keyof SVGElementTagNameMap>(
 /** 칸 가운데의 viewBox 좌표. y=0(1행)이 위 */
 const cx = (x: number) => PAD + x * CELL + CELL / 2;
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = reduceMotion;
 
 /**
  * 리버시 대국 화면 (reversi.md 6장, 시안 2026-11-27 확인).

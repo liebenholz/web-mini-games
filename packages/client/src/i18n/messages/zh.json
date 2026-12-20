@@ -1396,5 +1396,10 @@
   "catalog.category.number": "数字",
   "site.description": "一条链接，立刻和朋友玩迷你游戏。",
   "settings.title": "设置",
-  "settings.draftNote": "译文仍在完善中。"
+  "settings.draftNote": "译文仍在完善中。",
+  "settings.nicknameSave": "保存",
+  "settings.nicknameSaved": "已保存",
+  "settings.nicknameNote": "从下次进入的房间起使用这个名字。",
+  "settings.motion": "减少动态效果",
+  "settings.motionNote": "减少屏幕中的动画效果。默认跟随设备设置。"
 }

@@ -1396,5 +1396,10 @@
   "catalog.category.number": "Number",
   "site.description": "Instant minigames with friends, one link away.",
   "settings.title": "Settings",
-  "settings.draftNote": "Translations are still being polished."
+  "settings.draftNote": "Translations are still being polished.",
+  "settings.nicknameSave": "Save",
+  "settings.nicknameSaved": "Saved",
+  "settings.nicknameNote": "This name is used from the next room you join.",
+  "settings.motion": "Reduce motion",
+  "settings.motionNote": "Tones down animations. It follows your device setting at first."
 }

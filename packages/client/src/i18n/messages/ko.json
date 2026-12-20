@@ -1396,5 +1396,10 @@
   "catalog.category.number": "숫자",
   "site.description": "링크 하나로 친구와 바로 하는 미니게임.",
   "settings.title": "설정",
-  "settings.draftNote": "번역은 아직 다듬는 중이에요."
+  "settings.draftNote": "번역은 아직 다듬는 중이에요.",
+  "settings.nicknameSave": "저장",
+  "settings.nicknameSaved": "저장했어요",
+  "settings.nicknameNote": "다음에 들어가는 방부터 이 이름을 써요.",
+  "settings.motion": "움직임 줄이기",
+  "settings.motionNote": "화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요."
 }

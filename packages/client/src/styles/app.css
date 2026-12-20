@@ -1091,13 +1091,12 @@ p {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    transition-duration: 1ms !important;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
 }
 
 /* 예시 코드가 입력값처럼 보이지 않게 */
@@ -1491,6 +1490,44 @@ body.sheet-open {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* 언어 제목도 닉네임·움직임 제목과 같은 크기와 색으로 */
+.settings-body .lang-foot label {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.settings-section {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.settings-section .muted,
+.settings-msg {
+  margin: 0;
+}
+
+.settings-msg:empty {
+  display: none;
+}
+
+.settings-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.settings-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-row-between {
+  justify-content: space-between;
 }
 
 .hub-hero .eyebrow {
@@ -2626,11 +2663,10 @@ button.game-main:focus-visible,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rv-board .stone.flip-to-black,
-  .rv-board .stone.flip-to-white {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .rv-board .stone.flip-to-black,
+html[data-motion='reduce'] .rv-board .stone.flip-to-white {
+  animation: none;
 }
 
 /* ───── 업다운 숫자폭탄 (updown-bomb.md 8장, 시안 2026-11-27). 파티 게임 공통 결과 화면(9장)도 여기 ───── */
@@ -3200,11 +3236,10 @@ button.game-main:focus-visible,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ud-bomb-wrap,
-  .ud-bombnum {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .ud-bomb-wrap,
+html[data-motion='reduce'] .ud-bombnum {
+  animation: none;
 }
 
 @media (min-width: 860px) {
@@ -3390,10 +3425,9 @@ button.game-main:focus-visible,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bl-air .bl-svg {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .bl-air .bl-svg {
+  animation: none;
 }
 
 /* ───── 보물 찾기 (treasure.md 8장, 시안 2026-11-28). 틀은 업다운(ud-*)을 같이 쓴다 ───── */
@@ -4995,10 +5029,9 @@ button.game-main:focus-visible,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .yt-die.rolling {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .yt-die.rolling {
+  animation: none;
 }
 
 .yt-roll {
@@ -5892,11 +5925,10 @@ button.bg-c {
   margin: 4px 0 0;
   font-size: 0.9375rem;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bg-c,
-  .bg-n {
-    transition: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .bg-c,
+html[data-motion='reduce'] .bg-n {
+  transition: none;
 }
 
 /* 보물 찾기 공개: 보물 강조와 직선 거리 (2026-11-29 수정 요청) */
@@ -5976,10 +6008,9 @@ button.bg-c {
     box-shadow: 0 0 0 5px rgba(245, 165, 36, 0.35);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .th-cell.treasure {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .th-cell.treasure {
+  animation: none;
 }
 
 /* 요트: 굴린 결과 설명 줄, 0점 미리보기 칸은 비워 둔다 (2026-11-29 수정 요청) */
@@ -6665,13 +6696,12 @@ button.bg-c {
   animation: tr-shake 0.4s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tr-stage.rolling .tr-die:not(.hold) {
-    animation: none;
-  }
-  .tr-die {
-    transition: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .tr-stage.rolling .tr-die:not(.hold) {
+  animation: none;
+}
+html[data-motion='reduce'] .tr-die {
+  transition: none;
 }
 
 /* ───── 홀로 작은 수 (lowest-unique.md 7장, 시안 2026-12-01). 칩(tr-oc)·결과(tr-row)는 세 번 굴리기와 같이 쓴다 ───── */
@@ -7114,10 +7144,9 @@ button.bg-c {
   padding: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hl-card.flip {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .hl-card.flip {
+  animation: none;
 }
 
 /* ───── 사선 결투 (duel.md 7장, 시안 2026-12-06). 칩(tr-oc)·안내(lu-note)·결과(tr-row)는 앞의 게임들과 같이 쓴다 ───── */
@@ -7267,10 +7296,9 @@ button.bg-c {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .du-ray {
-    animation: none;
-  }
+/* 움직임 줄이기: 설정 시트나 기기 설정이 켜면 <html data-motion="reduce"> */
+html[data-motion='reduce'] .du-ray {
+  animation: none;
 }
 
 .du-pad {
