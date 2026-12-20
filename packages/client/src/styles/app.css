@@ -697,10 +697,21 @@ p {
   right: 0;
   bottom: 0;
   z-index: 5;
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   border-top: 1px solid var(--line);
   padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+}
+
+/* iOS Safari의 떠 있는 하단 막대 뒤로 대기실 내용이 비쳐 보이던 문제: 바 아래도 배경색으로 덮는다 */
+.dock::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 160px;
+  background: var(--bg);
+  pointer-events: none;
 }
 
 .dock-inner {
