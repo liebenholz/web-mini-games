@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** 설정 버튼으로 설정 시트를 연다 (언어 선택은 시트 안에 있다) */
+async function openSettings(page: Page) {
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('rules-sheet')).toBeVisible();
+}
 
 /**
  * 현지화 L0 (docs/specs/localization.md). 이 E2E 빌드는 VITE_LOCALES로 네 언어를 모두 켠다.
@@ -15,27 +21,37 @@ test('언어 선택: 고르면 바로 바뀌고 새로고침해도 유지된다 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.ko);
-  await expect(page.getByTestId('lang-ko')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('lang-notice')).toHaveCount(0);
+  await openSettings(page);
+  await expect(page.getByTestId('lang-ko')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
 
   for (const locale of ['en', 'ja', 'zh'] as const) {
+    await openSettings(page);
     await page.getByTestId(`lang-${locale}`).click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER[locale]);
-    await expect(page.getByTestId(`lang-${locale}`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('rules-sheet')).toHaveCount(0);
     // LC-T05: 360px에서 가로 넘침이 없고 선택 버튼이 터치할 수 있는 높이다
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+    const gear = await page.getByTestId('settings-button').boundingBox();
+    expect(gear!.width).toBeGreaterThanOrEqual(44);
+    expect(gear!.height).toBeGreaterThanOrEqual(44);
+    await openSettings(page);
+    await expect(page.getByTestId(`lang-${locale}`)).toHaveAttribute('aria-pressed', 'true');
     const box = await page.getByTestId(`lang-${locale}`).boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Escape');
   }
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
   await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.zh);
 
+  await openSettings(page);
   await page.getByTestId('lang-ko').click();
   await expect(page.getByTestId('hub-search')).toHaveAttribute('placeholder', PLACEHOLDER.ko);
 });
@@ -66,6 +82,7 @@ test.describe('영어 브라우저에서 처음 방문', () => {
 
 test('L1: 영어로 바꾸면 메인·로비·대기실·오류 문구와 봇 이름이 영어로 나온다', async ({ page }) => {
   await page.goto('/');
+  await openSettings(page);
   await page.getByTestId('lang-en').click();
   await expect(page.getByTestId('hub-count')).toContainText('games');
   await expect(page.getByRole('button', { name: "Play Liar's Dice" })).toBeVisible();
@@ -98,6 +115,7 @@ test('L4: 언어마다 그 언어의 이름·별칭으로 게임을 찾는다', 
   await page.getByTestId('hub-search').fill('야추');
   await expect(page.getByTestId('game-yacht')).toHaveCount(0);
 
+  await openSettings(page);
   await page.getByTestId('lang-ja').click();
   // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
@@ -107,6 +125,7 @@ test('L4: 언어마다 그 언어의 이름·별칭으로 게임을 찾는다', 
   await page.getByTestId('hub-search').fill('ババ');
   await expect(page.getByTestId('game-thief')).toBeVisible();
 
+  await openSettings(page);
   await page.getByTestId('lang-zh').click();
   // 언어를 바꾸면 메인이 다시 그려진다. 다 그려진 뒤에 입력해야 입력칸이 바뀌지 않는다
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
@@ -161,3 +180,12 @@ for (const locale of ['en', 'ja', 'zh'] as const) {
     expect(over).toEqual({ page: 0, cards: 0 });
   });
 }
+
+test('설정 버튼은 게임 로비에도 있고, 여기서 바꾼 언어가 바로 적용된다', async ({ page }) => {
+  await page.goto('/liars-dice');
+  await openSettings(page);
+  await page.getByTestId('lang-en').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveURL(/\/liars-dice$/);
+  await expect(page.getByTestId('settings-button')).toBeVisible();
+});

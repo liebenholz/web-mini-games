@@ -83,6 +83,7 @@ function showLobby(game: GameInfo, code: string | null = null, notice: string | 
       },
       code,
       notice,
+      (locale) => void chooseLocale(locale).then(() => boot()),
     ),
   );
 }

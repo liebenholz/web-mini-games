@@ -1394,5 +1394,7 @@
   "catalog.category.card": "카드",
   "catalog.category.dice": "주사위",
   "catalog.category.number": "숫자",
-  "site.description": "링크 하나로 친구와 바로 하는 미니게임."
+  "site.description": "링크 하나로 친구와 바로 하는 미니게임.",
+  "settings.title": "설정",
+  "settings.draftNote": "번역은 아직 다듬는 중이에요."
 }

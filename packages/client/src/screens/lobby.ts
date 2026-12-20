@@ -6,6 +6,8 @@ import type { GameSession } from '../games/flow.js';
 import { describeError, JoinError } from '../joinErrors.js';
 import { saveNickname, savedNickname } from '../identity.js';
 import { rulesButton } from './rulesSheet.js';
+import { settingsButton } from './settingsSheet.js';
+import type { Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
 
 export interface LobbyActions {
@@ -23,6 +25,7 @@ export function renderLobby(
   actions: LobbyActions,
   inviteCode: string | null = null,
   notice: string | null = null,
+  onChooseLocale?: (locale: Locale) => void,
 ): HTMLElement {
   const nickInput = h('input', {
     class: 'input',
@@ -118,7 +121,7 @@ export function renderLobby(
   const page = h(
     'main',
     { class: 'page narrow' },
-    h('nav', { class: 'lobby-nav', 'aria-label': t('lobby.nav') }, back),
+    h('nav', { class: 'lobby-nav', 'aria-label': t('lobby.nav') }, back, settingsButton(onChooseLocale)),
     h(
       'header',
       { class: 'lobby-hero' },

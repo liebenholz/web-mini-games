@@ -4,7 +4,7 @@ import { enabledLocales, LOCALE_NAMES, type Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
 
 /**
- * 메인 맨 아래 언어 선택 (시안: docs/mockups/localization-language.html).
+ * 설정 시트 안의 언어 선택 (시안: docs/mockups/localization-language.html, settings-button.html).
  * 쓸 수 있는 언어가 하나뿐이면 그리지 않는다. 이름은 언제나 그 언어의 글자로 적는다.
  */
 export function languagePicker(

@@ -1394,5 +1394,7 @@
   "catalog.category.card": "Card",
   "catalog.category.dice": "Dice",
   "catalog.category.number": "Number",
-  "site.description": "Instant minigames with friends, one link away."
+  "site.description": "Instant minigames with friends, one link away.",
+  "settings.title": "Settings",
+  "settings.draftNote": "Translations are still being polished."
 }

@@ -1395,3 +1395,5 @@ catalog.category.card,메인 > 카테고리 칩,,,10,카드,Card,カード,卡�
 catalog.category.dice,메인 > 카테고리 칩,,,10,주사위,Dice,ダイス,骰子,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
 catalog.category.number,메인 > 카테고리 칩,,,10,숫자,Number,数字,数字,draft,draft,draft,src/games/catalogText.ts:8 src/games/catalogText.ts:20
 site.description,메인 > 머리말 설명,링크 미리보기 설명은 빌드에서 ko 사전을 읽어 한국어로 고정 (명세 1장),,60,링크 하나로 친구와 바로 하는 미니게임.,"Instant minigames with friends, one link away.",リンクひとつで、友だちとすぐ遊べるミニゲーム。,一条链接，立刻和朋友玩迷你游戏。,draft,draft,draft,src/games/catalogText.ts:24
+settings.title,설정 시트 > 제목과 우측 상단 버튼의 이름,짧게,,8,설정,Settings,設定,设置,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.draftNote,설정 시트 > 번역 안내,한 줄,,40,번역은 아직 다듬는 중이에요.,Translations are still being polished.,翻訳は調整中です。,译文仍在完善中。,draft,draft,draft,src/screens/settingsSheet.ts:1

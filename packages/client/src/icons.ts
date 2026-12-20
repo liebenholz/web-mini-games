@@ -10,6 +10,9 @@ export const icons = {
   plus: wrap('<path d="M12 5v14M5 12h14"/>'),
   minus: wrap('<path d="M5 12h14"/>'),
   bot: wrap('<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>'),
+  settings: wrap(
+    '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+  ),
   close: wrap('<path d="M6 6l12 12M18 6L6 18"/>'),
   back: wrap('<path d="M15 6l-6 6 6 6"/>'),
   offline: wrap(

@@ -1394,5 +1394,7 @@
   "catalog.category.card": "カード",
   "catalog.category.dice": "ダイス",
   "catalog.category.number": "数字",
-  "site.description": "リンクひとつで、友だちとすぐ遊べるミニゲーム。"
+  "site.description": "リンクひとつで、友だちとすぐ遊べるミニゲーム。",
+  "settings.title": "設定",
+  "settings.draftNote": "翻訳は調整中です。"
 }

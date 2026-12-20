@@ -312,6 +312,9 @@ p {
 /* ───── 로비 ───── */
 .lobby-nav {
   margin: calc(var(--space-2) * -1) 0 0 calc(var(--space-3) * -1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .back-link {
@@ -1455,6 +1458,40 @@ body.sheet-open {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+/* 우측 상단 설정 버튼 (시안 2026-12-20, docs/mockups/settings-button.html) */
+.settings-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  justify-content: center;
+}
+
+.lobby-nav .settings-btn {
+  margin-right: var(--space-3);
+}
+
+.settings-body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.settings-body .lang-foot {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .hub-hero .eyebrow {

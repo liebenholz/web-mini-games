@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>설정 버튼 시안</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --surface: #f7f6fc;
+        --surface-2: #efedf8;
+        --line: #e6e3f1;
+        --line-strong: #d3cfe5;
+        --ink: #1d1b2c;
+        --ink-2: #4d4a63;
+        --ink-3: #66637d;
+        --accent: #6a4df4;
+        --accent-soft: #f2efff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          'Hiragino Sans',
+          'PingFang SC',
+          sans-serif;
+        color: var(--ink);
+        background: #f6f5fb;
+        display: flex;
+        gap: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 16px;
+      }
+      .col {
+        width: 360px;
+      }
+      .col > h2 {
+        font-size: 13px;
+        color: var(--ink-3);
+        margin: 0 0 8px;
+        line-height: 1.4;
+      }
+      .phone {
+        position: relative;
+        width: 360px;
+        height: 640px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+      }
+      .bar .brand {
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .bar .back {
+        font-size: 15px;
+        color: var(--ink-2);
+        padding: 10px 4px;
+      }
+      .gear {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--line-strong);
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        color: var(--ink-2);
+        cursor: pointer;
+        padding: 0;
+      }
+      .gear svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0;
+      }
+      .lead {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 14px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        background: var(--bg);
+        display: grid;
+        gap: 4px;
+      }
+      .card b {
+        font-size: 15px;
+      }
+      .card span {
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+      .field {
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        padding: 12px;
+        color: var(--ink-3);
+        font-size: 14px;
+      }
+      .btn {
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        font-weight: 700;
+        background: var(--accent);
+        color: #fff;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: rgb(29 27 44 / 0.4);
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bg);
+        border-radius: 18px 18px 0 0;
+        padding: 8px 16px 20px;
+        display: grid;
+        gap: 14px;
+      }
+      .grab {
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line-strong);
+        margin: 0 auto;
+      }
+      .sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .sheet-head h3 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .x {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: none;
+        font-size: 22px;
+        color: var(--ink-2);
+      }
+      .row-label {
+        font-size: 13px;
+        color: var(--ink-3);
+        margin-bottom: 6px;
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface-2);
+        border-radius: 12px;
+        padding: 4px;
+        gap: 2px;
+      }
+      .seg span {
+        text-align: center;
+        padding: 11px 4px;
+        font-size: 14px;
+        border-radius: 9px;
+        color: var(--ink-2);
+      }
+      .seg span.on {
+        background: var(--bg);
+        color: var(--accent);
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgb(29 27 44 / 0.12);
+      }
+      .later {
+        border: 1px dashed var(--line-strong);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 13px;
+        color: var(--ink-3);
+      }
+      .note {
+        font-size: 12px;
+        color: var(--ink-3);
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .dock {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        margin-left: -12px;
+        margin-right: -12px;
+        padding: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <symbol id="gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+        />
+      </symbol>
+    </svg>
+
+    <div class="col">
+      <h2>① 메인: 우측 상단에 설정 버튼 (44×44, 맨 아래 언어 칸은 없앰)</h2>
+      <div class="phone">
+        <div class="bar">
+          <span class="brand">WMG</span>
+          <button class="gear" aria-label="설정">
+            <svg><use href="#gear" /></svg>
+          </button>
+        </div>
+        <h1>링크 하나로 친구와 바로 하는 미니게임.</h1>
+        <div class="field">게임 이름·별칭 검색</div>
+        <div class="card"><b>거짓말쟁이 주사위</b><span>내 주사위를 단서로 거짓말을 잡아내요</span></div>
+        <div class="card"><b>오목</b><span>먼저 다섯 줄을 이어요</span></div>
+        <div class="card"><b>원카드</b><span>손패를 가장 먼저 비워요</span></div>
+        <div class="card"><b>숫자야구</b><span>상대의 숫자를 추리해요</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h2>
+        ② 설정 시트 (아래에서 올라옴, 바깥·✕·Esc로 닫음). 지금은 언어만, 이후 소리·진동 등이 이 시트에 추가됨
+      </h2>
+      <div class="phone">
+        <div class="bar">
+          <span class="brand">WMG</span>
+          <button class="gear" aria-label="설정">
+            <svg><use href="#gear" /></svg>
+          </button>
+        </div>
+        <h1>링크 하나로 친구와 바로 하는 미니게임.</h1>
+        <div class="card"><b>거짓말쟁이 주사위</b><span>내 주사위를 단서로 거짓말을 잡아내요</span></div>
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-label="설정">
+          <div class="grab"></div>
+          <div class="sheet-head">
+            <h3>설정</h3>
+            <button class="x" aria-label="닫기">✕</button>
+          </div>
+          <div>
+            <div class="row-label">언어</div>
+            <div class="seg">
+              <span class="on">한국어</span><span>English</span><span>日本語</span><span>中文</span>
+            </div>
+          </div>
+          <div class="later">이후 추가: 소리 · 진동 · 닉네임 변경 …</div>
+          <p class="note">번역은 초안이에요. 어색한 표현이 있을 수 있어요.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h2>③ 게임 로비: 왼쪽 "← 게임 목록", 오른쪽에 같은 설정 버튼</h2>
+      <div class="phone">
+        <div class="bar">
+          <span class="back">← 게임 목록</span>
+          <button class="gear" aria-label="설정">
+            <svg><use href="#gear" /></svg>
+          </button>
+        </div>
+        <h1>거짓말쟁이 주사위</h1>
+        <p class="lead">내 주사위를 단서로 거짓말을 잡아내요</p>
+        <div class="field">닉네임</div>
+        <div class="btn">방 만들기</div>
+        <div class="field">방 코드 6자리</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h2>
+        ④ 대기실·게임 중: 설정 버튼 없음 (<span class="tag">제안</span> 방 안에서 언어를 바꾸면 접속이
+        끊기거나 화면이 다시 그려질 수 있어서)
+      </h2>
+      <div class="phone">
+        <div class="bar">
+          <span class="back">← 나가기</span>
+          <span></span>
+        </div>
+        <div class="card"><b>방 코드 FSUKVR</b><span>복사 · 초대 링크 복사</span></div>
+        <div class="card"><b>참가자 1 / 4</b><span>봇 추가</span></div>
+        <div class="dock"><div class="btn">게임 시작</div></div>
+      </div>
+      <p class="note" style="margin-top: 8px">
+        방 안에서 바꾸고 싶으면 나가서(메인·로비) 바꿔요. 언어는 브라우저에 저장되어 다음에도 그대로예요.
+      </p>
+    </div>
+  </body>
+</html>
