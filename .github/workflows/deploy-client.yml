@@ -6,6 +6,7 @@ name: deploy-client
 #   secrets.CLOUDFLARE_API_TOKEN, secrets.CLOUDFLARE_ACCOUNT_ID
 #   vars.CF_PAGES_PROJECT   (Pages 프로젝트 이름)
 #   vars.VITE_SERVER_URL    (예: wss://api.<도메인>)
+#   vars.VITE_LOCALES       (선택, 기본 ko,en,ja,zh. 한국어만 보이려면 ko)
 
 on:
   push:
@@ -38,6 +39,8 @@ jobs:
       - run: pnpm --filter client... build
         env:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          # 켜는 언어 (docs/specs/localization.md). 되돌리려면 vars.VITE_LOCALES에 ko를 넣는다
+          VITE_LOCALES: ${{ vars.VITE_LOCALES || 'ko,en,ja,zh' }}
           # CE-02: 오류 보고에 붙이는 빌드 커밋 앞 7자 (docs/specs/client-errors.md)
           VITE_APP_RELEASE: ${{ github.sha }}
           # 링크 미리보기 이미지는 절대 주소여야 한다. 도메인을 연결하면 vars.SITE_URL에 넣는다
