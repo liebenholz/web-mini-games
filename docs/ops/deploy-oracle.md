@@ -249,6 +249,7 @@ curl -s https://api.<도메인>/healthz
 ## 14. 운영 메모
 
 - **업데이트:** 새 태그(`v0.1.1`)를 올린다. 서버는 종료 신호를 받으면 새 방을 막고 진행 중인 판이 끝날 때까지(최대 15분) 기다린 뒤 교체된다. 그동안 새 방은 만들 수 없다.
+- **VM 사양 바꾸기:** 줄이거나 늘릴 때의 순서는 `docs/ops/resize-vm.md`에 있다.
 - **롤백:** tailnet에서 VM에 접속해 `SERVER_IMAGE=ghcr.io/<owner>/web-mini-games/server:v0.1.0 docker compose up -d server`.
 - **로그:** `docker compose logs -f server` (JSON 한 줄 로그). 서비스마다 10MB × 5개까지만 남긴다 (`docker-compose.yml`의 `x-logging`)
 - **백업:** 매일 한국 시간 05:00에 `backup-db` 워크플로가 암호화한 덤프를 30일 보관한다 (16장).
