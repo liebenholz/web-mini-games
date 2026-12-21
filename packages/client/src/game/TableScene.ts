@@ -5,6 +5,7 @@ import { renderScale } from './renderScale.js';
 import { seatPoints } from './seatLayout.js';
 import { t } from '../i18n/t.js';
 import { playerName } from '../i18n/names.js';
+import { reduceMotion } from '../prefs.js';
 
 /** Phaser 테이블에 넘기는 공개 정보 + 내 주사위. 다른 사람의 눈은 reveal이 온 뒤에만 들어온다 (S-01). */
 export interface TableModel {
@@ -126,7 +127,6 @@ export class TableScene extends Phaser.Scene {
   #layer!: Phaser.GameObjects.Container;
   #spots = new Map<string, SeatSpot>();
   #animatedReveal = '';
-  #reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly #dpr: number;
 
   /** @param dpr 캔버스 픽셀 배율. 장면 좌표는 CSS 픽셀 단위로 두고 카메라 확대로 맞춘다 */
@@ -201,7 +201,7 @@ export class TableScene extends Phaser.Scene {
     });
 
     const revealKey = m.reveal ? `${m.roundNo}:${m.reveal.loserId}` : '';
-    const animate = revealKey !== '' && revealKey !== this.#animatedReveal && !this.#reduceMotion;
+    const animate = revealKey !== '' && revealKey !== this.#animatedReveal && !reduceMotion();
     if (revealKey) this.#animatedReveal = revealKey;
 
     this.#drawCenter(cx, cy, m, compact, animate);
@@ -349,7 +349,7 @@ export class TableScene extends Phaser.Scene {
     g.fillRoundedRect(-w / 2, -hgt / 2, w, hgt, hgt / 2);
     this.#layer.add(g);
     const t = this.#text(x, y, '-1', compact ? 13 : 15, '#ffffff', 800);
-    if (!this.#reduceMotion) {
+    if (!reduceMotion()) {
       for (const o of [g, t]) {
         o.setScale(0.4);
         o.setAlpha(0);

@@ -3,6 +3,7 @@ import { icons } from '../icons.js';
 import { invitePath } from '../routes.js';
 import { confirmKick, copy, roomCodeView, seatItem } from './waitingParts.js';
 import { t } from '../i18n/t.js';
+import { reduceMotion } from '../prefs.js';
 
 /** 대기실 틀이 보는 참가자 값 (게임마다 공유 상태에서 같은 이름으로 온다) */
 export interface WaitingPlayer {
@@ -123,7 +124,7 @@ export function renderWaitingShell(w: WaitingShell): HTMLElement {
   );
   summary.addEventListener('click', () => {
     options.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: reduceMotion() ? 'auto' : 'smooth',
       block: 'start',
     });
     options.querySelector<HTMLElement>('button:not(:disabled)')?.focus({ preventScroll: true });

@@ -4,6 +4,7 @@ import { icons } from '../../icons.js';
 import type { ChallengePlayerView, ChallengeSession, ChallengeSnapshot } from './session.js';
 import { initialOf, playerName } from '../../i18n/names.js';
 import { t } from '../../i18n/t.js';
+import { reduceMotion as reduceMotionPref } from '../../prefs.js';
 
 /** 진행 표시 메시지의 최소 간격 (ms) */
 const MIN_PROGRESS_GAP_MS = 250;
@@ -128,7 +129,7 @@ export function mountChallengeGame(
 ): () => void {
   let snap: ChallengeSnapshot = session.snapshot;
   const tokens = readTokens();
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = reduceMotionPref();
   const { width: W, height: H } = adapter.canvas;
 
   let courseSeed = -1;

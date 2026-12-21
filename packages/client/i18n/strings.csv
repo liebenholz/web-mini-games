@@ -1397,3 +1397,8 @@ catalog.category.number,메인 > 카테고리 칩,,,10,숫자,Number,数字,数�
 site.description,메인 > 머리말 설명,링크 미리보기 설명은 빌드에서 ko 사전을 읽어 한국어로 고정 (명세 1장),,60,링크 하나로 친구와 바로 하는 미니게임.,"Instant minigames with friends, one link away.",リンクひとつで、友だちとすぐ遊べるミニゲーム。,一条链接，立刻和朋友玩迷你游戏。,draft,draft,draft,src/games/catalogText.ts:24
 settings.title,설정 시트 > 제목과 우측 상단 버튼의 이름,짧게,,8,설정,Settings,設定,设置,draft,draft,draft,src/screens/settingsSheet.ts:1
 settings.draftNote,설정 시트 > 번역 안내,한 줄,,40,번역은 아직 다듬는 중이에요.,Translations are still being polished.,翻訳は調整中です。,译文仍在完善中。,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.nicknameSave,설정 시트 > 닉네임 저장 버튼,짧게,,6,저장,Save,保存,保存,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.nicknameSaved,설정 시트 > 닉네임 저장 완료 안내,한 줄,,24,저장했어요,Saved,保存しました,已保存,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.nicknameNote,설정 시트 > 닉네임 안내,한 줄. 이미 들어간 방의 이름은 안 바뀐다는 뜻,,40,다음에 들어가는 방부터 이 이름을 써요.,This name is used from the next room you join.,次に入る部屋からこの名前を使います。,从下次进入的房间起使用这个名字。,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.motion,설정 시트 > 움직임 줄이기 스위치 이름,짧게,,12,움직임 줄이기,Reduce motion,動きを減らす,减少动态效果,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.motionNote,설정 시트 > 움직임 줄이기 설명,한 줄. 처음에는 기기 설정을 따른다,,40,화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요.,Tones down animations. It follows your device setting at first.,画面のアニメーションを減らします。最初は端末の設定に従います。,减少屏幕中的动画效果。默认跟随设备设置。,draft,draft,draft,src/screens/settingsSheet.ts:1

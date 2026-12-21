@@ -6,7 +6,7 @@ import type { GameSession } from '../games/flow.js';
 import { describeError, JoinError } from '../joinErrors.js';
 import { saveNickname, savedNickname } from '../identity.js';
 import { rulesButton } from './rulesSheet.js';
-import { settingsButton } from './settingsSheet.js';
+import { NICKNAME_SAVED_EVENT, settingsButton } from './settingsSheet.js';
 import type { Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
 
@@ -37,6 +37,12 @@ export function renderLobby(
     value: savedNickname(),
     required: true,
   });
+  // 설정 시트에서 닉네임을 저장하면 이 칸도 따라 바꾼다 (로비가 사라지면 듣기를 멈춘다)
+  const onNicknameSaved = (e: Event) => {
+    if (!nickInput.isConnected) return window.removeEventListener(NICKNAME_SAVED_EVENT, onNicknameSaved);
+    nickInput.value = String((e as CustomEvent<string>).detail ?? '');
+  };
+  window.addEventListener(NICKNAME_SAVED_EVENT, onNicknameSaved);
   const codeInput = h('input', {
     class: 'input input-code',
     id: 'room-code',
