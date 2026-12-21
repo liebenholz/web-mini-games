@@ -42,11 +42,11 @@ services:
       redis:
         condition: service_healthy
     networks: [internal, edge]
-    # VM은 12GB(2 OCPU). Postgres, Redis(256MB), Caddy, OS 몫으로 4GB를 남긴다
+    # VM은 4GB(1 OCPU). Postgres, Redis(256MB), Caddy, OS 몫으로 2GB를 남긴다 (200방에서 서버 rss 약 230MB)
     deploy:
       resources:
         limits:
-          memory: 8g
+          memory: 2g
 
   postgres:
     logging: *logging
