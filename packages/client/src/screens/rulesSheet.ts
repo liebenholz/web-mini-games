@@ -14,11 +14,12 @@ export function closeRulesSheet(): void {
   open = null;
 }
 
-/** 아래에서 올라오는 규칙 시트. 제목과 확인 버튼은 고정하고 본문만 스크롤한다 */
+/** 아래에서 올라오는 규칙 시트. 제목과 확인 버튼은 고정하고 본문만 스크롤한다. fit이면 내용 높이만큼만 올라온다 */
 export function openRulesSheet(
   body: HTMLElement,
   trigger: HTMLElement | null = null,
   title = t('rules.sheetTitle'),
+  fit = false,
 ): void {
   closeRulesSheet();
   const close = h(
@@ -30,7 +31,7 @@ export function openRulesSheet(
   const sheet = h(
     'div',
     {
-      class: 'rules-sheet',
+      class: fit ? 'rules-sheet sheet-fit' : 'rules-sheet',
       role: 'dialog',
       'aria-modal': 'true',
       'aria-labelledby': 'rules-title',

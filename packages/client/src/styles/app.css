@@ -1316,6 +1316,11 @@ body.sheet-open {
   animation: rise 220ms var(--ease-out);
 }
 
+.rules-sheet.sheet-fit {
+  height: auto;
+  max-height: min(88dvh, 760px);
+}
+
 .sheet-grabber {
   align-self: center;
   width: 36px;

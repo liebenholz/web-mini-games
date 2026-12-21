@@ -42,7 +42,7 @@ export function settingsButton(onChooseLocale?: (locale: Locale) => void): HTMLE
       motionSection(),
       h('p', { class: 'muted' }, t('settings.draftNote')),
     );
-    openRulesSheet(body, btn, t('settings.title'));
+    openRulesSheet(body, btn, t('settings.title'), true);
   });
   return btn;
 }
