@@ -168,3 +168,17 @@ test('자유 위치 PC: 방향키 10(Shift 1)으로 옮기고 Q/E로 돌리고 E
   }
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 120_000 });
 });
+
+test('확정 버튼: 문구가 길어도 버튼 밖으로 넘치지 않고 줄을 접는다 (영어 등)', async ({ page }) => {
+  await page.goto('/duel');
+  const r = await page.evaluate(() => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary lu-confirm';
+    btn.textContent = 'Confirm this position and direction';
+    btn.style.width = '230px';
+    document.body.append(btn);
+    return { scroll: btn.scrollWidth, client: btn.clientWidth, height: btn.getBoundingClientRect().height };
+  });
+  expect(r.scroll).toBeLessThanOrEqual(r.client);
+  expect(r.height).toBeGreaterThanOrEqual(52);
+});
