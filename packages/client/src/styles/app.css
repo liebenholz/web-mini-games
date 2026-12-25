@@ -2800,6 +2800,13 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
   min-width: 0;
 }
 
+/* 360px에서 3칸이면 이름이 9~22px로 줄어 안 보인다 (일본어·중국어에서 특히). 2칸으로 */
+@media (max-width: 420px) {
+  .ud-players:not(.ten) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .ud-p.active {
   border: 2px solid var(--accent);
   padding: 5px 7px;
@@ -5429,6 +5436,13 @@ html[data-motion='reduce'] .yt-die.rolling {
   border-radius: 999px;
   padding: 1px 7px;
   margin-left: auto;
+  /* 좁은 칸에서 "Safe"가 "Saf/e"로 갈라지지 않게 한 줄로 두고 이름을 줄인다 */
+  flex: none;
+  white-space: nowrap;
+}
+.tf-p .tot {
+  flex: none;
+  white-space: nowrap;
 }
 .tf-p.out {
   opacity: 0.55;
@@ -6171,6 +6185,13 @@ html[data-motion='reduce'] .th-cell.treasure {
   flex-direction: column;
 }
 
+/* PC: 캔버스는 2배 해상도로 그려서 이 크기까지 선명하다. 480px로 두면 큰 화면에서 작게 보인다 */
+@media (min-width: 900px) {
+  .ch-play {
+    max-width: 720px;
+  }
+}
+
 .ch-play[hidden],
 .ch-result[hidden],
 .ch-action[hidden],
@@ -6634,7 +6655,8 @@ html[data-motion='reduce'] .th-cell.treasure {
 
 .tr-row {
   display: grid;
-  grid-template-columns: 24px 28px 1fr auto;
+  /* 아바타 칸은 아바타 지름(40px)과 같게 둔다. 28px로 두면 원이 이름 쪽으로 넘쳐 이름을 덮었다 */
+  grid-template-columns: 24px 40px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 9px 12px;
@@ -6659,10 +6681,19 @@ html[data-motion='reduce'] .th-cell.treasure {
 
 .tr-row .mid {
   min-width: 0;
+  text-align: left;
 }
 
 .tr-row .mid b {
+  display: block;
   font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tr-row .s {
+  white-space: nowrap;
 }
 
 .tr-row .ds {
@@ -7692,4 +7723,20 @@ html[data-motion='reduce'] .du-ray {
 .lang-notice .lang-close svg {
   width: 18px;
   height: 18px;
+}
+
+/* PC (900px 이상): 한 열 게임이 1440px 화면에서 540px 폭에 갇혀 작아 보였다. 글자와 간격(rem)을 12.5% 키우고 폭 상한을 720px로 올린다 */
+@media (min-width: 900px) {
+  html {
+    font-size: 112.5%;
+  }
+  .ud-body.over,
+  .ud-body.th-body,
+  .ud-body.tr-body,
+  .ud-body.lu-body,
+  .ud-body.du-body,
+  .hl,
+  .yt-col {
+    max-width: 720px;
+  }
 }

@@ -182,3 +182,35 @@ test('확정 버튼: 문구가 길어도 버튼 밖으로 넘치지 않고 줄�
   expect(r.scroll).toBeLessThanOrEqual(r.client);
   expect(r.height).toBeGreaterThanOrEqual(52);
 });
+
+test('결과 순위 줄: 이름은 아바타 원 오른쪽에서 시작하고 겹치지 않는다', async ({ page }) => {
+  await page.goto('/duel');
+  const r = await page.evaluate(() => {
+    const row = document.createElement('div');
+    row.className = 'tr-row';
+    row.style.width = '330px';
+    row.innerHTML =
+      '<span class="n">4</span><span class="avatar tone-1">You</span><div class="mid"><b>VeryLongNicknameForTesting</b></div><span class="s">0 pts</span>';
+    document.body.append(row);
+    const av = row.querySelector('.avatar')!.getBoundingClientRect();
+    const nm = row.querySelector('.mid b')!.getBoundingClientRect();
+    const sc = row.querySelector('.s')!.getBoundingClientRect();
+    return { avRight: av.right, nmLeft: nm.left, nmRight: nm.right, scLeft: sc.left };
+  });
+  expect(r.nmLeft).toBeGreaterThanOrEqual(r.avRight);
+  expect(r.nmRight).toBeLessThanOrEqual(r.scLeft);
+});
+
+test('도둑잡기 칩: "Safe"는 좁은 칸에서도 한 줄로 두고 이름을 줄인다', async ({ page }) => {
+  await page.goto('/duel');
+  const h = await page.evaluate(() => {
+    const p = document.createElement('div');
+    p.className = 'yt-p tf-p';
+    p.style.width = '110px';
+    p.style.alignItems = 'center';
+    p.innerHTML = '<span class="nm">LongNicknameHere</span><span class="tf-out">Safe</span>';
+    document.body.append(p);
+    return p.querySelector('.tf-out')!.getBoundingClientRect().height;
+  });
+  expect(h).toBeLessThan(20);
+});
