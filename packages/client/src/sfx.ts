@@ -83,7 +83,14 @@ interface NoiseOpts {
   attack?: number;
 }
 
-const MASTER_VOLUME = 0.5;
+const MASTER_VOLUME = 0.42;
+/** 이 주파수 위는 깎는다. 높은 소리가 귀에 날카롭다는 의견(2026-12-25)을 반영한 부드러운 한계 */
+const TREBLE_CUTOFF_HZ = 2600;
+/** 잡음 필터 중심 주파수와 날카로움(Q) 상한 */
+const NOISE_MAX_HZ = 2400;
+const NOISE_MAX_Q = 2;
+/** 제곱파·톱니파는 배음이 많아 기본으로 낮은 통과 필터를 건다 */
+const HARSH_WAVE_LP_HZ = 1400;
 /** 같은 소리가 이 시간 안에 다시 오면 한 번만 낸다 */
 const MIN_GAP_MS = 40;
 
@@ -110,7 +117,11 @@ function engine(): AudioContext | null {
     const comp = ctx.createDynamicsCompressor();
     master = ctx.createGain();
     master.gain.value = MASTER_VOLUME;
-    master.connect(comp).connect(ctx.destination);
+    const soften = ctx.createBiquadFilter();
+    soften.type = 'lowpass';
+    soften.frequency.value = TREBLE_CUTOFF_HZ;
+    soften.Q.value = 0.5;
+    master.connect(soften).connect(comp).connect(ctx.destination);
   }
   if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
   return ctx;
@@ -146,12 +157,14 @@ function tone(c: AudioContext, o: ToneOpts): void {
   osc.frequency.setValueAtTime(o.f, t);
   if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.vol ?? 0.3, t + (o.attack ?? 0.005));
+  g.gain.exponentialRampToValueAtTime(o.vol ?? 0.3, t + (o.attack ?? 0.012));
   g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
-  if (o.lp) {
+  const harsh = o.type === 'square' || o.type === 'sawtooth';
+  const lp = o.lp ?? (harsh ? HARSH_WAVE_LP_HZ : undefined);
+  if (lp) {
     const f = c.createBiquadFilter();
     f.type = 'lowpass';
-    f.frequency.value = o.lp;
+    f.frequency.value = lp;
     osc.connect(f).connect(g).connect(master);
   } else {
     osc.connect(g).connect(master);
@@ -167,12 +180,12 @@ function noise(c: AudioContext, o: NoiseOpts): void {
   src.buffer = noiseBuffer(c);
   const f = c.createBiquadFilter();
   f.type = o.filter ?? 'bandpass';
-  f.frequency.setValueAtTime(o.f, t);
-  if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
-  f.Q.value = o.q ?? 1;
+  f.frequency.setValueAtTime(Math.min(o.f, NOISE_MAX_HZ), t);
+  if (o.f2) f.frequency.exponentialRampToValueAtTime(Math.min(o.f2, NOISE_MAX_HZ), t + o.dur);
+  f.Q.value = Math.min(o.q ?? 1, NOISE_MAX_Q);
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.vol ?? 0.3, t + (o.attack ?? 0.004));
+  g.gain.exponentialRampToValueAtTime((o.vol ?? 0.3) * 0.8, t + (o.attack ?? 0.008));
   g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
   src.connect(f).connect(g).connect(master);
   src.start(t, Math.random() * 0.5);

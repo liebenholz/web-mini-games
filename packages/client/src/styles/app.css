@@ -6819,10 +6819,15 @@ html[data-motion='reduce'] .tr-die {
 
 .lu-confirm {
   width: 100%;
-  height: 52px;
+  /* 영어·일본어처럼 문구가 길어지면 두 줄로 접는다 (한 줄 고정이면 버튼 밖으로 넘친다) */
+  min-height: 52px;
+  padding-block: 6px;
   border-radius: 14px;
   font-weight: 800;
   font-size: 1rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
 }
 
 .lu-hist {
