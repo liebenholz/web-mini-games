@@ -1,6 +1,7 @@
 import { tower } from '@wmg/rules';
 import type { ChallengeAdapter, ChallengeFrame, ChallengeRun, Tokens } from '../challenge/game.js';
 import { t } from '../../i18n/t.js';
+import { play } from '../../sfx.js';
 
 /** 논리 크기 (360 × 260). 한 층의 높이(2px 틈 포함)와 탑 맨 위 층의 화면 위치 */
 const W = 360;
@@ -104,7 +105,17 @@ class TowerRun implements ChallengeRun {
   }
 
   step(pressed: boolean): void {
+    const before = this.#sim.lastDrop;
     this.#sim.step(pressed);
+    const drop = this.#sim.lastDrop;
+    // 블록을 놓은 틱에만 소리: 빗나가면 무너지는 소리, 아니면 쌓는 소리 (완벽은 한 번 더 맑은 소리)
+    if (drop && drop !== before) {
+      if (drop.kind === 'miss') play('collapse');
+      else {
+        play('stack');
+        if (drop.kind === 'perfect') play('score');
+      }
+    }
   }
 
   score(): number {
