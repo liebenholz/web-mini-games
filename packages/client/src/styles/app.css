@@ -7724,3 +7724,19 @@ html[data-motion='reduce'] .du-ray {
   width: 18px;
   height: 18px;
 }
+
+/* PC (900px 이상): 한 열 게임이 1440px 화면에서 540px 폭에 갇혀 작아 보였다. 글자와 간격(rem)을 12.5% 키우고 폭 상한을 720px로 올린다 */
+@media (min-width: 900px) {
+  html {
+    font-size: 112.5%;
+  }
+  .ud-body.over,
+  .ud-body.th-body,
+  .ud-body.tr-body,
+  .ud-body.lu-body,
+  .ud-body.du-body,
+  .hl,
+  .yt-col {
+    max-width: 720px;
+  }
+}
