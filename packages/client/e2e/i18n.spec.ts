@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** 터치 대상 최소 44px. 화면 배율 때문에 43.99998처럼 나오는 소수점 오차를 허용한다 */
+const MIN_TAP = 43.5;
+
 /** 설정 버튼으로 설정 시트를 연다 (언어 선택은 시트 안에 있다) */
 async function openSettings(page: Page) {
   await page.getByTestId('settings-button').click();
@@ -38,12 +41,12 @@ test('언어 선택: 고르면 바로 바뀌고 새로고침해도 유지된다 
     );
     expect(overflow).toBeLessThanOrEqual(0);
     const gear = await page.getByTestId('settings-button').boundingBox();
-    expect(gear!.width).toBeGreaterThanOrEqual(44);
-    expect(gear!.height).toBeGreaterThanOrEqual(44);
+    expect(gear!.width).toBeGreaterThanOrEqual(MIN_TAP);
+    expect(gear!.height).toBeGreaterThanOrEqual(MIN_TAP);
     await openSettings(page);
     await expect(page.getByTestId(`lang-${locale}`)).toHaveAttribute('aria-pressed', 'true');
     const box = await page.getByTestId(`lang-${locale}`).boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(MIN_TAP);
     await page.keyboard.press('Escape');
   }
 
