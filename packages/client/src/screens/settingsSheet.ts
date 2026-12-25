@@ -5,7 +5,8 @@ import { saveNickname, savedNickname } from '../identity.js';
 import { currentLocale, type Locale } from '../i18n/locale.js';
 import { t } from '../i18n/t.js';
 import { describeError } from '../joinErrors.js';
-import { reduceMotion, setReduceMotion } from '../prefs.js';
+import { reduceMotion, setReduceMotion, setSoundOn, soundOn } from '../prefs.js';
+import { play } from '../sfx.js';
 import { closeRulesSheet, openRulesSheet } from './rulesSheet.js';
 import { languagePicker } from './languagePicker.js';
 
@@ -39,6 +40,7 @@ export function settingsButton(onChooseLocale?: (locale: Locale) => void): HTMLE
       { class: 'settings-body' },
       picker,
       nicknameSection(),
+      soundSection(),
       motionSection(),
       h('p', { class: 'muted' }, t('settings.draftNote')),
     );
@@ -115,5 +117,33 @@ function motionSection(): HTMLElement {
       sw,
     ),
     h('p', { class: 'muted' }, t('settings.motionNote')),
+  );
+}
+
+function soundSection(): HTMLElement {
+  const sw = h('button', {
+    type: 'button',
+    class: 'switch',
+    role: 'switch',
+    id: 'settings-sound',
+    'aria-checked': String(soundOn()),
+    'data-testid': 'settings-sound',
+  });
+  sw.addEventListener('click', () => {
+    const next = sw.getAttribute('aria-checked') !== 'true';
+    setSoundOn(next);
+    sw.setAttribute('aria-checked', String(next));
+    play(next ? 'switchOn' : 'switchOff');
+  });
+  return h(
+    'div',
+    { class: 'settings-section' },
+    h(
+      'div',
+      { class: 'settings-row settings-row-between' },
+      h('label', { class: 'field-label', for: 'settings-sound' }, t('settings.sound')),
+      sw,
+    ),
+    h('p', { class: 'muted' }, t('settings.soundNote')),
   );
 }

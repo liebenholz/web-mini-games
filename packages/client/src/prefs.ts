@@ -34,3 +34,22 @@ export function setReduceMotion(on: boolean): void {
   }
   applyMotionPref();
 }
+
+const SOUND_KEY = 'wmg.sound';
+
+/** 효과음: 기본은 켬. 설정 시트에서 끄면 '0'으로 저장한다 */
+export function soundOn(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function setSoundOn(on: boolean): void {
+  try {
+    localStorage.setItem(SOUND_KEY, on ? '1' : '0');
+  } catch {
+    // 저장소를 쓸 수 없으면 이번 화면에서만 적용되지 않는다 (다음 방문에는 다시 켜진다)
+  }
+}

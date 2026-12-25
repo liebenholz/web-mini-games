@@ -1401,5 +1401,7 @@
   "settings.nicknameSaved": "保存しました",
   "settings.nicknameNote": "次に入る部屋からこの名前を使います。",
   "settings.motion": "動きを減らす",
-  "settings.motionNote": "画面のアニメーションを減らします。最初は端末の設定に従います。"
+  "settings.motionNote": "画面のアニメーションを減らします。最初は端末の設定に従います。",
+  "settings.sound": "効果音",
+  "settings.soundNote": "ボタンやゲームの進行に合わせて音が鳴ります。"
 }

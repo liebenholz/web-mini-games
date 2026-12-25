@@ -1,12 +1,14 @@
 import { h, svg } from '../dom.js';
 import { icons } from '../icons.js';
 import { t } from '../i18n/t.js';
+import { play } from '../sfx.js';
 
 let open: { backdrop: HTMLElement; trigger: HTMLElement | null; onKey: (e: KeyboardEvent) => void } | null =
   null;
 
 export function closeRulesSheet(): void {
   if (!open) return;
+  play('sheetClose');
   document.removeEventListener('keydown', open.onKey);
   open.backdrop.remove();
   document.body.classList.remove('sheet-open');
@@ -22,6 +24,7 @@ export function openRulesSheet(
   fit = false,
 ): void {
   closeRulesSheet();
+  play('sheetOpen');
   const close = h(
     'button',
     { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': t('common.close') },

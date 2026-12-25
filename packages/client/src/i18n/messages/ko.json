@@ -1401,5 +1401,7 @@
   "settings.nicknameSaved": "저장했어요",
   "settings.nicknameNote": "다음에 들어가는 방부터 이 이름을 써요.",
   "settings.motion": "움직임 줄이기",
-  "settings.motionNote": "화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요."
+  "settings.motionNote": "화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요.",
+  "settings.sound": "효과음",
+  "settings.soundNote": "버튼과 게임 진행에 맞춰 소리가 나요."
 }

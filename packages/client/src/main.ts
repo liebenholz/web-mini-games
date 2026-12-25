@@ -15,6 +15,7 @@ import { renderStats } from './screens/stats.js';
 import { fetchStats, recordVisit } from './statsApi.js';
 import { t } from './i18n/t.js';
 import { applyMotionPref } from './prefs.js';
+import { installAudioUnlock, play } from './sfx.js';
 
 /**
  * 라우트 (ADR 0002): / 메인(게임 선택), /<게임> 로비, /<게임>/r/<코드> 초대 링크, /r/<코드> 이전 초대 링크.
@@ -202,6 +203,16 @@ if (parseRoute(location.pathname, GAMES, LEGACY_GAME_ID).kind !== 'stats') recor
 
 // 움직임 줄이기: 직접 정한 값, 없으면 기기 설정. 기기 설정이 바뀌면 따라간다
 applyMotionPref();
+installAudioUnlock();
+/** 버튼을 누르면 가벼운 소리. 스위치와 게임판은 각자 소리가 있어 뺀다 */
+document.addEventListener(
+  'click',
+  (e) => {
+    const target = e.target instanceof Element ? e.target.closest('button.btn, a.btn, .game-card') : null;
+    if (target && !target.hasAttribute('disabled')) play('tap');
+  },
+  true,
+);
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', applyMotionPref);
 
 void initLocale()

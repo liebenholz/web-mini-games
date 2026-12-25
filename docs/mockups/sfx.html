@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>효과음 시안 (들어보기)</title>
+    <style>
+      :root {
+        --ink: #1d1b2c;
+        --ink-3: #66637d;
+        --line: #e6e3f1;
+        --accent: #6a4df4;
+        --accent-soft: #f2efff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 720px;
+        padding: 16px;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        color: var(--ink);
+        background: #f6f5fb;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      p.note {
+        color: var(--ink-3);
+        font-size: 13px;
+        margin: 0 0 12px;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        background: #f6f5fb;
+        padding: 8px 0;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        z-index: 1;
+      }
+      section {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--accent-soft);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:active {
+        background: var(--accent);
+        color: #fff;
+      }
+      button small {
+        display: block;
+        color: var(--ink-3);
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>효과음 시안</h1>
+    <p class="note">
+      파일 없이 브라우저가 소리를 직접 만든다(WebAudio). 아래 버튼을 눌러 하나씩 들어 보고, 바꾸고 싶은 소리를
+      알려 주세요. 이 파일은 시안이며 게임 코드에는 들어가지 않는다.
+    </p>
+    <div class="bar">
+      <label>볼륨 <input id="vol" type="range" min="0" max="100" value="60" /></label>
+    </div>
+    <div id="root"></div>
+
+    <script>
+      let ctx = null;
+      let master = null;
+      function ensure() {
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const comp = ctx.createDynamicsCompressor();
+          master = ctx.createGain();
+          master.connect(comp).connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        master.gain.value = (document.getElementById('vol').value / 100) * 0.8;
+        return ctx;
+      }
+      let noiseBuf = null;
+      function noiseBuffer(c) {
+        if (!noiseBuf) {
+          noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        return noiseBuf;
+      }
+      /** 음 하나: 주파수 f에서 f2로 미끄러지며 dur 동안 울린다 */
+      function tone(o) {
+        const c = ensure();
+        const t = c.currentTime + (o.at ?? 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = o.type ?? 'sine';
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+        const v = o.vol ?? 0.3;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(v, t + (o.attack ?? 0.005));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+        let out = osc;
+        if (o.lp) {
+          const f = c.createBiquadFilter();
+          f.type = 'lowpass';
+          f.frequency.value = o.lp;
+          osc.connect(f);
+          out = f;
+        }
+        out.connect(g).connect(master);
+        osc.start(t);
+        osc.stop(t + o.dur + 0.02);
+      }
+      /** 잡음 하나: 필터를 f에서 f2로 쓸며 dur 동안 */
+      function noise(o) {
+        const c = ensure();
+        const t = c.currentTime + (o.at ?? 0);
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer(c);
+        const f = c.createBiquadFilter();
+        f.type = o.filter ?? 'bandpass';
+        f.frequency.setValueAtTime(o.f, t);
+        if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+        f.Q.value = o.q ?? 1;
+        const g = c.createGain();
+        const v = o.vol ?? 0.3;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(v, t + (o.attack ?? 0.004));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+        src.connect(f).connect(g).connect(master);
+        src.start(t, Math.random() * 0.5);
+        src.stop(t + o.dur + 0.02);
+      }
+      const arp = (notes, step, o = {}) =>
+        notes.forEach((f, i) =>
+          tone({ f, at: i * step, dur: step * 2.2, type: 'triangle', vol: 0.28, ...o }),
+        );
+
+      const wood = (at = 0, f = 900) => {
+        tone({ f, f2: f * 0.6, dur: 0.05, at, vol: 0.35 });
+        noise({ filter: 'highpass', f: 3000, dur: 0.02, at, vol: 0.15 });
+      };
+
+      const GROUPS = [
+        {
+          title: '공통 화면 (버튼·시트·알림)',
+          cues: {
+            '버튼 누름': () => tone({ f: 660, f2: 520, dur: 0.05, vol: 0.2 }),
+            '스위치 켬': () => (
+              tone({ f: 520, dur: 0.07, vol: 0.2 }),
+              tone({ f: 780, dur: 0.09, at: 0.06, vol: 0.2 })
+            ),
+            '스위치 끔': () => (
+              tone({ f: 780, dur: 0.07, vol: 0.2 }),
+              tone({ f: 520, dur: 0.09, at: 0.06, vol: 0.2 })
+            ),
+            '시트 열림': () => (
+              noise({ f: 400, f2: 1800, dur: 0.14, vol: 0.12, q: 2 }),
+              tone({ f: 440, dur: 0.1, at: 0.04, vol: 0.12 })
+            ),
+            '시트 닫힘': () => noise({ f: 1800, f2: 400, dur: 0.12, vol: 0.1, q: 2 }),
+            복사됨: () => (
+              tone({ f: 988, dur: 0.06, vol: 0.2 }),
+              tone({ f: 1319, dur: 0.1, at: 0.05, vol: 0.2 })
+            ),
+            '오류·거절': () => (
+              tone({ f: 180, dur: 0.12, type: 'square', vol: 0.14, lp: 600 }),
+              tone({ f: 150, dur: 0.16, at: 0.13, type: 'square', vol: 0.14, lp: 600 })
+            ),
+          },
+        },
+        {
+          title: '대기실',
+          cues: {
+            '누가 들어옴': () => (
+              tone({ f: 784, dur: 0.12, type: 'triangle', vol: 0.25 }),
+              tone({ f: 988, dur: 0.2, at: 0.09, type: 'triangle', vol: 0.25 })
+            ),
+            '누가 나감': () => (
+              tone({ f: 988, dur: 0.1, type: 'triangle', vol: 0.2 }),
+              tone({ f: 660, dur: 0.2, at: 0.09, type: 'triangle', vol: 0.2 })
+            ),
+            '준비 완료': () => (
+              tone({ f: 660, dur: 0.08, vol: 0.22 }),
+              tone({ f: 880, dur: 0.14, at: 0.07, vol: 0.22 })
+            ),
+            '봇 추가': () => (wood(0, 700), wood(0.08, 1000)),
+            '카운트다운 틱': () => tone({ f: 880, dur: 0.09, vol: 0.25 }),
+            '게임 시작': () => (
+              arp([523, 659, 784, 1047], 0.08),
+              tone({ f: 1047, dur: 0.5, at: 0.3, type: 'sine', vol: 0.18 })
+            ),
+          },
+        },
+        {
+          title: '차례와 시간 (모든 게임 공통)',
+          cues: {
+            '내 차례': () => (
+              tone({ f: 880, dur: 0.3, vol: 0.28 }),
+              tone({ f: 1175, dur: 0.45, at: 0.12, vol: 0.28 })
+            ),
+            '시간 임박 틱': () => wood(0, 1200),
+            '시간 초과': () => (
+              tone({ f: 440, f2: 200, dur: 0.35, type: 'sawtooth', vol: 0.16, lp: 900 }),
+              noise({ f: 300, dur: 0.2, filter: 'lowpass', vol: 0.12 })
+            ),
+            '자동 행동': () => (wood(0, 800), wood(0.1, 600)),
+            '연결 끊김': () => tone({ f: 500, f2: 250, dur: 0.3, vol: 0.18 }),
+            재접속: () => (
+              tone({ f: 400, dur: 0.1, vol: 0.2 }),
+              tone({ f: 600, dur: 0.16, at: 0.09, vol: 0.2 })
+            ),
+          },
+        },
+        {
+          title: '결과',
+          cues: {
+            승리: () => {
+              arp([523, 659, 784, 1047, 1319], 0.1, { vol: 0.3 });
+              tone({ f: 1047, dur: 0.9, at: 0.45, vol: 0.14 });
+              tone({ f: 1319, dur: 0.9, at: 0.45, vol: 0.12 });
+              tone({ f: 1568, dur: 0.9, at: 0.45, vol: 0.1 });
+            },
+            패배: () =>
+              [392, 349, 311, 262].forEach((f, i) =>
+                tone({ f, dur: 0.35, at: i * 0.2, type: 'triangle', vol: 0.24 }),
+              ),
+            무승부: () => (
+              tone({ f: 523, dur: 0.2, vol: 0.22, type: 'triangle' }),
+              tone({ f: 523, dur: 0.3, at: 0.22, vol: 0.22, type: 'triangle' })
+            ),
+            '점수 얻음': () => (
+              tone({ f: 1047, dur: 0.1, vol: 0.22 }),
+              tone({ f: 1568, dur: 0.18, at: 0.07, vol: 0.2 })
+            ),
+            탈락: () => tone({ f: 330, f2: 110, dur: 0.4, type: 'triangle', vol: 0.25 }),
+          },
+        },
+        {
+          title: '주사위 (거짓말쟁이 주사위·세 번 굴리기·요트)',
+          cues: {
+            '주사위 굴림': () => {
+              for (let i = 0; i < 7; i++) {
+                noise({
+                  f: 2200 + Math.random() * 1500,
+                  dur: 0.035,
+                  at: i * 0.07 + Math.random() * 0.03,
+                  vol: 0.22,
+                  q: 4,
+                });
+                tone({ f: 260 + Math.random() * 120, f2: 140, dur: 0.04, at: i * 0.07, vol: 0.12 });
+              }
+            },
+            '주사위 하나 멈춤': () => (
+              noise({ f: 2500, dur: 0.03, vol: 0.25, q: 4 }),
+              tone({ f: 220, f2: 120, dur: 0.07, vol: 0.2 })
+            ),
+            선언: () => (wood(0, 700), tone({ f: 523, dur: 0.12, at: 0.04, type: 'triangle', vol: 0.2 })),
+            '라이어!': () => (
+              tone({ f: 233, dur: 0.35, type: 'sawtooth', vol: 0.18, lp: 1200 }),
+              tone({ f: 220, dur: 0.35, type: 'sawtooth', vol: 0.18, lp: 1200 }),
+              tone({ f: 80, f2: 40, dur: 0.3, vol: 0.4 })
+            ),
+            공개: () => (
+              noise({ f: 300, f2: 3000, dur: 0.35, vol: 0.14, q: 1.5 }),
+              tone({ f: 1047, dur: 0.4, at: 0.3, vol: 0.2 })
+            ),
+            '주사위 잃음': () => (
+              tone({ f: 440, f2: 180, dur: 0.3, type: 'triangle', vol: 0.25 }),
+              noise({ f: 200, filter: 'lowpass', dur: 0.15, vol: 0.2 })
+            ),
+          },
+        },
+        {
+          title: '카드 (원카드·도둑잡기·하이로우·다우트)',
+          cues: {
+            '카드 냄': () => (
+              noise({ filter: 'highpass', f: 2500, dur: 0.07, vol: 0.2 }),
+              tone({ f: 180, dur: 0.05, at: 0.03, vol: 0.18 })
+            ),
+            '카드 뽑음': () => noise({ f: 1200, f2: 3500, dur: 0.1, vol: 0.18, q: 1.5 }),
+            '카드 뒤집음': () => (
+              noise({ f: 1500, f2: 3200, dur: 0.06, vol: 0.18 }),
+              noise({ f: 3200, f2: 1500, dur: 0.06, at: 0.07, vol: 0.18 })
+            ),
+            '카드 섞음': () => {
+              for (let i = 0; i < 6; i++) noise({ f: 1500 + i * 200, dur: 0.05, at: i * 0.05, vol: 0.14 });
+            },
+            '공격 카드': () => (
+              tone({ f: 220, f2: 130, dur: 0.25, type: 'sawtooth', vol: 0.15, lp: 900 }),
+              noise({ filter: 'highpass', f: 2000, dur: 0.08, vol: 0.2 })
+            ),
+            '원카드 외침': () => (
+              tone({ f: 784, dur: 0.1, type: 'square', vol: 0.12, lp: 2500 }),
+              tone({ f: 1047, dur: 0.22, at: 0.1, type: 'square', vol: 0.12, lp: 2500 })
+            ),
+            '짝 맞음': () => (
+              tone({ f: 880, dur: 0.08, vol: 0.22 }),
+              tone({ f: 1175, dur: 0.16, at: 0.07, vol: 0.22 })
+            ),
+          },
+        },
+        {
+          title: '보드 (오목·리버시·빙고)',
+          cues: {
+            '돌 놓음 (오목)': () => (
+              tone({ f: 330, f2: 170, dur: 0.09, vol: 0.4 }),
+              noise({ filter: 'lowpass', f: 1500, dur: 0.03, vol: 0.2 })
+            ),
+            '돌 뒤집힘 (리버시)': () => {
+              for (let i = 0; i < 3; i++)
+                (tone({ f: 600 + i * 90, f2: 400, dur: 0.05, at: i * 0.07, vol: 0.2 }),
+                  noise({ filter: 'highpass', f: 3000, dur: 0.02, at: i * 0.07, vol: 0.1 }));
+            },
+            '미리보기 이동': () => tone({ f: 1100, dur: 0.025, vol: 0.1 }),
+            '오목 완성': () => arp([659, 784, 988, 1319], 0.07, { vol: 0.26 }),
+            '빙고 숫자': () => (
+              tone({ f: 523, f2: 500, dur: 0.18, vol: 0.28 }),
+              tone({ f: 1046, dur: 0.1, vol: 0.08 })
+            ),
+            '빙고 줄 완성': () => arp([523, 659, 784, 1047, 1319, 1568], 0.06, { vol: 0.26 }),
+          },
+        },
+        {
+          title: '숫자·눈치 (업다운·숫자야구·홀로 작은 수·결투)',
+          cues: {
+            '숫자 입력': () => tone({ f: 740, dur: 0.04, vol: 0.18 }),
+            제출: () => (
+              tone({ f: 523, dur: 0.07, vol: 0.2 }),
+              tone({ f: 784, dur: 0.11, at: 0.06, vol: 0.2 })
+            ),
+            '힌트 (낮음)': () => tone({ f: 440, f2: 330, dur: 0.2, type: 'triangle', vol: 0.22 }),
+            '힌트 (높음)': () => tone({ f: 330, f2: 440, dur: 0.2, type: 'triangle', vol: 0.22 }),
+            정답: () => arp([784, 988, 1175, 1568], 0.07, { vol: 0.26 }),
+            '검 부딪힘 (결투)': () => (
+              noise({ filter: 'highpass', f: 4000, dur: 0.15, vol: 0.2, q: 6 }),
+              tone({ f: 2200, f2: 1800, dur: 0.2, vol: 0.14 }),
+              tone({ f: 3300, dur: 0.15, vol: 0.08 })
+            ),
+          },
+        },
+        {
+          title: '액션·모험 (풍선·폭탄·보물찾기·탑 쌓기·러너)',
+          cues: {
+            '풍선 부풀기': () => (
+              noise({ f: 700, f2: 1800, dur: 0.18, vol: 0.14, q: 3 }),
+              tone({ f: 300, f2: 520, dur: 0.18, vol: 0.12 })
+            ),
+            '풍선 터짐': () => (
+              noise({ filter: 'lowpass', f: 6000, f2: 400, dur: 0.18, vol: 0.45 }),
+              tone({ f: 120, f2: 50, dur: 0.18, vol: 0.4 })
+            ),
+            '폭탄 째깍': () => wood(0, 1000),
+            '폭탄 폭발': () => (
+              noise({ filter: 'lowpass', f: 3000, f2: 80, dur: 0.7, vol: 0.55, attack: 0.005 }),
+              tone({ f: 70, f2: 30, dur: 0.6, vol: 0.5 })
+            ),
+            '땅 팜': () => (
+              noise({ filter: 'lowpass', f: 700, dur: 0.12, vol: 0.28 }),
+              tone({ f: 120, f2: 70, dur: 0.1, vol: 0.2 })
+            ),
+            '보물 발견': () => (
+              tone({ f: 1319, dur: 0.07, type: 'square', vol: 0.1, lp: 3000 }),
+              tone({ f: 1760, dur: 0.22, at: 0.06, type: 'square', vol: 0.1, lp: 3000 }),
+              tone({ f: 2093, dur: 0.3, at: 0.1, vol: 0.08 })
+            ),
+            '블록 쌓임': () => (
+              tone({ f: 200, f2: 110, dur: 0.12, type: 'triangle', vol: 0.4 }),
+              noise({ filter: 'lowpass', f: 900, dur: 0.06, vol: 0.2 })
+            ),
+            '탑 무너짐': () => {
+              for (let i = 0; i < 6; i++)
+                (tone({ f: 220 - i * 20, f2: 90, dur: 0.14, at: i * 0.07, type: 'triangle', vol: 0.3 }),
+                  noise({ filter: 'lowpass', f: 1200, dur: 0.08, at: i * 0.07, vol: 0.2 }));
+            },
+            '점프 (러너)': () => tone({ f: 300, f2: 760, dur: 0.14, type: 'square', vol: 0.1, lp: 2000 }),
+            '착지 (러너)': () => (
+              tone({ f: 160, f2: 90, dur: 0.08, vol: 0.3 }),
+              noise({ filter: 'lowpass', f: 800, dur: 0.05, vol: 0.15 })
+            ),
+          },
+        },
+      ];
+
+      const root = document.getElementById('root');
+      for (const g of GROUPS) {
+        const sec = document.createElement('section');
+        const h2 = document.createElement('h2');
+        h2.textContent = g.title;
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        for (const [name, play] of Object.entries(g.cues)) {
+          const b = document.createElement('button');
+          b.textContent = name;
+          b.addEventListener('click', () => {
+            ensure();
+            play();
+          });
+          grid.append(b);
+        }
+        sec.append(h2, grid);
+        root.append(sec);
+      }
+    </script>
+  </body>
+</html>

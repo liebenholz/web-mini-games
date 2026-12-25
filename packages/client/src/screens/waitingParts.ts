@@ -1,3 +1,4 @@
+import { play } from '../sfx.js';
 import { h, svg, toast } from '../dom.js';
 import { icons } from '../icons.js';
 import { avatar } from './avatar.js';
@@ -61,6 +62,7 @@ export function roomCodeView(code: string): HTMLElement {
 export async function copy(text: string, done: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
+    play('copied');
     toast(done);
   } catch {
     toast(text);
