@@ -1,3 +1,4 @@
+import { play } from './sfx.js';
 import type { Room } from '@colyseus/sdk';
 import {
   GAME_ID,
@@ -130,7 +131,9 @@ export class Session extends RoomSession<RoomView, SessionSnapshot> {
   }
 
   /** 거절 알림은 화면이 onEvent로 받아 보여 준다 */
-  protected override onError(): void {}
+  protected override onError(): void {
+    play('error');
+  }
 
   protected onGameMessage(type: string, p: Record<string, unknown>): void {
     switch (type) {

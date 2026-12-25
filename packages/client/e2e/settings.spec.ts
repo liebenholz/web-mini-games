@@ -67,3 +67,17 @@ test.describe('기기가 동작 줄이기를 켠 경우', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
   });
 });
+
+test('설정: 효과음은 기본으로 켜져 있고, 끄면 저장되어 새로고침해도 유지된다', async ({ page }) => {
+  await page.goto('/');
+  await openSettings(page);
+  const sw = page.getByTestId('settings-sound');
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('wmg.sound'))).toBe('0');
+
+  await page.reload();
+  await openSettings(page);
+  await expect(page.getByTestId('settings-sound')).toHaveAttribute('aria-checked', 'false');
+});

@@ -1401,5 +1401,7 @@
   "settings.nicknameSaved": "Saved",
   "settings.nicknameNote": "This name is used from the next room you join.",
   "settings.motion": "Reduce motion",
-  "settings.motionNote": "Tones down animations. It follows your device setting at first."
+  "settings.motionNote": "Tones down animations. It follows your device setting at first.",
+  "settings.sound": "Sound effects",
+  "settings.soundNote": "Plays sounds for buttons and game events."
 }

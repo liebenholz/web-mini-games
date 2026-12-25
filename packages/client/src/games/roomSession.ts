@@ -4,6 +4,8 @@ import { watchReconnect } from '../errorReport.js';
 import { guestId } from '../identity.js';
 import { closeReason, describeError, JoinError, joinFailure } from '../joinErrors.js';
 import { sdk } from '../sdkClient.js';
+import { play } from '../sfx.js';
+import { cueForMessage, cuesForChange, tickDelays, type ViewLike } from '../sfxWatch.js';
 
 /**
  * 게임 공통 방 연결 (ADR 0003). 만들기·입장·빠른 매칭, 입장 확인(welcome), 구독, 재접속 상태,
@@ -76,6 +78,7 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
   #listeners = new Set<(s: S) => void>();
   #closed = new Set<(reason: string | null) => void>();
   #snapshot: S;
+  #tickTimers: number[] = [];
 
   /**
    * @param readView 공유 상태(schema)를 화면용 값으로 바꾼다
@@ -103,6 +106,7 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
     room.onReconnect(() => this.update({ connection: 'online' } as Partial<S>));
     room.onLeave((code) => {
       const reason = closeReason(code);
+      this.#clearTicks();
       for (const fn of [...this.#closed]) fn(reason);
     });
   }
@@ -117,6 +121,7 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
 
   /** 서버가 요청을 거절했다. 기본은 알림을 띄운다 */
   protected onError(payload: Record<string, unknown>): void {
+    play('error');
     toast(describeError(String(payload.code)));
   }
 
@@ -145,6 +150,7 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
   }
 
   async leave(): Promise<void> {
+    this.#clearTicks();
     await this.room.leave(true).catch(() => undefined);
   }
 
@@ -168,11 +174,36 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
   }
 
   protected update(patch: Partial<S>): void {
+    const before = this.#snapshot;
     this.#snapshot = { ...this.#snapshot, ...patch };
+    this.#sound(before, this.#snapshot);
     for (const fn of [...this.#listeners]) fn(this.#snapshot);
   }
 
+  /** 상태가 바뀐 만큼 효과음을 낸다 (sfxWatch). 소리는 화면 그리기와 무관하다 */
+  #sound(before: S, after: S): void {
+    if (after.connection !== before.connection)
+      play(after.connection === 'online' ? 'reconnect' : 'disconnect');
+    if (after.view === before.view) return;
+    const ctx = { me: after.me, roomType: this.room.name, role: after.role };
+    for (const cue of cuesForChange(before.view as ViewLike, after.view as ViewLike, ctx)) play(cue);
+    this.#clearTicks();
+    const v = after.view as unknown as { currentTurn?: string; deadline?: number; phase?: string };
+    if (v.currentTurn === after.me && after.role === 'player' && v.phase === 'PLAYING' && v.deadline) {
+      for (const ms of tickDelays(v.deadline, this.serverNow())) {
+        this.#tickTimers.push(window.setTimeout(() => play('tick'), ms));
+      }
+    }
+  }
+
+  #clearTicks(): void {
+    for (const id of this.#tickTimers) window.clearTimeout(id);
+    this.#tickTimers = [];
+  }
+
   #onMessage(type: string, p: Record<string, unknown>): void {
+    const cue = cueForMessage(type);
+    if (cue) play(cue);
     switch (type) {
       case 'welcome':
         this.update({

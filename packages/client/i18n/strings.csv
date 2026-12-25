@@ -1402,3 +1402,5 @@ settings.nicknameSaved,설정 시트 > 닉네임 저장 완료 안내,한 줄,,2
 settings.nicknameNote,설정 시트 > 닉네임 안내,한 줄. 이미 들어간 방의 이름은 안 바뀐다는 뜻,,40,다음에 들어가는 방부터 이 이름을 써요.,This name is used from the next room you join.,次に入る部屋からこの名前を使います。,从下次进入的房间起使用这个名字。,draft,draft,draft,src/screens/settingsSheet.ts:1
 settings.motion,설정 시트 > 움직임 줄이기 스위치 이름,짧게,,12,움직임 줄이기,Reduce motion,動きを減らす,减少动态效果,draft,draft,draft,src/screens/settingsSheet.ts:1
 settings.motionNote,설정 시트 > 움직임 줄이기 설명,한 줄. 처음에는 기기 설정을 따른다,,40,화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요.,Tones down animations. It follows your device setting at first.,画面のアニメーションを減らします。最初は端末の設定に従います。,减少屏幕中的动画效果。默认跟随设备设置。,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.sound,설정 시트 > 효과음 스위치 이름,짧게,,12,효과음,Sound effects,効果音,音效,draft,draft,draft,src/screens/settingsSheet.ts:1
+settings.soundNote,설정 시트 > 효과음 설명,한 줄. 기본은 켜짐,,40,버튼과 게임 진행에 맞춰 소리가 나요.,Plays sounds for buttons and game events.,ボタンやゲームの進行に合わせて音が鳴ります。,按钮和游戏进程会有对应的声音。,draft,draft,draft,src/screens/settingsSheet.ts:1
