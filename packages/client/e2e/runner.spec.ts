@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** 터치 대상 최소 44px. 화면 배율 때문에 43.99998처럼 나오는 소수점 오차를 허용한다 */
+const MIN_TAP = 43.5;
+
 /** 장애물 달리기 방을 만들고 봇과 시작한다 (E2E 서버는 시간 배율 0.05: 제한 60초 = 3초, 카운트다운 150ms) */
 async function startVsBots(page: Page, maxPlayers = '3') {
   await page.addInitScript(() => localStorage.setItem('wmg.nickname', '달리기테스터'));
@@ -60,7 +63,7 @@ test('RA-14: 360px에서 달리기 화면, 진행 막대, 점프 버튼이 보�
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // 점프 버튼의 터치 영역은 44px 이상
   const box = await jump.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TAP);
   // 점프를 누르지 않으면 첫 장애물에서 끝난다. 끝나면 안내가 나온다
   // 끝남 안내는 모든 사람이 끝날 때까지만 보인다. 느린 환경에서는 그 사이에 결과로 넘어갈 수 있어 둘 중 하나를 기다린다
   // ch-end는 숨겨진 채로 DOM에 남아 있고 둘이 동시에 있을 수도 있어, 보이는 것만 골라 첫 번째를 본다 (엄격 모드 위반·숨은 요소 대기 방지)

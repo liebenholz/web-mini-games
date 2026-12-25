@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** 터치 대상 최소 44px. 화면 배율 때문에 43.99998처럼 나오는 소수점 오차를 허용한다 */
+const MIN_TAP = 43.5;
+
 async function setNickname(page: Page, name: string) {
   await page.locator('#nickname').fill(name);
 }
@@ -59,8 +62,8 @@ test('M4·Phase 2 M1: 메인에서 게임을 골라 사람 1명 + 봇 2명으로
     .evaluateAll((els) =>
       els.map((e) => e.getBoundingClientRect().toJSON() as { width: number; height: number }),
     )) {
-    expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(MIN_TAP);
+    expect(box.height).toBeGreaterThanOrEqual(MIN_TAP);
   }
 
   // E2E는 시간 배율 때문에 공개가 150ms 정도로 짧다. 기다리기 시작하기 전에 지나가 버릴 수 있으므로

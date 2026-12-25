@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** 터치 대상 최소 44px. 화면 배율 때문에 43.99998처럼 나오는 소수점 오차를 허용한다 */
+const MIN_TAP = 43.5;
+
 /** 탑 쌓기 방을 만들고 봇과 시작한다 (E2E 서버는 시간 배율 0.05: 제한 60초 = 3초, 카운트다운 150ms) */
 async function startVsBots(page: Page, maxPlayers = '3') {
   await page.addInitScript(() => localStorage.setItem('wmg.nickname', '쌓기테스터'));
@@ -59,7 +62,7 @@ test('TA-12: 360px에서 탑 화면, 진행 막대, 놓기 버튼이 보이고, 
   await expect(page.getByTestId('ch-bars').locator('.ch-bar')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const box = await action.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TAP);
   // 첫 블록을 놓은 뒤 계속 연타하면 어긋나 빗나가서 끝난다 (놓기 연타)
   for (let i = 0; i < 40; i += 1) {
     await page.keyboard.press('Space');
