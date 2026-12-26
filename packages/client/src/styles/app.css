@@ -7755,3 +7755,13 @@ html[data-motion='reduce'] .du-ray {
     max-width: 720px;
   }
 }
+
+/* PC 큰 화면: 오목·리버시 판이 560px에 갇혀 작아 보였다(빙고는 한 열 폭 720px 상한으로 이미 커졌다). 화면 높이가 허락하는 만큼 키운다 */
+@media (min-width: 900px) {
+  .gomoku-board {
+    width: min(700px, calc(100svh - 120px));
+  }
+  .rv-board {
+    width: min(680px, calc(100svh - 150px));
+  }
+}
