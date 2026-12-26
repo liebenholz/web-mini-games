@@ -3157,7 +3157,7 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
 .ud-hit .title {
   font-size: 1.5rem;
   font-weight: 800;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
 }
 
 .ud-hit .sub {
@@ -5214,14 +5214,14 @@ html[data-motion='reduce'] .yt-die.rolling {
   background: var(--bg);
   border: 2px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: 14px;
+  padding: var(--space-4);
   text-align: center;
 }
 
 .yt-hit .t {
   font-size: 1.5rem;
   font-weight: 800;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
 }
 
 .yt-hit .s {
