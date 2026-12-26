@@ -4886,8 +4886,10 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 .yt-p {
   position: relative;
   display: flex;
+  /* 좁은 칸에서 태그·개수가 이름을 누르지 않게 다음 줄로 내린다 */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -4908,7 +4910,10 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
+  /* 이름 칸이 이만큼은 보장되고, 모자라면 뒤의 태그가 줄을 바꾼다 */
+  flex: 1 1 4.5em;
+  min-width: 4.5em;
+  max-width: 100%;
 }
 
 .yt-p .tot {
@@ -6493,9 +6498,10 @@ html[data-motion='reduce'] .th-cell.treasure {
 
 .tr-oc .st {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 영어 "Total 22 · confirmed" 같은 상태가 말줄임되지 않게 두 줄까지 접는다 */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .tr-oc.done {
