@@ -2953,7 +2953,7 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
 .ud-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
   margin-top: 6px;
 }
@@ -3121,7 +3121,7 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
 }
 
 .ud-auto {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--p5-fg);
   background: var(--p5-bg);
   border-radius: var(--radius-pill);
@@ -3473,7 +3473,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   grid-template-columns: repeat(9, 1fr);
   gap: 3px;
   margin-bottom: 3px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
   text-align: center;
   font-weight: 600;
@@ -3489,7 +3489,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   background: var(--surface-2);
   display: grid;
   place-items: center;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
   font-weight: 700;
   cursor: pointer;
@@ -3652,7 +3652,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 }
 
 .th-rank .tag {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   background: var(--danger);
   color: #fff;
@@ -3842,7 +3842,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 
 .oc-tag {
   flex: none;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   border-radius: var(--radius-pill);
   padding: 1px 6px;
 }
@@ -5113,7 +5113,7 @@ html[data-motion='reduce'] .yt-die.rolling {
 
 .yt-sheet thead th {
   height: 30px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
   font-weight: 700;
   overflow: hidden;
@@ -5266,7 +5266,7 @@ html[data-motion='reduce'] .yt-die.rolling {
 }
 
 .yt-rank .tag {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   background: var(--accent);
   color: #fff;
@@ -5357,7 +5357,7 @@ html[data-motion='reduce'] .yt-die.rolling {
   padding: 0;
   color: var(--accent);
   font-weight: 800;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 .tf-back span {
   position: absolute;
@@ -5438,7 +5438,7 @@ html[data-motion='reduce'] .yt-die.rolling {
   flex: none;
 }
 .tf-out {
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   background: var(--p2-bg);
   color: var(--p2-fg);
@@ -5509,7 +5509,7 @@ html[data-motion='reduce'] .yt-die.rolling {
   --w: 26px;
 }
 .tf-final .row .tag {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   border-radius: 999px;
   padding: 1px 8px;
@@ -5842,7 +5842,7 @@ button.bg-c {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--ink-2);
   flex: none;
@@ -6123,7 +6123,7 @@ html[data-motion='reduce'] .th-cell.treasure {
 }
 .tf-badge {
   display: inline-block;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   border-radius: 999px;
   padding: 1px 7px;
@@ -6303,7 +6303,7 @@ html[data-motion='reduce'] .th-cell.treasure {
 .ch-bar .nm em {
   margin-left: 4px;
   font-style: normal;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ink-3);
 }
@@ -6909,7 +6909,7 @@ html[data-motion='reduce'] .tr-die {
 }
 
 .lu-hrow .tag {
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 
@@ -7017,7 +7017,7 @@ html[data-motion='reduce'] .tr-die {
 
 .hl-st small {
   display: block;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
 }
 
@@ -7153,7 +7153,7 @@ html[data-motion='reduce'] .tr-die {
 }
 
 .hl-btns .btn small {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-3);
 }
@@ -7362,7 +7362,7 @@ html[data-motion='reduce'] .du-ray {
 .du-pad .mid {
   display: grid;
   place-items: center;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
 }
 
