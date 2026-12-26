@@ -40,7 +40,7 @@ input {
 }
 
 #app {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
@@ -696,7 +696,7 @@ p {
  * 화면 높이만큼의 칸 안에서 위쪽만 스크롤되게 바꿨다 (막대 아래에는 내용이 없다).
  */
 .dock-shell {
-  height: 100dvh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -744,7 +744,7 @@ p {
 
 /* ───── 게임 화면 ───── */
 .game {
-  height: 100dvh;
+  height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   max-width: 1040px;
@@ -994,7 +994,7 @@ p {
 
 .sheet {
   width: min(420px, 100%);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100svh - 32px);
   overflow-y: auto;
   background: var(--bg);
   border-radius: var(--radius-lg);
@@ -1262,7 +1262,7 @@ html[data-motion='reduce'] *::after {
 
 .recall-sheet {
   width: min(520px, 100%);
-  max-height: 80dvh;
+  max-height: 80svh;
   overflow-y: auto;
   background: var(--bg);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -1307,7 +1307,7 @@ body.sheet-open {
 /* 제목과 확인 버튼은 고정, 본문만 위아래로 스크롤 */
 .rules-sheet {
   width: min(520px, 100%);
-  height: min(88dvh, 760px);
+  height: min(88svh, 760px);
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -1318,7 +1318,7 @@ body.sheet-open {
 
 .rules-sheet.sheet-fit {
   height: auto;
-  max-height: min(88dvh, 760px);
+  max-height: min(88svh, 760px);
 }
 
 .sheet-grabber {
@@ -2016,7 +2016,7 @@ button.game-main:focus-visible,
 
 /* ───── 오목 대국 ───── */
 .gomoku {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -2145,7 +2145,7 @@ button.game-main:focus-visible,
 }
 
 .gomoku-board {
-  width: min(100%, 560px, calc(100dvh - 300px));
+  width: min(100%, 560px, calc(100svh - 300px));
   min-width: 280px;
   aspect-ratio: 1;
   height: auto;
@@ -2445,7 +2445,7 @@ button.game-main:focus-visible,
     display: block;
   }
   .gomoku-board {
-    width: min(560px, calc(100dvh - 120px));
+    width: min(560px, calc(100svh - 120px));
   }
   .gomoku-side .gomoku-result {
     position: static;
@@ -2478,7 +2478,7 @@ button.game-main:focus-visible,
 }
 
 .rv-board {
-  width: min(100%, 560px, calc(100dvh - 260px));
+  width: min(100%, 560px, calc(100svh - 260px));
   min-width: 280px;
   aspect-ratio: 1;
   height: auto;
@@ -2664,7 +2664,7 @@ button.game-main:focus-visible,
 
 @media (min-width: 860px) {
   .rv-board {
-    width: min(560px, calc(100dvh - 120px));
+    width: min(560px, calc(100svh - 120px));
   }
 }
 
@@ -2676,7 +2676,7 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
 
 /* ───── 업다운 숫자폭탄 (updown-bomb.md 8장, 시안 2026-11-27). 파티 게임 공통 결과 화면(9장)도 여기 ───── */
 .ud {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -3777,7 +3777,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 }
 
 .oc {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -4230,7 +4230,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 
 /* ───── 숫자야구 (bulls-and-cows.md 8장, 시안) ───── */
 .bc {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -4449,7 +4449,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 .bc-log {
   flex: 1;
   min-height: 120px;
-  max-height: 40dvh;
+  max-height: 40svh;
   overflow-y: auto;
   list-style: none;
   margin: var(--space-2) 0 0;
@@ -5183,7 +5183,16 @@ html[data-motion='reduce'] .yt-die.rolling {
   bottom: 0;
   margin: 0 -12px -14px;
   padding: 10px 12px 12px;
-  background: linear-gradient(to top, var(--surface) 78%, transparent);
+  /* 직선 페이드는 띠가 보인다: 중간 정지점으로 완만하게. 투명은 같은 색의 alpha 0으로 (Safari 회색 띠 방지) */
+  background: linear-gradient(
+    to top,
+    var(--surface) 78%,
+    color-mix(in srgb, var(--surface) 92%, transparent) 84%,
+    color-mix(in srgb, var(--surface) 70%, transparent) 89%,
+    color-mix(in srgb, var(--surface) 40%, transparent) 94%,
+    color-mix(in srgb, var(--surface) 14%, transparent) 98%,
+    color-mix(in srgb, var(--surface) 0%, transparent) 100%
+  );
 }
 
 .yt-wait {
@@ -6171,7 +6180,7 @@ html[data-motion='reduce'] .th-cell.treasure {
 }
 
 .ch {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
