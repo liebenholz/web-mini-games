@@ -33,6 +33,7 @@
   /* 준비 완료, 선언 성공 */
   --success: #11795f;
   --success-soft: #dcf4ea;
+  --success-ink: #ffffff;
 
   /* 좌석 아바타 파스텔 (배경 / 글자) */
   --p1-bg: #ebe5ff;
@@ -53,6 +54,17 @@
   --rv-board-edge: #24614a;
   --rv-line: #1e5340;
   --rv-flip-mark: #ffd666;
+
+  /* 강조색 위 연한 줄·경고 안내·판 위 하얀 말(카드·돌)처럼 의미별로 이름을 붙인 색 */
+  --accent-mid: #d8ccff;
+  --warn: #f5a524;
+  --warn-soft: #fff6e0;
+  --warn-ink: #8a5a00;
+  --paper: #ffffff;
+
+  /* 오목 판 */
+  --gm-wood: #f3dca8;
+  --gm-line: #8a6a35;
 
   --focus: #6a4df4;
 

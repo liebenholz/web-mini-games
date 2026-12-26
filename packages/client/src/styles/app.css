@@ -2096,7 +2096,7 @@ button.game-main:focus-visible,
 }
 
 .stone-dot.white {
-  background: #fff;
+  background: var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
@@ -2163,25 +2163,25 @@ button.game-main:focus-visible,
 }
 
 .gomoku-board .wood {
-  fill: #f3dca8;
+  fill: var(--gm-wood);
 }
 
 .gomoku-board .grid-lines line {
-  stroke: #8a6a35;
+  stroke: var(--gm-line);
   stroke-width: 0.35;
 }
 
 .gomoku-board .star {
-  fill: #8a6a35;
+  fill: var(--gm-line);
 }
 
 .gomoku-board .stone.black {
-  fill: #1d1b2c;
+  fill: var(--ink);
 }
 
 .gomoku-board .stone.white {
-  fill: #fff;
-  stroke: #1d1b2c;
+  fill: var(--paper);
+  stroke: var(--ink);
   stroke-width: 0.5;
 }
 
@@ -2206,12 +2206,12 @@ button.game-main:focus-visible,
 }
 
 .gomoku-board .ghost.black {
-  fill: #1d1b2c;
+  fill: var(--ink);
 }
 
 .gomoku-board .ghost.white {
-  fill: #fff;
-  stroke: #1d1b2c;
+  fill: var(--paper);
+  stroke: var(--ink);
   stroke-width: 0.5;
 }
 
@@ -2529,7 +2529,7 @@ button.game-main:focus-visible,
 .rv-board .stone.white,
 .rv-board .ghost.white,
 .rv-board .legal.white {
-  fill: #fff;
+  fill: var(--paper);
 }
 
 .rv-board .stone.white {
@@ -2554,7 +2554,7 @@ button.game-main:focus-visible,
 @keyframes rv-flip-to-black {
   0%,
   49% {
-    fill: #fff;
+    fill: var(--paper);
   }
   0% {
     transform: scaleX(1);
@@ -2578,11 +2578,11 @@ button.game-main:focus-visible,
     transform: scaleX(1);
   }
   50% {
-    fill: #fff;
+    fill: var(--paper);
     transform: scaleX(0.05);
   }
   100% {
-    fill: #fff;
+    fill: var(--paper);
     transform: scaleX(1);
   }
 }
@@ -2622,7 +2622,7 @@ button.game-main:focus-visible,
 }
 
 .rv-board .cursor {
-  fill: #fff;
+  fill: var(--paper);
   opacity: 0.12;
   pointer-events: none;
 }
@@ -3117,7 +3117,7 @@ html[data-motion='reduce'] .rv-board .stone.flip-to-white {
 
 .ud-row .res.bomb {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 
 .ud-auto {
@@ -3512,7 +3512,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
 
 .th-cell.locked {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .th-cell.treasure {
@@ -3554,7 +3554,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   height: 14px;
   border-radius: 50%;
   background: var(--success);
-  color: #fff;
+  color: var(--success-ink);
   display: grid;
   place-items: center;
   font-size: 0.625rem;
@@ -3655,7 +3655,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   font-size: 0.75rem;
   font-weight: 800;
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
   border-radius: var(--radius-pill);
   padding: 1px 8px;
 }
@@ -5021,7 +5021,7 @@ html[data-motion='reduce'] .bl-air .bl-svg {
   font-size: 0.625rem;
   font-weight: 800;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-radius: 999px;
   padding: 1px 7px;
   white-space: nowrap;
@@ -5167,7 +5167,7 @@ html[data-motion='reduce'] .yt-die.rolling {
 
 .yt-sheet td button.sel {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-radius: 6px;
 }
 
@@ -5274,7 +5274,7 @@ html[data-motion='reduce'] .yt-die.rolling {
   font-size: 0.75rem;
   font-weight: 800;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -5526,7 +5526,7 @@ html[data-motion='reduce'] .yt-die.rolling {
 }
 .tf-final .row.lose .tag {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 .tf-sum {
   text-align: center;
@@ -5616,7 +5616,7 @@ html[data-motion='reduce'] .yt-die.rolling {
 .btn-danger {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 .db-hand-wrap {
   background: var(--bg);
@@ -6009,7 +6009,7 @@ html[data-motion='reduce'] .bg-n {
   border-width: 2px;
 }
 .th-cell.treasure {
-  box-shadow: 0 0 0 3px #f5a524;
+  box-shadow: 0 0 0 3px var(--warn);
   z-index: 1;
   animation: th-glow 1.2s ease-in-out infinite alternate;
 }
@@ -6035,7 +6035,7 @@ html[data-motion='reduce'] .bg-n {
 }
 @keyframes th-glow {
   from {
-    box-shadow: 0 0 0 3px #f5a524;
+    box-shadow: 0 0 0 3px var(--warn);
   }
   to {
     box-shadow: 0 0 0 5px rgba(245, 165, 36, 0.35);
@@ -6540,7 +6540,7 @@ html[data-motion='reduce'] .th-cell.treasure {
   aspect-ratio: 1;
   padding: 0;
   border-radius: 13px;
-  background: #fff;
+  background: var(--paper);
   border: 2px solid var(--line-strong);
   display: grid;
   place-items: center;
@@ -6658,7 +6658,7 @@ html[data-motion='reduce'] .th-cell.treasure {
 }
 
 .tr-note.danger {
-  background: var(--danger-soft, #fff4f5);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -6831,7 +6831,7 @@ html[data-motion='reduce'] .tr-die {
   padding: 0;
   border-radius: 12px;
   border: 2px solid var(--line-strong);
-  background: #fff;
+  background: var(--paper);
   font-size: 1.125rem;
   font-weight: 800;
   color: var(--ink);
@@ -6859,7 +6859,7 @@ html[data-motion='reduce'] .tr-die {
 .lu-num.lock {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   opacity: 1;
 }
 
@@ -6968,8 +6968,8 @@ html[data-motion='reduce'] .tr-die {
 }
 
 .lu-note.sd {
-  background: #fff6e0;
-  color: #8a5a00;
+  background: var(--warn-soft);
+  color: var(--warn-ink);
 }
 
 /* ───── 높낮이 맞히기 (highlow.md 7장, 시안 2026-12-06). 막대(ch-bar)·결과(ch-res)는 챌린지 공통을 같이 쓴다 ───── */
@@ -7049,7 +7049,7 @@ html[data-motion='reduce'] .tr-die {
   width: 64px;
   height: 92px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--paper);
   border: 2px solid var(--line-strong);
   display: grid;
   place-items: center;
@@ -7097,8 +7097,8 @@ html[data-motion='reduce'] .tr-die {
     45deg,
     var(--accent-soft),
     var(--accent-soft) 6px,
-    #fff 6px,
-    #fff 12px
+    var(--paper) 6px,
+    var(--paper) 12px
   );
   border-color: var(--accent);
   color: var(--accent);
@@ -7150,7 +7150,7 @@ html[data-motion='reduce'] .tr-die {
   font-size: 1.125rem;
   font-weight: 800;
   border: 2px solid var(--line-strong);
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   display: grid;
   gap: 0;
@@ -7268,7 +7268,7 @@ html[data-motion='reduce'] .hl-card.flip {
 }
 
 .du-cell.line::before {
-  background: #d8ccff;
+  background: var(--accent-mid);
 }
 
 .du-cell:focus-visible {
@@ -7323,7 +7323,7 @@ html[data-motion='reduce'] .hl-card.flip {
   height: 14px;
   border-radius: 50%;
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
   font-style: normal;
   font-size: 0.5625rem;
   font-weight: 900;
@@ -7400,7 +7400,7 @@ html[data-motion='reduce'] .du-ray {
 }
 
 .lu-note.bad {
-  background: #fff0f2;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -7469,12 +7469,12 @@ html[data-motion='reduce'] .du-ray {
 
 .th-pt.locked {
   background: var(--accent);
-  border-color: #fff;
+  border-color: var(--paper);
   box-shadow: 0 0 0 3px var(--accent);
 }
 
 .th-pt.locked::after {
-  background: #fff;
+  background: var(--paper);
 }
 
 .th-pt.cursor {
@@ -7565,7 +7565,7 @@ html[data-motion='reduce'] .du-ray {
   height: 26px;
   margin: -13px 0 0 -13px;
   font-size: 0.6875rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--paper);
 }
 
 .th-free .avatar.fdot.near {
@@ -7650,7 +7650,7 @@ html[data-motion='reduce'] .du-ray {
   z-index: 3;
   transform: translate(-50%, -150%);
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 4px 8px;
