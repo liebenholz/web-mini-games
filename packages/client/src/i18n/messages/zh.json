@@ -1403,5 +1403,6 @@
   "settings.motion": "减少动态效果",
   "settings.motionNote": "减少屏幕中的动画效果。默认跟随设备设置。",
   "settings.sound": "音效",
-  "settings.soundNote": "按钮和游戏进程会有对应的声音。"
+  "settings.soundNote": "按钮和游戏进程会有对应的声音。",
+  "party.timeLow": "还剩5秒！"
 }

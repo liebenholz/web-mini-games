@@ -1,6 +1,7 @@
 import type { Room } from '@colyseus/sdk';
 import { toast } from '../dom.js';
 import { watchReconnect } from '../errorReport.js';
+import { t } from '../i18n/t.js';
 import { guestId } from '../identity.js';
 import { closeReason, describeError, JoinError, joinFailure } from '../joinErrors.js';
 import { sdk } from '../sdkClient.js';
@@ -190,9 +191,16 @@ export abstract class RoomSession<V extends { readonly roomCode: string }, S ext
     this.#clearTicks();
     const v = after.view as unknown as { currentTurn?: string; deadline?: number; phase?: string };
     if (v.currentTurn === after.me && after.role === 'player' && v.phase === 'PLAYING' && v.deadline) {
-      for (const ms of tickDelays(v.deadline, this.serverNow())) {
-        this.#tickTimers.push(window.setTimeout(() => play('tick'), ms));
-      }
+      const delays = tickDelays(v.deadline, this.serverNow());
+      delays.forEach((ms, i) => {
+        this.#tickTimers.push(
+          window.setTimeout(() => {
+            play('tick');
+            // 색과 소리만으로는 긴박함이 안 전해진다: 5초 남은 순간 한 번 글로도 알린다
+            if (i === 0 && delays.length === 5) toast(t('party.timeLow'));
+          }, ms),
+        );
+      });
     }
   }
 

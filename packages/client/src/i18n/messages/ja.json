@@ -1403,5 +1403,6 @@
   "settings.motion": "動きを減らす",
   "settings.motionNote": "画面のアニメーションを減らします。最初は端末の設定に従います。",
   "settings.sound": "効果音",
-  "settings.soundNote": "ボタンやゲームの進行に合わせて音が鳴ります。"
+  "settings.soundNote": "ボタンやゲームの進行に合わせて音が鳴ります。",
+  "party.timeLow": "残り5秒です！"
 }
