@@ -1,6 +1,7 @@
 import { runner } from '@wmg/rules';
 import type { ChallengeAdapter, ChallengeFrame, ChallengeRun, Tokens } from '../challenge/game.js';
 import { t } from '../../i18n/t.js';
+import { play } from '../../sfx.js';
 
 /** 논리 크기 (360 × 190). 지면 높이와 캐릭터 몸통 높이 */
 const W = 360;
@@ -181,7 +182,14 @@ class RunnerRun implements ChallengeRun {
   }
 
   step(pressed: boolean): void {
-    this.#sim.step(pressed);
+    const sim = this.#sim;
+    const airBefore = sim.height > 0;
+    const crashedBefore = sim.crashed;
+    sim.step(pressed);
+    // 땅을 떠난 틱엔 점프, 내려앉은 틱엔 착지, 부딪힌 틱엔 무너지는 소리
+    if (!crashedBefore && sim.crashed) play('collapse');
+    else if (!airBefore && sim.height > 0) play('jump');
+    else if (airBefore && sim.height <= 0) play('land');
   }
 
   score(): number {
