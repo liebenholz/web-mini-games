@@ -1403,5 +1403,6 @@
   "settings.motion": "Reduce motion",
   "settings.motionNote": "Tones down animations. It follows your device setting at first.",
   "settings.sound": "Sound effects",
-  "settings.soundNote": "Plays sounds for buttons and game events."
+  "settings.soundNote": "Plays sounds for buttons and game events.",
+  "party.timeLow": "5 seconds left!"
 }

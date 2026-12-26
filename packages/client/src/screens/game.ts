@@ -206,6 +206,7 @@ export function mountGame(root: HTMLElement, session: Session, onExit: () => voi
       if (urgent && s.view.currentTurn === s.me && vibratedTurn !== s.view.turnId) {
         vibratedTurn = s.view.turnId;
         navigator.vibrate?.(180);
+        toast(t('party.timeLow'));
       }
     } else {
       timerBar.style.transform = 'scaleX(0)';

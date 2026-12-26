@@ -1404,3 +1404,4 @@ settings.motion,설정 시트 > 움직임 줄이기 스위치 이름,짧게,,12,
 settings.motionNote,설정 시트 > 움직임 줄이기 설명,한 줄. 처음에는 기기 설정을 따른다,,40,화면의 움직이는 효과를 줄여요. 처음에는 기기 설정을 따라요.,Tones down animations. It follows your device setting at first.,画面のアニメーションを減らします。最初は端末の設定に従います。,减少屏幕中的动画效果。默认跟随设备设置。,draft,draft,draft,src/screens/settingsSheet.ts:1
 settings.sound,설정 시트 > 효과음 스위치 이름,짧게,,12,효과음,Sound effects,効果音,音效,draft,draft,draft,src/screens/settingsSheet.ts:1
 settings.soundNote,설정 시트 > 효과음 설명,한 줄. 기본은 켜짐,,40,버튼과 게임 진행에 맞춰 소리가 나요.,Plays sounds for buttons and game events.,ボタンやゲームの進行に合わせて音が鳴ります。,按钮和游戏进程会有对应的声音。,draft,draft,draft,src/screens/settingsSheet.ts:1
+party.timeLow,게임 공통 > 내 차례 5초 남았을 때 알림,짧게. 토스트로 잠깐 보인다,,16,5초 남았어요!,5 seconds left!,残り5秒です！,还剩5秒！,draft,draft,draft,
