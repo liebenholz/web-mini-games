@@ -1285,7 +1285,7 @@
   "catalog.liars-dice.lead": "Look only at your own dice and call how many are on the table. Think it's a lie? Call \"Liar!\"",
   "catalog.liars-dice.players": "2–6 players",
   "catalog.liars-dice.minutes": "5–10 min",
-  "catalog.liars-dice.aliases": "liars dice|perudo|dudo|cachito|pirate dice|liar",
+  "catalog.liars-dice.aliases": "liars dice|dudo|cachito|pirate dice|liar",
   "catalog.gomoku.name": "Gomoku",
   "catalog.gomoku.tagline": "First to connect five wins",
   "catalog.gomoku.lead": "Connect five in a row—horizontal, vertical, or diagonal.",

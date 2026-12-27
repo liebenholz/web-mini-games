@@ -17,7 +17,7 @@
 1-이름,catalog.highlow.name,높낮이 맞히기,Higher or Lower,임시 이름(한국어 이름도 미확정): 현지에서 자연스러운 게임 이름이면 바꿔 주세요,,
 1-이름,catalog.runner.name,장애물 달리기,Obstacle Runner,출처 미확인: 현지에서 실제로 쓰는 이름인지 확인해 주세요,,
 1-이름,catalog.tower.name,탑 쌓기,Tower Stack,출처 미확인: 현지에서 실제로 쓰는 이름인지 확인해 주세요,,
-2-별칭,catalog.liars-dice.aliases,라이어 다이스|라이어|라이어 게임|liars dice,liars dice|perudo|dudo|cachito|pirate dice|liar,출처 확인됨(확인),,
+2-별칭,catalog.liars-dice.aliases,라이어 다이스|라이어|라이어 게임|liars dice,liars dice|dudo|cachito|pirate dice|liar,출처 확인됨(확인),,
 2-별칭,catalog.gomoku.aliases,오목|五目|gomoku|five in a row,gomoku|five in a row|connect five,출처 미확인: 현지에서 실제로 쓰는 이름인지 확인해 주세요,,
 2-별칭,catalog.one-card.aliases,원 카드|onecard|one card,onecard|one card,출처 미확인: 현지에서 실제로 쓰는 이름인지 확인해 주세요,,
 2-별칭,catalog.bulls-and-cows.aliases,야구 게임|숫자 야구|bulls and cows|불스 앤 카우스,bulls and cows|numbers game,출처 확인됨(zh만 확인),,
