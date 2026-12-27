@@ -52,9 +52,10 @@ export function seatPoints(count: number, g: TableGeometry): SeatPoint[] {
     top: g.cy - g.ry,
     upperLeft: g.cy - g.ry * 0.62,
     upperRight: g.cy - g.ry * 0.62,
-    // 공개 때 위쪽 좌석의 주사위 줄과 아래 좌석 아바타 사이에 여유를 둔다
-    lowerLeft: g.cy + g.ry * 0.24,
-    lowerRight: g.cy + g.ry * 0.24,
+    // 공개 때 위쪽 좌석의 주사위 줄(이름 아래 약 36px)과 아래 좌석 아바타(이름 위 약 45px)가
+    // 겹치지 않게 두 줄 사이를 벌린다. 좌우 세로줄이라 가운데 선언 카드와는 가로로 떨어져 있다
+    lowerLeft: g.cy + g.ry * 0.4,
+    lowerRight: g.cy + g.ry * 0.4,
   };
   return slots.map((slot) => ({ slot, x: x[slot], y: y[slot] }));
 }
