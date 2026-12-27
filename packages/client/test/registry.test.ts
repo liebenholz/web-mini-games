@@ -92,6 +92,12 @@ describe('게임 목록 문구 (시트의 catalog.* 키)', () => {
     }
   });
 
+  it('검색 별칭에도 상표명(Perudo)을 쓰지 않는다 (CLAUDE.md)', () => {
+    for (const d of [ko, en, ja, zh] as Record<string, string>[]) {
+      expect(d['catalog.liars-dice.aliases']).not.toMatch(/perudo/i);
+    }
+  });
+
   it('표시 이름에 다른 회사 게임 이름을 쓰지 않는다 (LC-06)', () => {
     const banned = /othello|オセロ|奥赛罗|yahtzee|ヤッツィー|perudo|ヌメロン|numer0n|uno\b/i;
     for (const d of [ko, en, ja, zh] as Record<string, string>[]) {

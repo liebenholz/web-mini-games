@@ -7,7 +7,7 @@
 
 ## 0. 결정 사항 (2026-12-19 사용자 답변)
 
-1. 상표성 이름(Othello, Perudo 등)을 **검색 별칭에만** 두는 기존 방식을 en·ja·zh에도 적용한다. 화면 표시 이름에는 쓰지 않는다
+1. 상표성 이름(Othello 등)을 **검색 별칭에만** 두는 기존 방식을 en·ja·zh에도 적용한다. 화면 표시 이름에는 쓰지 않는다
 2. 야추·야찌는 **한국어 전용** 별칭이다. 다른 언어에는 그 나라에서 실제로 쓰는 별칭을 따로 둔다 (아래 2장, 확인 결과 반영)
 3. 이름이 둘 이상이면 **더 널리 쓰이는 쪽을 정식 이름**, 나머지는 별칭으로 둔다 → 도둑잡기 en은 `Old Maid`
 4. 원카드는 **음역만** 하고 설명 문구는 붙이지 않는다
@@ -18,7 +18,7 @@
 
 | id | 한국어 | en | ja | zh(간체) | 근거·메모 |
 | --- | --- | --- | --- | --- | --- |
-| liars-dice | 거짓말쟁이 주사위 | Liar's Dice | ライアーズダイス | 吹牛骰子 | en: Liar's Dice가 정식, Perudo·Dudo·Cachito는 별칭 [확인: Steam 설명]. zh: 吹牛·大话骰 [확인] |
+| liars-dice | 거짓말쟁이 주사위 | Liar's Dice | ライアーズダイス | 吹牛骰子 | en: Liar's Dice가 정식, Dudo·Cachito는 별칭 [확인: Steam 설명]. zh: 吹牛·大话骰 [확인] |
 | gomoku | 오목 | Gomoku | 五目並べ | 五子棋 | [통용] |
 | one-card | 원카드 | One Card | ワンカード | One Card | 음역만 (설명 없음). zh는 현지 이름이 없어 원문 표기를 쓰고 一张牌는 별칭 — **이 항목 확인 필요** |
 | bulls-and-cows | 숫자야구 | Bulls and Cows | ヒット＆ブロー | 猜数字 | zh: 猜数字(1A2B)가 일반 이름 [확인: 앱·사이트 다수]. ja ヌメロン은 상표라 제외. ヒット＆ブロー [통용] |
@@ -43,7 +43,7 @@
 
 | id | en | ja | zh |
 | --- | --- | --- | --- |
-| liars-dice | **perudo, dudo, cachito, pirate dice**, liar | ダイス, ライアー | **吹牛, 大话骰**, 骗子骰 |
+| liars-dice | **dudo, cachito, pirate dice**, liar | ダイス, ライアー | **吹牛, 大话骰**, 骗子骰 |
 | gomoku | five in a row, connect five | 五目, 連珠 | 五目, 连珠 |
 | one-card | onecard | ワンカード, 韓国トランプ | 一张牌, 韩国扑克 |
 | bulls-and-cows | numbers game | 数当て, ヒットアンドブロー | **1A2B**, 猜数 |

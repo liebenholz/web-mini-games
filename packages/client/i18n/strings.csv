@@ -1285,7 +1285,7 @@ catalog.liars-dice.tagline,메인·로비 > 게임 목록 (거짓말쟁이 주�
 catalog.liars-dice.lead,메인·로비 > 게임 목록 (거짓말쟁이 주사위),게임 로비 소개 문장,,200,"내 주사위만 보고, 판 위에 몇 개가 있는지 부르세요. 거짓말 같으면 ""라이어!""","Look only at your own dice and call how many are on the table. Think it's a lie? Call ""Liar!""",自分のダイスだけを見て、場に何個あるか宣言しよう。嘘だと思ったら「ライアー！」,只看自己的骰子，报出桌上一共有几个。觉得是假话就喊“骗子！”,draft,draft,draft,src/games/catalogText.ts:8
 catalog.liars-dice.players,메인·로비 > 게임 목록 (거짓말쟁이 주사위),인원,,18,2~6명,2–6 players,2〜6人,2~6人,draft,draft,draft,src/games/catalogText.ts:8
 catalog.liars-dice.minutes,메인·로비 > 게임 목록 (거짓말쟁이 주사위),플레이 시간,,18,5~10분,5–10 min,5〜10分,5~10分钟,draft,draft,draft,src/games/catalogText.ts:8
-catalog.liars-dice.aliases,메인·로비 > 게임 목록 (거짓말쟁이 주사위),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,라이어 다이스|라이어|라이어 게임|liars dice,liars dice|perudo|dudo|cachito|pirate dice|liar,ダイス|ライアー,吹牛|大话骰|骗子骰,draft,draft,draft,src/games/catalogText.ts:8
+catalog.liars-dice.aliases,메인·로비 > 게임 목록 (거짓말쟁이 주사위),검색에서만 쓰는 다른 이름. | 로 나눈다. 화면에는 안 보이고 언어별로 따로 둔다 (야추처럼 한국어 전용 별칭이 있다),,200,라이어 다이스|라이어|라이어 게임|liars dice,liars dice|dudo|cachito|pirate dice|liar,ダイス|ライアー,吹牛|大话骰|骗子骰,draft,draft,draft,src/games/catalogText.ts:8
 catalog.gomoku.name,메인·로비 > 게임 목록 (오목),게임 이름. 카드·로비 제목·브라우저 제목. 다른 회사 게임 이름은 쓰지 않는다 (LC-06),,28,오목,Gomoku,五目並べ,五子棋,draft,draft,draft,src/games/catalogText.ts:8
 catalog.gomoku.tagline,메인·로비 > 게임 목록 (오목),메인 카드 한 줄 소개. 360px에서 두 줄 이내,,80,다섯 개를 먼저 잇는 사람이 이겨요,First to connect five wins,5つ先に並べた人の勝ち,先连成五子的人获胜,draft,draft,draft,src/games/catalogText.ts:8
 catalog.gomoku.lead,메인·로비 > 게임 목록 (오목),게임 로비 소개 문장,,200,"가로, 세로, 대각선으로 다섯 개를 먼저 이어요.","Connect five in a row—horizontal, vertical, or diagonal.",縦・横・斜めのいずれかに5つ先に並べよう。,横、竖、斜方向先连成五子。,draft,draft,draft,src/games/catalogText.ts:8
